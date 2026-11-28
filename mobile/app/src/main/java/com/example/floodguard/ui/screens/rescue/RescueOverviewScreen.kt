@@ -429,7 +429,6 @@ private fun SummaryTile(
                 }
                 is RescueSummaryState.Value -> OverviewLabel(state.count.toString(), 28.sp, accent, FontWeight.Bold)
             }
-            OverviewLabel("Phạm vi: ${metric.scope}", 10.sp, OverviewMuted)
             if (canOpen) TextButton(onClick = onOpen) { OverviewLabel("Xem danh sách", 11.sp, OverviewCyan) }
     }
 }
