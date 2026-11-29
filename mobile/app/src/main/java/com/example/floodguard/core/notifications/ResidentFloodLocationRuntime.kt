@@ -51,7 +51,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 data class ResidentFloodLocationState(
     val generation: Long? = null,
     val evaluation: FloodLocationV2Evaluation? = null,
-    val reason: String = "stopped"
+    val reason: String = "stopped",
+    val isRefreshing: Boolean = false
 )
 
 /**
@@ -95,6 +96,14 @@ class ResidentFloodLocationRuntime(
     private var activeRun: Any? = null
     private var expiresAtElapsed: Long? = null
 
+    private var refreshQueue: FloodLocationRefreshQueue? = null
+
+    fun requestRefresh() {
+        if (job?.isActive == true) {
+            refreshQueue?.request()
+        }
+    }
+
     fun start(
         session: AuthenticatedSessionSnapshot,
         identity: NotificationInstallationIdentity,
@@ -114,6 +123,9 @@ class ResidentFloodLocationRuntime(
 
         val run = Any()
         activeRun = run
+
+        val requests = FloodLocationRefreshQueue()
+        refreshQueue = requests
 
         job = scope.launch {
             try {
@@ -163,13 +175,23 @@ class ResidentFloodLocationRuntime(
                                         session,
                                         identity,
                                         binding,
-                                        gate
+                                        gate,
+                                        requests
                                     )
                                 }
                             }
                     } finally {
-                        expiryJob.cancel()
+                        requests.close()
+
+                        if (activeRun === run) {
+                            refreshQueue = null
+                            expiresAtElapsed = null
+                            activeRun = null
+                            key = null
+                            mutableState.value = ResidentFloodLocationState()
+                        }
                     }
+
                 }
             } catch (error: CancellationException) {
                 throw error
@@ -190,8 +212,13 @@ class ResidentFloodLocationRuntime(
         activeRun = null
         key = null
         expiresAtElapsed = null
+
         job?.cancel()
         job = null
+
+        refreshQueue?.close()
+        refreshQueue = null
+
         mutableState.value = ResidentFloodLocationState()
     }
 
@@ -200,7 +227,8 @@ class ResidentFloodLocationRuntime(
         session: AuthenticatedSessionSnapshot,
         identity: NotificationInstallationIdentity,
         binding: SavedNotificationBinding,
-        gate: Gate
+        gate: Gate,
+        requests: FloodLocationRefreshQueue
     ) {
         var lastFixElapsedNanos: Long? = null
 
@@ -210,124 +238,218 @@ class ResidentFloodLocationRuntime(
             sessionManager.isCurrentSession(session) &&
             readGate() == gate
         ) {
-            val location = if (gate.unavailableReason == null) {
-                readFreshLocation()
-            } else {
-                null
+            // Lượt này phục vụ các yêu cầu đã được gom trước đó.
+            requests.discardPending()
+
+            val cycleStarted = SystemClock.elapsedRealtime()
+            var succeeded = false
+            var manualRetryOnly = false
+            var retryDelayMillis = 60_000L
+
+            if (gate.unavailableReason == null) {
+                beginRefresh(run, session)
             }
 
-            if (location != null) {
-                val waitMillis = FloodLocationUploadTiming.delayMillis(
-                    capturedElapsedNanos = location.elapsedRealtimeNanos,
-                    nowElapsedNanos = SystemClock.elapsedRealtimeNanos()
-                )
-
-                if (waitMillis > 0L) {
-                    delay(waitMillis)
-                }
-            }
-
-            // Kiểm tra lại sau thời gian chờ GPS.
-            if (
-                activeRun !== run ||
-                readGate() != gate ||
-                !sessionManager.isCurrentSession(session)
-            ) {
-                return
-            }
-
-            val fix = location?.let { toFix(it) }
-                ?.takeIf {
-                    lastFixElapsedNanos == null ||
-                            requireNotNull(location).elapsedRealtimeNanos >
-                            requireNotNull(lastFixElapsedNanos)
-                }
-
-            val result =
-                if (gate.unavailableReason != null) {
-                    coordinator.uploadUnavailable(
-                        session,
-                        identity,
-                        binding,
-                        gate.unavailableReason
-                    )
-                } else if (fix != null) {
-                    lastFixElapsedNanos = location.elapsedRealtimeNanos
-
-                    if (fix.accuracyM == null || fix.accuracyM > 100.0) {
-                        clear(run, session, "poor_accuracy")
-                    }
-
-                    coordinator.uploadAvailable(
-                        session,
-                        identity,
-                        binding,
-                        fix
-                    )
+            try {
+                val cachedLocation = if (gate.unavailableReason == null) {
+                    readFreshLocation()
                 } else {
-                    // Không giữ kết luận từ mẫu GPS trước.
-                    clear(run, session, "no_fix")
+                    null
+                }
 
-                    coordinator.uploadUnavailable(
-                        session,
-                        identity,
-                        binding,
-                        FloodLocationUnavailableReason.NO_FIX
+                // Không gửi lại cùng mẫu GPS trong hai lượt liên tiếp.
+                // Nếu bộ nhớ đệm trả đúng mẫu cũ, yêu cầu một mẫu mới.
+                val location = if (
+                    cachedLocation != null &&
+                    lastFixElapsedNanos != null &&
+                    cachedLocation.elapsedRealtimeNanos <=
+                    requireNotNull(lastFixElapsedNanos)
+                ) {
+                    readFreshLocation(maxUpdateAgeMillis = 0L)
+                } else {
+                    cachedLocation
+                }
+
+                if (location != null) {
+                    val waitMillis = FloodLocationUploadTiming.delayMillis(
+                        capturedElapsedNanos = location.elapsedRealtimeNanos,
+                        nowElapsedNanos = SystemClock.elapsedRealtimeNanos()
                     )
+
+                    if (waitMillis > 0L) {
+                        delay(waitMillis)
+                    }
                 }
 
-            if (
-                activeRun !== run ||
-                !sessionManager.isCurrentSession(session) ||
-                activeRun !== run ||
-                readGate() != gate
-            ) {
-                return
-            }
-
-            val evaluation = result.getOrNull()
-
-            if (evaluation != null) {
-                publishEvaluation(run, session, evaluation)
-
-                // Trạng thái mất quyền/GPS đã đồng bộ.
-                // Chờ gate thay đổi, không gửi lặp liên tục.
-                if (gate.unavailableReason != null) return
-
-                delay(30_000L)
-            } else {
-                val error = result.exceptionOrNull()
-
-                if (error is ObsoleteFloodLocationContextException) {
-                    clear(run, session, "context_changed")
-                    return
-                }
-
-                val apiError = error as? FloodLocationV2ApiException
-
-                clear(
-                    run,
-                    session,
-                    apiError?.let { "http_${it.httpStatus}" }
-                        ?: "location_sync_failed"
-                )
-
-                // Không tự sửa binding hoặc chữa xung đột bằng retry.
                 if (
-                    apiError != null &&
-                    apiError.httpStatus in 400..499 &&
-                    apiError.httpStatus !in setOf(408, 429)
+                    activeRun !== run ||
+                    readGate() != gate ||
+                    !sessionManager.isCurrentSession(session)
                 ) {
                     return
                 }
 
-                // Sau lỗi sẽ lấy mẫu mới, không phát lại GPS cũ.
-                delay(
-                    apiError?.retryAfterMillis
+                val fix = location?.let { toFix(it) }
+                    ?.takeIf {
+                        lastFixElapsedNanos == null ||
+                                requireNotNull(location).elapsedRealtimeNanos >
+                                requireNotNull(lastFixElapsedNanos)
+                    }
+
+                val gpsMillis =
+                    SystemClock.elapsedRealtime() - cycleStarted
+
+                val syncStarted = SystemClock.elapsedRealtime()
+
+                val result =
+                    if (gate.unavailableReason != null) {
+                        coordinator.uploadUnavailable(
+                            session,
+                            identity,
+                            binding,
+                            gate.unavailableReason
+                        )
+                    } else if (fix != null) {
+                        lastFixElapsedNanos =
+                            requireNotNull(location).elapsedRealtimeNanos
+
+                        if (fix.accuracyM == null || fix.accuracyM > 100.0) {
+                            clear(run, session, "poor_accuracy")
+                        }
+
+                        coordinator.uploadAvailable(
+                            session,
+                            identity,
+                            binding,
+                            fix
+                        )
+                    } else {
+                        clear(run, session, "no_fix")
+
+                        coordinator.uploadUnavailable(
+                            session,
+                            identity,
+                            binding,
+                            FloodLocationUnavailableReason.NO_FIX
+                        )
+                    }
+
+                if (BuildConfig.DEBUG) {
+                    Log.i(
+                        "FloodLocationApi",
+                        "generation=${session.generation}; " +
+                                "gpsMs=$gpsMillis; " +
+                                "syncMs=${SystemClock.elapsedRealtime() - syncStarted}"
+                    )
+                }
+
+                if (
+                    activeRun !== run ||
+                    readGate() != gate ||
+                    !sessionManager.isCurrentSession(session)
+                ) {
+                    return
+                }
+
+                val evaluation = result.getOrNull()
+
+                if (evaluation != null) {
+                    publishEvaluation(run, session, evaluation)
+                    succeeded = true
+
+                    // Không tự gửi lặp khi quyền/GPS vẫn đang tắt.
+                    if (gate.unavailableReason != null) return
+                } else {
+                    val error = result.exceptionOrNull()
+
+                    if (error is ObsoleteFloodLocationContextException) {
+                        clear(run, session, "context_changed")
+                        return
+                    }
+
+                    val apiError = error as? FloodLocationV2ApiException
+
+                    clear(
+                        run,
+                        session,
+                        apiError?.let { "http_${it.httpStatus}" }
+                            ?: "location_sync_failed"
+                    )
+
+                    manualRetryOnly =
+                        apiError != null &&
+                                apiError.httpStatus in 400..499 &&
+                                apiError.httpStatus !in setOf(408, 429)
+
+                    retryDelayMillis = apiError?.retryAfterMillis
                         ?.coerceAtLeast(1_000L)
                         ?: 60_000L
-                )
+                }
+            } finally {
+                if (activeRun === run) {
+                    mutableState.value = mutableState.value.copy(
+                        isRefreshing = false
+                    )
+                }
             }
+
+            when {
+                succeeded -> {
+                    // Chu kỳ khoảng 30 giây tính từ lúc bắt đầu lượt.
+                    // Bấm cập nhật sẽ đánh thức khoảng chờ này.
+                    val elapsed =
+                        SystemClock.elapsedRealtime() - cycleStarted
+
+                    requests.awaitNext(
+                        timeoutMillis = (30_000L - elapsed)
+                            .coerceAtLeast(1_000L)
+                    )
+                }
+
+                manualRetryOnly -> {
+                    // Không tự retry lỗi quyền/binding hoặc lỗi 4xx khác.
+                    requests.discardPending()
+                    requests.awaitRequest()
+                }
+
+                else -> {
+                    // Giữ khoảng nghỉ sau lỗi và tôn trọng Retry-After.
+                    // Yêu cầu thủ công không bỏ qua khoảng nghỉ này.
+                    delay(retryDelayMillis)
+                }
+            }
+        }
+    }
+
+    private fun beginRefresh(
+        run: Any,
+        session: AuthenticatedSessionSnapshot
+    ) {
+        if (activeRun !== run) return
+
+        val current = mutableState.value
+        val displayed = current.evaluation?.forDisplayAt(Instant.now())
+
+        val canKeep =
+            current.generation == session.generation &&
+                    displayed != null &&
+                    displayed.status !=
+                    com.example.floodguard.data.model.FloodLocationV2Status.UNKNOWN &&
+                    expiresAtElapsed?.let {
+                        SystemClock.elapsedRealtime() < it
+                    } == true
+
+        if (canKeep) {
+            mutableState.value = current.copy(
+                evaluation = displayed,
+                isRefreshing = true
+            )
+        } else {
+            clear(run, session, "acquiring_location")
+
+            mutableState.value = mutableState.value.copy(
+                isRefreshing = true
+            )
         }
     }
 
@@ -380,7 +502,8 @@ class ResidentFloodLocationRuntime(
 
         val next = ResidentFloodLocationState(
             generation = session.generation,
-            reason = reason
+            reason = reason,
+            isRefreshing = mutableState.value.isRefreshing
         )
 
         if (mutableState.value == next) return
@@ -440,7 +563,9 @@ class ResidentFloodLocationRuntime(
         ) == PackageManager.PERMISSION_GRANTED
 
     @SuppressLint("MissingPermission")
-    private suspend fun readFreshLocation(): Location? {
+    private suspend fun readFreshLocation(
+        maxUpdateAgeMillis: Long = 10_000L
+    ): Location? {
         return try {
             withTimeoutOrNull(15_000L) {
                 suspendCancellableCoroutine<Location?> { continuation ->
@@ -452,7 +577,7 @@ class ResidentFloodLocationRuntime(
 
                     val request = CurrentLocationRequest.Builder()
                         .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
-                        .setMaxUpdateAgeMillis(0L)
+                        .setMaxUpdateAgeMillis(maxUpdateAgeMillis)
                         .setDurationMillis(15_000L)
                         .build()
 

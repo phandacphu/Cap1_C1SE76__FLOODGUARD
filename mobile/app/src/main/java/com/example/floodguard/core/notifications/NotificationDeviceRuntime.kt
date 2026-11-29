@@ -168,10 +168,20 @@ class NotificationDeviceRuntime private constructor(context: Context) {
         }
     }
 
-    fun refreshLocation() {
-        if (!isForeground) return
+    private var locationRefreshInProgress = false
 
-        warningLocation.stop()
+    fun ensureLocation() {
+        requestLocationUpdate(force = false)
+    }
+
+    fun refreshLocation() {
+        requestLocationUpdate(force = true)
+    }
+
+    private fun requestLocationUpdate(force: Boolean) {
+        if (!isForeground || locationRefreshInProgress) return
+
+        locationRefreshInProgress = true
 
         scope.launch {
             try {
@@ -179,18 +189,35 @@ class NotificationDeviceRuntime private constructor(context: Context) {
                     ?: return@launch
 
                 if (
+                    !isForeground ||
                     session.user.role != "resident" ||
-                    session.user.id.isNullOrBlank()
+                    session.user.id.isNullOrBlank() ||
+                    session.generation in loggingOut ||
+                    !sessionManager.isCurrentSession(session)
                 ) {
                     return@launch
                 }
 
-                enqueue(session)
+                val bindingReady =
+                    mutableState.value.phase == NotificationDevicePhase.BOUND &&
+                            mutableState.value.generation == session.generation
+
+                if (!bindingReady) {
+                    enqueue(session)
+                }
+
                 startLocationFor(session)
+
+                if (force) {
+                    warningLocation.requestRefresh()
+                }
+
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
                 debugLog("location_refresh_failed")
+            } finally {
+                locationRefreshInProgress = false
             }
         }
     }

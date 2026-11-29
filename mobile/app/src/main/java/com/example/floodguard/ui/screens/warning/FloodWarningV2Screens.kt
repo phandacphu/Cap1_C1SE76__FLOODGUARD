@@ -5,10 +5,17 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.floodguard.data.repository.FloodWarningV2
@@ -21,6 +28,54 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+@Suppress("DEPRECATION")
+@Composable
+private fun V2BulletinInfo(alertId: String) {
+    var expanded by rememberSaveable(alertId) {
+        mutableStateOf(false)
+    }
+    val clipboard = LocalClipboardManager.current
+
+    Column {
+        TextButton(onClick = { expanded = !expanded }) {
+            Text(
+                text = if (expanded) {
+                    "Ẩn thông tin bản tin"
+                } else {
+                    "Thông tin bản tin"
+                },
+                color = WarningSecondaryText
+            )
+        }
+
+        if (expanded) {
+            V2Panel {
+                Text(
+                    text = "Mã bản tin",
+                    color = WarningSecondaryText,
+                    style = MaterialTheme.typography.labelMedium
+                )
+
+                SelectionContainer {
+                    Text(
+                        text = alertId,
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+
+                TextButton(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(alertId))
+                    }
+                ) {
+                    Text("Sao chép mã", color = WarningAccent)
+                }
+            }
+        }
+    }
+}
 
 private fun warningV2Time(value: String): String = runCatching {
     DateTimeFormatter.ofPattern(
@@ -66,9 +121,10 @@ private fun V2LoadStatus(
     error: String?
 ) {
     if (loading) {
-        LinearProgressIndicator(
-            modifier = Modifier.fillMaxWidth(),
-            color = WarningAccent
+        Text(
+            text = "Đang cập nhật bản tin…",
+            color = WarningSecondaryText,
+            style = MaterialTheme.typography.bodySmall
         )
     }
     if (stale) {
@@ -245,12 +301,6 @@ fun FloodWarningV2DetailContent(
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold
                         )
-                        if (alert.status == "inactive") {
-                            Text(
-                                "Bản tin đã được Admin tắt.",
-                                color = WarningSecondaryText
-                            )
-                        }
                         Text(
                             "Bắt đầu: ${warningV2Time(alert.startAt)}",
                             color = WarningSecondaryText
@@ -308,11 +358,7 @@ fun FloodWarningV2DetailContent(
                     }
                 }
                 item {
-                    Text(
-                        "Nguồn: Admin FLOODGUARD\nMã bản tin: ${alert.id}",
-                        color = WarningSecondaryText,
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    V2BulletinInfo(alert.id)
                 }
             }
         }

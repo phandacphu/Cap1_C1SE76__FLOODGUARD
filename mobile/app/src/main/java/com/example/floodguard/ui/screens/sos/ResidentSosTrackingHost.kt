@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -41,6 +42,7 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.awaitCancellation
 
 private data class ResidentTrackingSession(
     val token: String? = null,
@@ -382,8 +384,11 @@ fun ResidentSosUploadPanel(
     tracking: ResidentSosTracking
 ) {
     val context = LocalContext.current
-    val state by tracking.uploader.state.collectAsState()
-    val discoveryError by tracking.discoveryError.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    var permissionRequested by rememberSaveable(sosId) {
+        mutableStateOf(false)
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -393,61 +398,26 @@ fun ResidentSosUploadPanel(
         }
     }
 
-    if (state.sosId != sosId && !state.accessDenied) return
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFF102638),
-        shape = MaterialTheme.shapes.large
-    ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+    LaunchedEffect(sosId, tracking, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(
+            Lifecycle.State.RESUMED
         ) {
-            Text(
-                "ĐỒNG BỘ VỊ TRÍ SOS",
-                color = Color(0xFF20D7FF)
-            )
+            if (hasResidentLocationPermission(context)) {
+                // Kiểm tra SOS và bắt đầu lấy GPS ngay khi vào màn.
+                tracking.retryLocation()
+            } else if (!permissionRequested) {
+                permissionRequested = true
 
-            Text(
-                state.message ?: "Đang kiểm tra cập nhật vị trí.",
-                color = Color.White
-            )
-
-            discoveryError
-                ?.takeIf { it != state.message }
-                ?.let {
-                    Text(it, color = Color(0xFFFFB4AB))
-                }
-
-            Text(
-                "Mục tiêu khoảng 30 giây khi ứng dụng đang mở. " +
-                        "Ra nền hoặc khóa màn hình sẽ tạm dừng; " +
-                        "mở lại để kiểm tra trạng thái và tiếp tục.",
-                color = Color(0xFF91A9B9)
-            )
-
-            if (!state.accessDenied) {
-                OutlinedButton(
-                    onClick = {
-                        if (hasResidentLocationPermission(context)) {
-                            tracking.retryLocation()
-                        } else {
-                            permissionLauncher.launch(
-                                arrayOf(
-                                    Manifest.permission.ACCESS_FINE_LOCATION,
-                                    Manifest.permission.ACCESS_COARSE_LOCATION
-                                )
-                            )
-                        }
-                    }
-                ) {
-                    Text(
-                        "Cấp quyền / thử lại GPS",
-                        color = Color(0xFF20D7FF)
+                permissionLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
                     )
-                }
+                )
             }
+
+            // Chu kỳ tiếp theo do uploader hiện có quản lý.
+            awaitCancellation()
         }
     }
 }

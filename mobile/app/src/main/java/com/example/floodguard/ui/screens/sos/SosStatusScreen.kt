@@ -12,9 +12,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 private val StatusBackground = Color(0xFF071521)
 private val StatusCard = Color(0xFF102638)
@@ -62,12 +59,6 @@ fun SosStatusScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "Thông tin do hệ thống cung cấp. " +
-                        "Trạng thái không tự động xác nhận đội cứu hộ đã đến.",
-                color = StatusMuted,
-                fontSize = 13.sp
-            )
 
             if (state.isLoading) {
                 CircularProgressIndicator(
@@ -110,28 +101,6 @@ fun SosStatusScreen(
                             residentSosStateLabel(request.state)
                         )
 
-                        when (request.state) {
-                            "active" -> Text(
-                                text = "Yêu cầu đang chờ cứu hộ. " +
-                                        "Thông báo này không xác nhận đội cứu hộ đã đến.",
-                                color = StatusMuted,
-                                fontSize = 12.sp
-                            )
-
-                            "rescued" -> Text(
-                                text = "Yêu cầu đã được đánh dấu đã cứu và giữ trong lịch sử.",
-                                color = StatusMuted,
-                                fontSize = 12.sp
-                            )
-
-                            else -> Text(
-                                text = "Chưa có trạng thái thuộc luồng SOS hiện tại. " +
-                                        "Không tự xác nhận yêu cầu đã được cứu.",
-                                color = StatusMuted,
-                                fontSize = 12.sp
-                            )
-                        }
-
                         SosStatusField(
                             "Tình huống",
                             request.situations
@@ -173,30 +142,13 @@ fun SosStatusScreen(
                         )
 
                         SosStatusField(
-                            "Vị trí cuối Backend đã lưu",
+                            "Vị trí cập nhật gần nhất",
                             residentSosPosition(request.location)
-                        )
-
-                        SosStatusField(
-                            "Thời điểm lấy mẫu GPS đã được Backend chấp nhận",
-                            residentSosTime(request.locationCapturedAt)
-                        )
-
-                        SosStatusField(
-                            "Thời điểm Backend nhận vị trí",
-                            residentSosTime(request.locationReceivedAt)
                         )
 
                         SosStatusField(
                             "Thời gian cập nhật yêu cầu",
                             residentSosTime(request.updatedAt)
-                        )
-
-                        Text(
-                            text = "Thời gian hiển thị theo giờ Việt Nam (GMT+7). " +
-                                    "Vị trí trên là dữ liệu Backend đã lưu.",
-                            color = StatusMuted,
-                            fontSize = 12.sp
                         )
                     }
                 }
@@ -205,18 +157,6 @@ fun SosStatusScreen(
             if (state.request != null) {
                 gpsContent()
                 ResidentSosEventHistory(historyState)
-            }
-            state.loadedAtMillis?.let { timestamp ->
-                val formatted = SimpleDateFormat(
-                    "dd/MM/yyyy HH:mm:ss",
-                    Locale.forLanguageTag("vi-VN")
-                ).format(Date(timestamp))
-
-                Text(
-                    text = "Ứng dụng tải thành công lúc: $formatted",
-                    color = StatusMuted,
-                    fontSize = 12.sp
-                )
             }
 
             OutlinedButton(

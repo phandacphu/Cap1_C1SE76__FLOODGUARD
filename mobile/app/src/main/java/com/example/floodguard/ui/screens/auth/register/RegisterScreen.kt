@@ -60,10 +60,12 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.LaunchedEffect
+import com.example.floodguard.ui.screens.auth.openEmergencyDialer
 
 
 // =====================================================
@@ -218,8 +220,6 @@ fun RegisterScreen(
             // ============================
             // FOOTER
             // ============================
-
-            FloodGuardFooter()
 
             Spacer(
                 modifier =
@@ -423,42 +423,6 @@ private fun FloodGuardBrand() {
             textAlign =
                 TextAlign.Center
         )
-
-        Spacer(
-            modifier =
-                Modifier.height(10.dp)
-        )
-
-        Surface(
-
-            shape =
-                RoundedCornerShape(20.dp),
-
-            color =
-                Color(0xFF102638)
-        ) {
-
-            Text(
-
-                text =
-                    "DỮ LIỆU PHỤC VỤ PHÁT TRIỂN",
-
-                modifier =
-                    Modifier.padding(
-                        horizontal = 14.dp,
-                        vertical = 6.dp
-                    ),
-
-                color =
-                    FloodLightCyan,
-
-                fontSize =
-                    10.sp,
-
-                fontWeight =
-                    FontWeight.Bold
-            )
-        }
     }
 }
 
@@ -527,37 +491,6 @@ private fun RegisterCard(
                     fontWeight =
                         FontWeight.Bold
                 )
-
-                Surface(
-
-                    color =
-                        Color(0xFF263E52),
-
-                    shape =
-                        RoundedCornerShape(5.dp)
-                ) {
-
-                    Text(
-
-                        text =
-                            "KHU VỰC: ĐÀ NẴNG",
-
-                        color =
-                            FloodLightCyan,
-
-                        modifier =
-                            Modifier.padding(
-                                horizontal = 8.dp,
-                                vertical = 5.dp
-                            ),
-
-                        fontSize =
-                            10.sp,
-
-                        fontWeight =
-                            FontWeight.Bold
-                    )
-                }
             }
 
             Spacer(
@@ -566,15 +499,9 @@ private fun RegisterCard(
             )
 
             Text(
-
-                text =
-                    "Tạo tài khoản dành cho người dân",
-
-                color =
-                    FloodSecondaryText,
-
-                fontSize =
-                    14.sp
+                text = "Tạo tài khoản.",
+                color = FloodSecondaryText,
+                fontSize = 14.sp
             )
 
             Spacer(
@@ -746,20 +673,6 @@ private fun RegisterCard(
             Spacer(
                 modifier =
                     Modifier.height(12.dp)
-            )
-
-
-            // ============================
-            // GPS AGREEMENT
-            // ============================
-
-            GpsAgreement(
-
-                checked =
-                    state.gpsAccepted,
-
-                onCheckedChange =
-                    viewModel::onGpsAcceptedChange
             )
 
 
@@ -1385,8 +1298,7 @@ private fun DevelopmentInformationCard() {
                 Text(
 
                     text =
-                        "DỮ LIỆU PHỤC VỤ PHÁT TRIỂN",
-
+                        "THÔNG TIN TÀI KHOẢN",
                     color =
                         FloodLightCyan,
 
@@ -1406,8 +1318,7 @@ private fun DevelopmentInformationCard() {
             Text(
 
                 text =
-                    "Thông tin người dùng được sử dụng để hỗ trợ cảnh báo, xác định vị trí khi gửi SOS và phục vụ hoạt động điều phối cứu hộ của hệ thống.",
-
+                    "Thông tin tài khoản được dùng để hỗ trợ cảnh báo và xử lý yêu cầu SOS.",
                 color =
                     FloodSecondaryText,
 
@@ -1429,7 +1340,13 @@ private fun DevelopmentInformationCard() {
 @Composable
 private fun EmergencyCard() {
 
+    val context = LocalContext.current
+
     Surface(
+
+        onClick = {
+            openEmergencyDialer(context)
+        },
 
         modifier =
             Modifier.fillMaxWidth(),
@@ -1478,7 +1395,7 @@ private fun EmergencyCard() {
             Text(
 
                 text =
-                    "GỌI HỖ TRỢ KHẨN CẤP: 114 / 112",
+                    "Mở bàn phím gọi 114",
 
                 color =
                     Color(0xFFFFAAA2),
@@ -1490,67 +1407,5 @@ private fun EmergencyCard() {
                     FontWeight.Bold
             )
         }
-    }
-}
-
-
-// =====================================================
-// FOOTER
-// =====================================================
-
-@Composable
-private fun FloodGuardFooter() {
-
-    Column(
-
-        modifier =
-            Modifier.fillMaxWidth(),
-
-        horizontalAlignment =
-            Alignment.CenterHorizontally
-    ) {
-
-        Text(
-
-            text =
-                "FLOODGUARD • HỆ THỐNG HỖ TRỢ CẢNH BÁO & CỨU HỘ",
-
-            color =
-                FloodSecondaryText,
-
-            fontSize =
-                11.sp,
-
-            fontWeight =
-                FontWeight.Bold,
-
-            textAlign =
-                TextAlign.Center
-        )
-
-        Spacer(
-            modifier =
-                Modifier.height(6.dp)
-        )
-
-        Text(
-
-            text =
-                "Ứng dụng hỗ trợ thông tin, không thay thế hướng dẫn chính thức từ cơ quan chức năng.",
-
-            color =
-                FloodSecondaryText.copy(
-                    alpha = 0.55f
-                ),
-
-            fontSize =
-                11.sp,
-
-            lineHeight =
-                16.sp,
-
-            textAlign =
-                TextAlign.Center
-        )
     }
 }

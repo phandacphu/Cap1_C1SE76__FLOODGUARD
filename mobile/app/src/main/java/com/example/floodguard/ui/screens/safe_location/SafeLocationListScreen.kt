@@ -1,18 +1,25 @@
 package com.example.floodguard.ui.screens.safe_location
 
+import android.location.Location
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,18 +27,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import android.location.Location
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
+import com.example.floodguard.core.location.rememberResidentMapPosition
+import com.example.floodguard.domain.model.SafeLocation
+import com.example.floodguard.ui.components.FloodGuardBottomBar
+import com.example.floodguard.ui.components.SafeLocationCard
+import com.example.floodguard.ui.navigation.AppRoutes
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.example.floodguard.domain.model.SafeLocation
-import com.example.floodguard.ui.components.SafeLocationCard
-import com.example.floodguard.ui.components.FloodGuardBottomBar
-import com.example.floodguard.ui.navigation.AppRoutes
 
 private val PageBackground = Color(0xFF081827)
 private val SectionBackground = Color(0xFF15283B)
@@ -51,7 +54,29 @@ fun SafeLocationListScreen(
 ) {
     val state = viewModel.uiState.collectAsState().value
 
-    val gpsLocation = state.deviceLocation
+    var visibleCount by rememberSaveable {
+        mutableIntStateOf(4)
+    }
+
+    val sortedLocations = remember(state.locations) {
+        state.locations.sortedWith(
+            compareBy<SafeLocation> {
+                it.distanceMeters == null
+            }.thenBy {
+                it.distanceMeters
+            }.thenBy {
+                it.id
+            }
+        )
+    }
+
+    val displayedLocations = sortedLocations.take(visibleCount)
+
+    val sharedPosition = rememberResidentMapPosition()
+
+    val gpsLocation = remember(sharedPosition.fix) {
+        sharedPosition.fix?.toLocation()
+    }
 
     var touchingMap by remember {
         mutableStateOf(false)
@@ -97,163 +122,157 @@ fun SafeLocationListScreen(
         }
     ) { innerPadding ->
 
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = 16.dp,
-                bottom = 28.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            userScrollEnabled = !touchingMap
-        ) {
-
-            item {
-                GpsInformationCard(gpsState)
-            }
-
-            item {
-                SafeLocationMap(
-                    locations = state.locations,
-                    isLoadingLocations = state.isLoading,
-                    locationError = state.errorMessage,
-                    gps = gpsLocation,
-                    onGpsChanged = viewModel::updateDeviceLocation,
-                    onViewDetail = onViewDetail,
-                    onMapTouchChanged = { touchingMap = it }
+                .padding(innerPadding)
+                .verticalScroll(
+                    state = rememberScrollState(),
+                    enabled = !touchingMap
                 )
-            }
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 16.dp,
+                    bottom = 28.dp
+                ),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            GpsInformationCard(
+                state = gpsState,
+                isCurrent = sharedPosition.isCurrent
+            )
 
+            SafeLocationMap(
+                locations = state.locations,
+                isLoadingLocations = state.isLoading,
+                locationError = state.errorMessage,
+                gps = gpsLocation,
+                onGpsChanged = viewModel::updateDeviceLocation,
+                onViewDetail = onViewDetail,
+                onMapTouchChanged = { touchingMap = it }
+            )
 
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "ĐỊA ĐIỂM TRÁNH TRÚ",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp
+                )
+
+                IconButton(
+                    onClick = viewModel::refresh,
+                    enabled = !state.isLoading
                 ) {
-                    Text(
-                        text = "ĐỊA ĐIỂM TRÁNH TRÚ",
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Tải lại danh sách",
+                        tint = if (state.isLoading) {
+                            MutedText
+                        } else {
+                            AccentCyan
+                        }
                     )
-
-                    IconButton(
-                        onClick = viewModel::refresh,
-                        enabled = !state.isLoading
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Tải lại danh sách",
-                            tint = if (state.isLoading) MutedText else AccentCyan
-                        )
-                    }
                 }
             }
 
             when {
                 state.isLoading && state.locations.isEmpty() -> {
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(30.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(
-                                color = AccentCyan
-                            )
-                        }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(30.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = AccentCyan
+                        )
                     }
                 }
-
 
                 state.errorMessage != null -> {
-                    item {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(
-                                text = state.errorMessage
-                                    ?: "Không thể tải danh sách điểm tránh trú.",
-                                color = Color(0xFFFF8585)
-                            )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = state.errorMessage
+                                ?: "Không thể tải danh sách điểm tránh trú.",
+                            color = Color(0xFFFF8585)
+                        )
 
-                            Button(
-                                onClick = viewModel::refresh,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = AccentCyan,
-                                    contentColor = PageBackground
-                                )
-                            ) {
-                                Text("Thử lại")
-                            }
+                        Button(
+                            onClick = viewModel::refresh,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AccentCyan,
+                                contentColor = PageBackground
+                            )
+                        ) {
+                            Text("Thử lại")
                         }
                     }
                 }
-
-
 
                 state.locations.isEmpty() -> {
-                    item {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(
-                                text = "Chưa có điểm tránh trú",
-                                color = MutedText
-                            )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = "Chưa có điểm tránh trú",
+                            color = MutedText
+                        )
 
-                            Button(
-                                onClick = viewModel::refresh,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = AccentCyan,
-                                    contentColor = PageBackground
-                                )
-                            ) {
-                                Text("Tải lại danh sách")
-                            }
+                        Button(
+                            onClick = viewModel::refresh,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AccentCyan,
+                                contentColor = PageBackground
+                            )
+                        ) {
+                            Text("Tải lại danh sách")
                         }
                     }
                 }
-
-
-                else -> Unit
             }
 
-            items(
-                items = state.locations,
-                key = { it.id }
-            ) { location ->
-                SafeLocationCard(
-                    location = location,
-                    onViewDetail = onViewDetail,
-                    onDirections = onDirections
-                )
+            displayedLocations.forEach { location ->
+                key(location.id) {
+                    SafeLocationCard(
+                        location = location,
+                        onViewDetail = onViewDetail,
+                        onDirections = onDirections
+                    )
+                }
             }
 
-            item {
-                EmergencySupportCard()
+            if (displayedLocations.size < sortedLocations.size) {
+                OutlinedButton(
+                    onClick = {
+                        visibleCount = (visibleCount + 4)
+                            .coerceAtMost(sortedLocations.size)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Xem thêm",
+                        color = AccentCyan
+                    )
+                }
             }
 
-            item {
-                Text(
-                    text = "THÔNG TIN TIẾP NHẬN VÀ ĐỘ AN TOÀN CHƯA ĐƯỢC XÁC MINH — HÃY THEO DÕI HƯỚNG DẪN CHÍNH THỨC",
-                    color = MutedText,
-                    fontSize = 11.sp
-                )
-            }
+            EmergencySupportCard()
         }
     }
 }
@@ -285,13 +304,6 @@ private fun SafeLocationHeader(
             }
         },
         actions = {
-            IconButton(onClick = onNotificationClick) {
-                Icon(
-                    imageVector = Icons.Default.Notifications,
-                    contentDescription = "Thông báo",
-                    tint = Color.White
-                )
-            }
 
             IconButton(onClick = onProfileClick) {
                 Icon(
@@ -311,7 +323,8 @@ private fun SafeLocationHeader(
 
 @Composable
 private fun GpsInformationCard(
-    state: SafeLocationUiState
+    state: SafeLocationUiState,
+    isCurrent: Boolean
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -336,7 +349,14 @@ private fun GpsInformationCard(
                 )
 
                 Text(
-                    text = "VỊ TRÍ HIỆN TẠI",
+                    text = when {
+                        state.latitude == null || state.longitude == null ->
+                            "CHƯA CÓ VỊ TRÍ"
+
+                        isCurrent -> "VỊ TRÍ HIỆN TẠI"
+
+                        else -> "VỊ TRÍ GHI NHẬN GẦN NHẤT"
+                    },
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = AccentCyan
@@ -360,7 +380,7 @@ private fun GpsInformationCard(
 
             state.lastUpdated?.let {
                 Text(
-                    text = "Cập nhật: $it",
+                    text = "Ghi nhận: $it",
                     color = MutedText,
                     fontSize = 12.sp
                 )
@@ -399,13 +419,6 @@ private fun EmergencySupportCard() {
                 text = "114 — Phòng cháy chữa cháy & cứu nạn",
                 color = Color.White,
                 fontSize = 14.sp
-            )
-
-            Text(
-                text = "DỮ LIỆU THỬ NGHIỆM — KHÔNG DÙNG ĐỂ QUYẾT ĐỊNH SƠ TÁN",
-                color = Color(0xFFFFB84D),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold
             )
         }
     }
