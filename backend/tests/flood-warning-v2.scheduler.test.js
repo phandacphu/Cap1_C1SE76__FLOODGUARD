@@ -31,3 +31,30 @@ test("scheduler contains worker failure and retries on the next interval; malfor
   assert.equal([...t.pending.values()][0].delay, 15000); await stop(); assert.equal(t.pending.size, 0);
   assert.throws(() => startWarningV2EventWorker({ enabled: true, intervalMs: 0 }), /Invalid worker interval/);
 });
+
+const { createWorkSignal } = require("../src/services/warning-v2-work-signal");
+test("commit hints wake idle worker immediately, coalesce during a tick, and unsubscribe on stop", async () => {
+  const t = timers(), signal = createWorkSignal(), seen = []; let finish;
+  const stop = startWarningV2EventWorker({ enabled: true, signal, ...t,
+    createWorker: () => ({ tick(options) { seen.push(options.eventIds); return new Promise(r => { finish = r; }); } }) });
+  t.fire(); await flush();
+  signal.notify("new-a"); signal.notify("new-a"); signal.notify("new-b");
+  assert.equal(t.pending.size, 0); assert.equal(seen.length, 1);
+  finish({ failedScans: [] }); await flush();
+  assert.equal([...t.pending.values()][0].delay, 0);
+  t.fire(); await flush(); assert.deepEqual(seen[1], ["new-a", "new-b"]);
+  finish({ failedScans: [] }); await flush();
+  assert.equal([...t.pending.values()][0].delay, 15000);
+  signal.notify("new-c"); assert.equal(t.pending.size, 1);
+  assert.equal([...t.pending.values()][0].delay, 0);
+  await stop(); signal.notify("after-stop"); assert.equal(t.pending.size, 0);
+});
+test("hints are bounded and disabled workers never subscribe", async () => {
+  const signal = createWorkSignal(), t = timers(); let received;
+  const stop = startWarningV2EventWorker({ enabled: true, signal, ...t,
+    createWorker: () => ({ async tick(options) { received = options.eventIds; return { failedScans: [] }; } }) });
+  for (let i = 0; i < 100; i++) signal.notify(`event-${i}`);
+  assert.equal(t.pending.size, 1); t.fire(); await flush(); assert.equal(received.length, 20); await stop();
+  const disabled = startWarningV2EventWorker({ enabled: false, signal: { subscribe() { assert.fail(); } } });
+  await disabled();
+});

@@ -1,3 +1,5 @@
+const { runBounded } = require("./warning-v2-bounded");
+const { traceSafely } = require("./warning-v2-delivery-trace");
 const { randomUUID, createHash } = require("node:crypto");
 const { FieldPath, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const c = require("./flood-warning-v2-contract");
@@ -20,7 +22,7 @@ function contextHash(matches) {
 }
 
 // Dependencies are explicit. The SDK provider is initialized only by the opt-in scheduler.
-function createWarningV2PushSender({ db, zonesService, provider, allows, clock = Date.now, batchSize = 20, leaseMs = 30000, timeoutMs = 10000 }) {
+function createWarningV2PushSender({ db, zonesService, provider, allows, clock = Date.now, batchSize = 20, leaseMs = 30000, timeoutMs = 10000, onTrace = () => {} }) {
   if (typeof provider?.send !== "function" || typeof allows !== "function") throw new Error("Explicit push provider and audience policy required");
   if (!Number.isSafeInteger(batchSize) || batchSize < 1 || batchSize > 50 ||
     !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 20000 ||
@@ -44,7 +46,7 @@ function createWarningV2PushSender({ db, zonesService, provider, allows, clock =
   async function scan(name, query, handler) {
     const cursorRef = ref(PUSH_COLLECTIONS.cursors, `scan_${name}`), state = stateOf((await cursorRef.get()).data());
     const docs = await page(query, state);
-    for (const doc of docs) await handler(doc.id);
+    await runBounded(docs, (doc) => handler(doc.id));
     await advance(cursorRef, state, docs);
   }
   async function guard(tx, job, { device = null, installationId = null, zones = null } = {}) {
@@ -100,6 +102,7 @@ function createWarningV2PushSender({ db, zonesService, provider, allows, clock =
     const docs = locationKind ? [await ref(D.devices, job.origin.installationId).get()] :
       await page(db.collection(D.devices).where("ownerId", "==", job.residentId).where("active", "==", true), state);
     let eligible = false;
+    const targets = [];
     for (const candidate of docs) {
       if (!candidate.exists) continue;
       const created = await db.runTransaction(async (tx) => {
@@ -115,9 +118,10 @@ function createWarningV2PushSender({ db, zonesService, provider, allows, clock =
         if (locationKind && device.bindingId !== current.origin.bindingId) return false;
         if (!saved.exists) tx.create(targetRef, { schemaVersion: 2, jobId, control, residentId: current.residentId,
           installationId: candidate.id, bindingId: device.bindingId, status: "pending", terminal: false, attempts: 0, createdAt: stamp() });
-        return true;
+        return targetId(jobId, candidate.id, device.bindingId);
       });
-      eligible ||= created;
+      eligible ||= Boolean(created);
+      if (created) targets.push(created);
     }
     await db.runTransaction(async (tx) => {
       const current = (await tx.get(jobRef)).data();
@@ -129,6 +133,7 @@ function createWarningV2PushSender({ db, zonesService, provider, allows, clock =
       tx.update(jobRef, { pushFanout: locationKind ? { cursor: null, pass: state.pass + 1 } : next(state, docs),
         hasPushTargets: hadTarget, ...(finished && hadTarget ? { status: "dispatched", dispatchedAt: stamp() } : {}) });
     });
+    return targets;
   }
   async function acquire(targetRef) {
     const leaseId = randomUUID();
@@ -148,6 +153,7 @@ function createWarningV2PushSender({ db, zonesService, provider, allows, clock =
     const targetRef = ref(PUSH_COLLECTIONS.targets, targetId), leaseId = await acquire(targetRef);
     if (!leaseId) return;
     let message;
+    let timing;
     try {
       const initial = (await targetRef.get()).data(), job = (await parentRef(initial).get()).data();
       const zones = job && ["near", "inside"].includes(job.kind) ? await zonesService.load() : null;
@@ -160,6 +166,8 @@ function createWarningV2PushSender({ db, zonesService, provider, allows, clock =
         if (!reason) reason = await guard(tx, current, { device, installationId: target.installationId, zones });
         if (reason) { tx.update(targetRef, { status: "canceled", terminal: true, code: reason, updatedAt: stamp() }); return null; }
         const value = pushMessage(current, target, device.fcmToken, clock());
+        timing = { alertId: current.alertId, eventId: current.eventId, targetId,
+          kind: current.kind, alertCreatedAt: current.alertCreatedAt, jobCreatedAt: current.createdAt?.toDate().toISOString() };
         tx.update(targetRef, { status: "sending", attempts: target.attempts + 1, tokenHash: tokenHash(device.fcmToken), sendStartedAt: stamp() });
         return value;
       });
@@ -173,7 +181,12 @@ function createWarningV2PushSender({ db, zonesService, provider, allows, clock =
       return;
     }
     if (!message) return;
+    traceSafely(onTrace, { stage: "provider_started", ...timing });
+    const sendStarted = clock();
     const outcome = await sendPush(provider, message, timeoutMs);
+    // Provider acceptance is not phone delivery; unknown outcomes remain terminal.
+    traceSafely(onTrace, { stage: "provider_result", ...timing,
+      status: outcome.status, code: outcome.code, durationMs: clock() - sendStarted });
     // If this commit fails after provider acceptance, leave sending: recovery turns it unknown, never auto-resend.
     await db.runTransaction(async (tx) => {
       const target = (await tx.get(targetRef)).data();
@@ -191,15 +204,27 @@ function createWarningV2PushSender({ db, zonesService, provider, allows, clock =
         ...(status === "retry" ? { nextAttemptAt: Timestamp.fromMillis(clock() + Math.max(60000 * 2 ** (target.attempts - 1), outcome.retryAfterMs || 0)) } : {}) });
     });
   }
-  async function tick() {
+  async function tick({ eventIds: jobIds = [] } = {}) {
     const failedScans = [];
+    // New general jobs bypass the document-ID cursors, including pending jobs
+    // for users outside a test allowlist. All eligibility/lease checks still run.
+    for (const jobId of [...new Set(jobIds)].slice(0, 20)) {
+      try {
+        const targets = await prepareJob(jobId);
+        await runBounded(targets || [], dispatch);
+      } catch { failedScans.push("hint"); }
+    }
     const scans = [
       ["control_events", db.collection(W.events).where("status", "==", "prepared"), prepareControl],
       ["jobs", db.collection(W.deliveries).where("status", "==", "pending"), (id) => prepareJob(id)],
       ["controls", db.collection(PUSH_COLLECTIONS.controls).where("status", "==", "pending"), (id) => prepareJob(id, true)],
       ["targets", db.collection(PUSH_COLLECTIONS.targets).where("terminal", "==", false), dispatch],
     ];
-    for (const [name, query, handler] of scans) { try { await scan(name, query, handler); } catch { failedScans.push(name); } }
+    for (const [name, query, handler] of scans) {
+      const started = clock();
+      try { await scan(name, query, handler); } catch { failedScans.push(name); }
+      traceSafely(onTrace, { stage: "sender_scan", scan: name, durationMs: clock() - started });
+    }
     return { failedScans };
   }
   return { prepareControl, prepareJob, dispatch, tick };
