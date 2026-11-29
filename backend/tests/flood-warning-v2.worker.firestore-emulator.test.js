@@ -37,7 +37,7 @@ test("real Emulator fan-out cursors, per-user dedupe, GPS races and deactivate c
     throw new Error("TEST ONLY fan-out cursor did not finish");
   }
   try {
-    for (const actor of actors) await db.collection("users").doc(actor).set({ role: actor === admin ? "admin" : actor === other ? "rescue" : "resident", isActive: actor !== disabled });
+    for (const actor of actors) await db.collection("users").doc(actor).set({ role: actor === admin ? "admin" : actor === other ? "admin" : "resident", isActive: actor !== disabled });
     const alert = (await api.create(admin, randomUUID(), { title: `TEST ONLY - ${prefix}`, content: "TEST ONLY - Not a real bulletin" })).floodAlert;
     alertIds.add(alert.id);
     await api.update(admin, alert.id, { expectedRevision: 1, title: "TEST ONLY - Edited before fan-out" });

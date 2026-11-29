@@ -114,7 +114,7 @@ class FloodWarningLocalNotifications(context: Context) {
         val accountId = session.user.id
 
         if (
-            session.user.role != "resident" ||
+            session.user.role !in setOf("resident", "rescue") ||
             accountId.isNullOrBlank() ||
             push.isDeactivation ||
             alert.id != push.alertId ||
@@ -122,6 +122,8 @@ class FloodWarningLocalNotifications(context: Context) {
         ) {
             return false
         }
+
+        if (push.requiresLocationEvaluation && session.user.role != "resident") return false
 
         if (!canPost()) return false
 

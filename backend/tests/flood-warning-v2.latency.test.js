@@ -3,7 +3,9 @@ const assert = require("node:assert/strict");
 const { runBounded } = require("../src/services/warning-v2-bounded");
 const { eventWork, pushWork } = require("../src/services/warning-v2-work-signal");
 const { writeDeliveryTrace } = require("../src/services/warning-v2-delivery-trace");
-const { createTestDb } = require("./helpers/warning-v2-test-db");
+const { createTestDb: createSharedTestDb } = require("./helpers/warning-v2-test-db");
+// Timing/failure scenarios isolate a single eligible account. Multi-role fan-out has its own suite.
+function createTestDb() { const e = createSharedTestDb(); e.put("users/rescue", { role: "rescue", isActive: false }); return e; }
 const { createFloodWarningV2Service } = require("../src/services/flood-warning-v2.service");
 const { createWarningV2EventWorker, WORKER_COLLECTIONS: W } = require("../src/services/warning-v2-event-worker.service");
 const h = require("./helpers/warning-v2-geography");

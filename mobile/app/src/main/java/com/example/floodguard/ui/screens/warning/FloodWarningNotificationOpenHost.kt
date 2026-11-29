@@ -60,7 +60,7 @@ fun FloodWarningNotificationOpenHost(
                     return@repeatOnLifecycle
                 }
 
-                // Chờ graph và giao diện Resident sẵn sàng.
+                // Chờ graph và giao diện đúng vai trò sẵn sàng.
                 if (!ready) return@repeatOnLifecycle
 
                 val currentSession = session

@@ -163,7 +163,7 @@ class NotificationDeviceRepository(
     }
 
     private fun requireResident(session: AuthenticatedSessionSnapshot) {
-        require(session.user.role == "resident")
+        require(session.user.role in setOf("resident", "rescue"))
         require(!session.user.id.isNullOrBlank())
         require(session.accessToken.isNotBlank())
     }

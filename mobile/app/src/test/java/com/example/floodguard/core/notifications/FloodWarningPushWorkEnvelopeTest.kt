@@ -21,11 +21,12 @@ class FloodWarningPushWorkEnvelopeTest {
     private fun session(
         generation: Long = 5,
         account: String = "test-account-a",
-        registrationId: String = registration
+        registrationId: String = registration,
+        role: String = "resident"
     ) = AuthenticatedSessionSnapshot(
         generation = generation,
         registrationId = registrationId,
-        user = SessionUser(id = account, role = "resident"),
+        user = SessionUser(id = account, role = role),
         accessToken = "test-jwt-never-persist"
     )
 
@@ -36,12 +37,12 @@ class FloodWarningPushWorkEnvelopeTest {
         sequence = 7
     )
 
-    private fun push() = FloodWarningV2Push.parse(
+    private fun push(kind: String = "near") = FloodWarningV2Push.parse(
         mapOf(
             "schemaVersion" to "2",
             "eventId" to "test-event",
             "alertId" to "test-alert",
-            "kind" to "near",
+            "kind" to kind,
             "title" to "Kiểm thử",
             "body" to "Nội dung kiểm thử.",
             "createdAt" to "2026-11-24T09:00:00Z",
@@ -56,6 +57,16 @@ class FloodWarningPushWorkEnvelopeTest {
                 session(), binding(), push()
             ).toWorkData()
         ).getOrThrow()
+
+    @Test
+    fun rescueGeneralEnvelopeMatchesOnlyItsCurrentAccountAndBinding() {
+        val rescueSession = session(role = "rescue")
+        val envelope = FloodWarningPushWorkEnvelope.capture(rescueSession, binding(), push("general"))
+        val restored = FloodWarningPushWorkEnvelope.fromWorkData(envelope.toWorkData()).getOrThrow()
+        assertTrue(restored.matches(rescueSession, binding()))
+        assertFalse(restored.matches(session(account = "another-account", role = "rescue"), binding()))
+        assertFalse(restored.matches(session(role = "admin"), binding()))
+    }
 
     @Test
     fun restoresPayloadAndMatchesSameSession() {

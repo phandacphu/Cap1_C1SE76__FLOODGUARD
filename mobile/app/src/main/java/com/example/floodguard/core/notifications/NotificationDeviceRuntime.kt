@@ -123,7 +123,7 @@ class NotificationDeviceRuntime private constructor(context: Context) {
 
                     if (
                         session == null ||
-                        session.user.role != "resident" ||
+                        session.user.role !in setOf("resident", "rescue") ||
                         session.user.id.isNullOrBlank()
                     ) {
                         publish(NotificationDeviceRuntimeState())
@@ -154,7 +154,7 @@ class NotificationDeviceRuntime private constructor(context: Context) {
                     ?: return@launch
 
                 if (
-                    session.user.role == "resident" &&
+                    session.user.role in setOf("resident", "rescue") &&
                     !session.user.id.isNullOrBlank()
                 ) {
                     enqueue(session)
@@ -231,7 +231,7 @@ class NotificationDeviceRuntime private constructor(context: Context) {
         session: AuthenticatedSessionSnapshot
     ) {
         fun bindingReady(): Boolean =
-            isForeground &&
+            session.user.role == "resident" && isForeground &&
                     session.generation !in loggingOut &&
                     mutableState.value.phase == NotificationDevicePhase.BOUND &&
                     mutableState.value.generation == session.generation

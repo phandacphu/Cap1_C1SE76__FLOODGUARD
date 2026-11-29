@@ -50,18 +50,19 @@ function publicDevice(installationId, device) {
 
 function createWarningDeviceService({ db, zonesService, clock = Date.now }) {
   const ref = (kind, id) => db.collection(DEVICE_COLLECTIONS[kind]).doc(id);
-  async function resident(tx, actorId) {
+  async function recipient(tx, actorId, roles = ["resident", "rescue"]) {
     const snapshot = await tx.get(db.collection("users").doc(c.documentId(actorId, "AUTH_REQUIRED", 401)));
     if (!snapshot.exists) throw c.warningError("AUTH_REQUIRED", "Account no longer exists", 401);
     if (snapshot.data().isActive !== true) throw c.warningError("ACCOUNT_INACTIVE", "Account is inactive", 403);
-    if (snapshot.data().role !== "resident") throw c.warningError("ROLE_FORBIDDEN", "Resident access required", 403);
+    if (!roles.includes(snapshot.data().role)) throw c.warningError("ROLE_FORBIDDEN", "Notification recipient access required", 403);
   }
+  const resident = (tx, actorId) => recipient(tx, actorId, ["resident"]);
   const clearedSample = () => ({ ownerId: null, bindingId: null, sequence: 0, bodyHash: null, availability: "unavailable",
     reason: "no_fix", location: null, capturedAt: null, accuracyM: null, receivedAt: null });
   async function installation(actorId, installationId, secret) {
     installationId = uuid(installationId); const secretHash = proofHash(secret);
     return db.runTransaction(async (tx) => {
-      await resident(tx, actorId); const saved = await tx.get(ref("devices", installationId));
+      await recipient(tx, actorId); const saved = await tx.get(ref("devices", installationId));
       const device = saved.data(); if (device) checkProof(device, secretHash);
       return { installation: { installationId, bindingId: device?.bindingId ?? null, revision: device?.revision ?? 0,
         active: device?.active ?? false, boundToCurrentAccount: !!device?.active && device.ownerId === actorId } };
@@ -72,7 +73,7 @@ function createWarningDeviceService({ db, zonesService, clock = Date.now }) {
     const secretHash = proofHash(secret), data = registrationBody(body), mutationHash = c.hash(data), newBindingId = randomUUID();
     const deviceRef = ref("devices", installationId), receiptRef = ref("registrations", c.hash([installationId, data.registrationId]));
     await db.runTransaction(async (tx) => {
-      await resident(tx, actorId);
+      await recipient(tx, actorId);
       const saved = await tx.get(deviceRef), receipt = await tx.get(receiptRef), location = await tx.get(ref("locations", installationId));
       const old = saved.exists ? saved.data() : null;
       if (old) checkProof(old, secretHash);
@@ -110,7 +111,7 @@ function createWarningDeviceService({ db, zonesService, clock = Date.now }) {
     });
     // Read again in a guarded transaction: never return a different account's device after a race.
     return db.runTransaction(async (tx) => {
-      await resident(tx, actorId); const device = (await tx.get(deviceRef)).data();
+      await recipient(tx, actorId); const device = (await tx.get(deviceRef)).data();
       checkProof(device, secretHash);
       if (!device.active || device.ownerId !== actorId || device.registrationId !== data.registrationId) changed();
       return { device: publicDevice(installationId, device) };
@@ -119,7 +120,7 @@ function createWarningDeviceService({ db, zonesService, clock = Date.now }) {
   async function unregister(actorId, installationId, headers) {
     const h = bindingHeaders(headers); if (uuid(installationId) !== h.installationId) badDevice();
     return db.runTransaction(async (tx) => {
-      await resident(tx, actorId);
+      await recipient(tx, actorId);
       const deviceRef = ref("devices", h.installationId), device = (await tx.get(deviceRef)).data();
       checkBinding(device, actorId, h, { allowRevoked: true });
       if (!device.active) return { installationId: h.installationId, bindingId: h.bindingId, unbound: true };

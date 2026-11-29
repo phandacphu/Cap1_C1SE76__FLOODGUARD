@@ -171,7 +171,7 @@ class NotificationDeviceTokenWorker(
         session: AuthenticatedSessionSnapshot,
         binding: SavedNotificationBinding?
     ): Boolean =
-        session.user.role == "resident" &&
+        session.user.role in setOf("resident", "rescue") &&
                 session.generation == inputData.getLong(GENERATION, -1L) &&
                 session.registrationId == inputData.getString(REGISTRATION) &&
                 binding != null &&

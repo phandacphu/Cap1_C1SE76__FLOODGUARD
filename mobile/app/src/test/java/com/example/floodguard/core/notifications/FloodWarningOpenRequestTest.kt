@@ -113,9 +113,8 @@ class FloodWarningOpenRequestTest {
                 binding().copy(bindingId = "new-binding")
             )
         )
-        assertFalse(
-            request.matches(session(role = "rescue"), binding())
-        )
+        assertFalse(request.matches(session(role = "admin"), binding()))
+        assertTrue(request.matches(session(role = "rescue"), binding()))
         assertFalse(request.matches(null, binding()))
     }
 

@@ -33,11 +33,11 @@ class FloodWarningLocalNotificationsTest {
     private fun manager() =
         context().getSystemService(NotificationManager::class.java)
 
-    private fun session(accountId: String) =
+    private fun session(accountId: String, role: String = "resident") =
         AuthenticatedSessionSnapshot(
             generation = 5,
             registrationId = UUID.randomUUID().toString(),
-            user = SessionUser(id = accountId, role = "resident"),
+            user = SessionUser(id = accountId, role = role),
             accessToken = "test-jwt-not-in-intent"
         )
 
@@ -222,5 +222,17 @@ class FloodWarningLocalNotificationsTest {
             assertFalse(notifications.postVerified(session, push("near"), alert(), value))
         }
         assertEquals(0, manager().activeNotifications.size)
+    }
+
+    @Test
+    fun generalSupportsResidentAndRescueButNeverAdminOrRescueLocation() {
+        val notifications = FloodWarningLocalNotifications(context())
+        for (role in listOf("resident", "rescue")) {
+            assertTrue(notifications.postVerified(session("account-$role", role), push(), alert()))
+        }
+        assertEquals(2, manager().activeNotifications.size)
+        assertFalse(notifications.postVerified(session("account-admin", "admin"), push(), alert()))
+        assertFalse(notifications.postVerified(session("account-rescue", "rescue"), push("near"), alert(), evaluation()))
+        assertEquals(2, manager().activeNotifications.size)
     }
 }

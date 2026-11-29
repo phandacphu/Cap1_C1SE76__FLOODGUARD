@@ -17,7 +17,7 @@ class FloodWarningOpenRequest private constructor(
     ): Boolean =
         session != null &&
                 binding != null &&
-                session.user.role == "resident" &&
+                session.user.role in setOf("resident", "rescue") &&
                 !session.user.id.isNullOrBlank() &&
                 session.generation == generation &&
                 session.registrationId == registrationId &&

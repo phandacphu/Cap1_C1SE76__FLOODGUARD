@@ -15,7 +15,8 @@ const tokenHash = (token) => createHash("sha256").update(token).digest("hex");
 const stamp = () => FieldValue.serverTimestamp();
 const stateOf = (data) => ({ cursor: data?.cursor ?? null, pass: data?.pass ?? 0 });
 const same = (a, b) => a.cursor === b.cursor && a.pass === b.pass;
-const resident = (s) => s.exists && s.data().role === "resident" && s.data().isActive === true;
+const recipient = (s, kind) => s.exists && s.data().isActive === true &&
+  (["general", "deactivated"].includes(kind) ? ["resident", "rescue"].includes(s.data().role) : s.data().role === "resident");
 function checkedAlert(s) { try { return c.clientAlert(s); } catch { return null; } }
 function contextHash(matches) {
   return c.hash(matches.map(({ zoneId, group, relation, source, recordedAt }) => ({ zoneId, group, relation, source, recordedAt }))
@@ -57,7 +58,7 @@ function createWarningV2PushSender({ db, zonesService, provider, allows, clock =
   async function guard(tx, job, { device = null, installationId = null, zones = null } = {}) {
     const alert = checkedAlert(await tx.get(ref(W.alerts, job.alertId)));
     if (!alert || (job.kind === "deactivated" ? alert.status !== "inactive" : alert.status !== "active")) return "alert_state_changed";
-    if (!resident(await tx.get(ref("users", job.residentId)))) return "recipient_ineligible";
+    if (!recipient(await tx.get(ref("users", job.residentId)), job.kind)) return "recipient_ineligible";
     if (job.kind === "near" && (await tx.get(ref(W.ledger, ledgerId(job.residentId, job.alertId)))).data()?.inside) return "inside_recorded";
     if (!device) return null;
     if (!device.active || device.ownerId !== job.residentId || device.platform !== "android" ||

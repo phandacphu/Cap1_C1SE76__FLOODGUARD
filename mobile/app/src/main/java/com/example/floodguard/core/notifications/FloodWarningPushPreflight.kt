@@ -94,6 +94,10 @@ class FloodWarningPushPreflight(
             // 404/offline/lỗi API không được chuyển sang bản tin khác.
             val alert = detailResult.getOrThrow()
 
+            if (push.requiresLocationEvaluation && session.user.role != "resident") {
+                return Result.success(PreparedFloodWarningPush(FloodWarningPushCheck.LOCATION_UNVERIFIED, alert))
+            }
+
             val evaluationResult =
                 if (
                     alert.id == push.alertId &&
@@ -143,7 +147,7 @@ class FloodWarningPushPreflight(
         expectedBindingId: String? = null
     ): SavedNotificationBinding {
         if (
-            session.user.role != "resident" ||
+            session.user.role !in setOf("resident", "rescue") ||
             session.user.id.isNullOrBlank()
         ) {
             throw ObsoleteNotificationSessionException()
