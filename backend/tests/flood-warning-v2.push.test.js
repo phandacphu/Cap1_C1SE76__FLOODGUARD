@@ -263,3 +263,30 @@ test("tick durable scan resumes after restart and contains DB failure without lo
   e.failReads(false); await e.factory().tick(); await e.factory().tick(); assert.equal(e.calls.length, 1);
   assert.equal(e.state(b).status, "accepted");
 });
+
+test("new job hint bypasses job/target cursors while retaining allowlist and lease dedupe", async () => {
+  const traces = [], e = await setup({ onTrace: event => traces.push(event) }), b = await e.binding();
+  await e.general();
+  e.put(`${P.cursors}/scan_jobs`, { cursor: "zzzz", pass: 0 });
+  e.put(`${P.cursors}/scan_targets`, { cursor: "zzzz", pass: 0 });
+  const denied = e.factory({ allows: () => false });
+  await denied.tick({ eventIds: [e.jobId()] }); assert.equal(e.calls.length, 0);
+  await e.sender.tick({ eventIds: [e.jobId()] }); assert.equal(e.calls.length, 1);
+  assert.equal(e.state(b).status, "accepted");
+  await e.sender.tick({ eventIds: [e.jobId(), e.jobId()] }); assert.equal(e.calls.length, 1);
+  const sent = traces.find(x => x.stage === "provider_result");
+  assert.equal(sent.alertId, e.alert.id); assert.equal(sent.status, "accepted");
+  assert.equal(JSON.stringify(traces).includes(b.token), false);
+});
+
+test("parallel target scan never overlaps more than four provider calls and sends each target once", async () => {
+  const e = await setup(), bindings = [];
+  for (let i = 0; i < 7; i++) bindings.push(await e.binding());
+  await e.general(); await e.sender.prepareJob(e.jobId());
+  let active = 0, maximum = 0;
+  e.provider(async () => { active++; maximum = Math.max(maximum, active);
+    await new Promise(r => setTimeout(r, 10)); active--; return "projects/TEST/messages/TEST"; });
+  await e.sender.tick();
+  assert.ok(maximum > 1 && maximum <= 4); assert.equal(active, 0); assert.equal(e.calls.length, 7);
+  await e.sender.tick(); assert.equal(e.calls.length, 7);
+});
