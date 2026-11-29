@@ -15,18 +15,24 @@ function startWarningV2EventWorker({ enabled = process.env.FLOOD_WARNING_V2_EVEN
   const worker = createWorker();
   let stopped = false, timer = null, inFlight = null, wakeRequested = false;
   const eventIds = new Set();
+  function takeHints(limit = 20) {
+    if (stopped) return [];
+    const ids = [...eventIds].slice(0, limit);
+    for (const id of ids) eventIds.delete(id);
+    return ids;
+  }
   function schedule(delay) {
     timer = setTimer(() => {
       timer = null;
       if (stopped) return;
       wakeRequested = false;
-      const hints = [...eventIds]; eventIds.clear();
-      inFlight = Promise.resolve().then(() => worker.tick({ eventIds: hints })).then((summary) => {
+      const hints = takeHints();
+      inFlight = Promise.resolve().then(() => worker.tick({ eventIds: hints, takeHints })).then((summary) => {
         if (summary.failedScans.length) onFailure();
         onSummary(summary);
       }).catch(() => onFailure()).finally(() => {
         inFlight = null;
-        if (!stopped) schedule(wakeRequested ? 0 : intervalMs);
+        if (!stopped) schedule(wakeRequested || eventIds.size ? 0 : intervalMs);
       });
     }, delay);
     timer?.unref?.();
@@ -35,7 +41,7 @@ function startWarningV2EventWorker({ enabled = process.env.FLOOD_WARNING_V2_EVEN
     if (stopped) return;
     // Overflow is recovered by the periodic scan; hints never replace the queue.
     if (typeof eventId === "string" && eventIds.size < 20) eventIds.add(eventId);
-    wakeRequested = true;
+    if (typeof eventId !== "string") wakeRequested = true;
     if (!inFlight) {
       if (timer !== null) clearTimer(timer);
       schedule(0);

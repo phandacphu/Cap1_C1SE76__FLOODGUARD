@@ -16,6 +16,10 @@ import androidx.core.content.ContextCompat
 import com.example.floodguard.MainActivity
 import com.example.floodguard.data.local.AuthenticatedSessionSnapshot
 import com.example.floodguard.data.repository.FloodWarningV2
+import com.example.floodguard.data.repository.WarningZoneGroup
+import com.example.floodguard.data.model.FloodLocationV2Evaluation
+import com.example.floodguard.data.model.FloodLocationV2Status
+import java.time.Instant
 import java.security.MessageDigest
 import java.util.Base64
 
@@ -104,7 +108,8 @@ class FloodWarningLocalNotifications(context: Context) {
     fun postVerified(
         session: AuthenticatedSessionSnapshot,
         push: FloodWarningV2Push,
-        alert: FloodWarningV2
+        alert: FloodWarningV2,
+        evaluation: FloodLocationV2Evaluation? = null
     ): Boolean {
         val accountId = session.user.id
 
@@ -119,6 +124,8 @@ class FloodWarningLocalNotifications(context: Context) {
         }
 
         if (!canPost()) return false
+
+        val content = verifiedContent(push, alert, evaluation) ?: return false
 
         val uri = Uri.Builder()
             .scheme("floodguard")
@@ -161,16 +168,16 @@ class FloodWarningLocalNotifications(context: Context) {
             FloodWarningV2PushKind.DEACTIVATED -> return false
         }
 
-        // Dùng nội dung mới đọc từ API, không dùng nội dung push cũ.
+        // Bulletin text and location wording both come from fresh verified API data.
         val notification = NotificationCompat.Builder(
             appContext, CHANNEL_ID
         )
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle(alert.title)
-            .setContentText(alert.content)
+            .setContentTitle(content.first)
+            .setContentText(content.second)
             .setStyle(
                 NotificationCompat.BigTextStyle()
-                    .bigText(alert.content)
+                    .bigText(content.second)
             )
             .setSubText(categoryText)
             .setContentIntent(pendingIntent)
@@ -189,6 +196,47 @@ class FloodWarningLocalNotifications(context: Context) {
         } catch (_: SecurityException) {
             false
         }
+    }
+
+    private fun verifiedContent(
+        push: FloodWarningV2Push,
+        alert: FloodWarningV2,
+        evaluation: FloodLocationV2Evaluation?
+    ): Pair<String, String>? {
+        if (!push.requiresLocationEvaluation) return alert.title to alert.content
+        val current = evaluation?.forDisplayAt(Instant.now()) ?: return null
+        val expected = if (push.kind == FloodWarningV2PushKind.NEAR) {
+            FloodLocationV2Status.NEAR
+        } else {
+            FloodLocationV2Status.INSIDE
+        }
+        if (
+            current.installationId != push.installationId ||
+            current.bindingId != push.bindingId ||
+            current.sequence == null || current.sequence <= 0L ||
+            alert.id !in current.activeAlertIds || current.status != expected
+        ) return null
+
+        val groups = current.matches.filter { it.relation == expected }
+            .map { it.group }.distinct()
+        if (groups.isEmpty()) return null
+        val relation = if (expected == FloodLocationV2Status.NEAR) "gần" else "trong"
+        val body = groups.joinToString("\n") { group ->
+            when (group) {
+                WarningZoneGroup.CURRENT_FLOOD ->
+                    "Bạn đang $relation vùng ngập được hệ thống ghi nhận."
+                WarningZoneGroup.HISTORICAL_FLOOD ->
+                    "Bạn đang $relation khu vực từng ghi nhận ngập. Cần chú ý khi có mưa lớn."
+                WarningZoneGroup.LOW_LYING ->
+                    "Bạn đang $relation vùng trũng, có nguy cơ ngập khi mưa lớn."
+            }
+        }
+        val title = if (expected == FloodLocationV2Status.NEAR) {
+            "Gần khu vực cảnh báo: ${alert.title}"
+        } else {
+            "Trong khu vực cảnh báo: ${alert.title}"
+        }
+        return title to body
     }
 
     fun cancelAlert(

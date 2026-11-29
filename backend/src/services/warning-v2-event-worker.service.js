@@ -1,4 +1,5 @@
 const { runBounded } = require("./warning-v2-bounded");
+const { createHintDrain } = require("./warning-v2-hints");
 const { pushWork } = require("./warning-v2-work-signal");
 const { traceSafely } = require("./warning-v2-delivery-trace");
 const { FieldPath, FieldValue } = require("firebase-admin/firestore");
@@ -92,7 +93,6 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
     const event = initial.data(), state = step(event.fanout);
     const users = await page(db.collection("users"), state, limit);
     let created = 0;
-    const preparedIds = [];
     await runBounded(users.docs, async (user) => {
       const added = await db.runTransaction(async (tx) => {
         const currentEvent = await tx.get(eventRef);
@@ -104,7 +104,11 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
         return record(tx, { residentId: user.id, alert, kind: "general", payloadRevision: currentEvent.data().alertRevision,
           payload: { title: original.title, body: original.content } });
       });
-      if (added) { created++; preparedIds.push(deliveryId(user.id, event.alertId, "general")); }
+      if (added) {
+        created++;
+        // Each transaction is durable independently of its siblings/page cursor.
+        pushWork.notify(deliveryId(user.id, event.alertId, "general"));
+      }
     });
     await db.runTransaction(async (tx) => {
       const saved = await tx.get(eventRef);
@@ -116,11 +120,10 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
     });
     if (created) {
       traceSafely(onTrace, { stage: "general_prepared", alertId: event.alertId, eventId, created, durationMs: clock() - started });
-      for (const id of preparedIds) pushWork.notify(id);
     }
     return { created };
   }
-  async function processDevice(installationId, { zones, loadZones = () => zonesService.load(), limit = batchSize } = {}) {
+  async function processDevice(installationId, { zones, loadZones = () => zonesService.load(), limit = batchSize, checkpoint = async () => {} } = {}) {
     const initial = await deviceRef(installationId).get(), device = initial.data();
     if (!device?.active) return { created: 0 };
     if (!usableSample(sampleOf(await locationRef(installationId).get(), device), clock())) return { created: 0 };
@@ -140,11 +143,16 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
         if (!alert || !isResident(actor)) return false;
         const evaluation = evaluate(saved, current, alert.id, zones);
         if (!["near", "inside"].includes(evaluation.status)) return false;
-        return record(tx, { residentId: current.ownerId, alert, kind: evaluation.status,
+        const recorded = await record(tx, { residentId: current.ownerId, alert, kind: evaluation.status,
           payload: { title: alert.title, body: bodyForLocation(evaluation.status, evaluation.matches) }, context: contextOf(evaluation),
           origin: { installationId, bindingId: current.bindingId, sequence: evaluation.sequence } });
+        return recorded ? evaluation.status : null;
       });
-      if (added) created++;
+      if (added) {
+        created++;
+        pushWork.notify(deliveryId(device.ownerId, candidate.id, added));
+      }
+      await checkpoint();
     }
     await db.runTransaction(async (tx) => {
       const current = (await tx.get(deviceRef(installationId))).data(), saved = await tx.get(progressRef);
@@ -152,7 +160,6 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
       const data = { ...nextStep(state, alerts.docs, limit), installationId, bindingId: device.bindingId, updatedAt: FieldValue.serverTimestamp() };
       if (saved.exists) tx.update(progressRef, data); else tx.create(progressRef, data);
     });
-    if (created) pushWork.notify();
     return { created };
   }
   async function processLocationEvent(eventId, options = {}) {
@@ -212,46 +219,53 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
     // The control event remains available for a later FCM sender; cancellation is not delivery.
     return { canceled };
   }
-  async function scan(name, collection, handler, limit = batchSize) {
+  async function scan(name, collection, handler, checkpoint) {
     const cursorRef = ref("cursors", `scan_${name}`), previous = await cursorRef.get(), state = step(previous.data());
-    const docs = await page(typeof collection === "string" ? db.collection(collection) : collection, state, limit);
+    const docs = await page(typeof collection === "string" ? db.collection(collection) : collection, state, batchSize);
     const totals = { created: 0, canceled: 0 };
     for (const doc of docs.docs) {
       const result = await handler(doc); totals.created += result?.created ?? 0; totals.canceled += result?.canceled ?? 0;
+      await checkpoint();
     }
     await db.runTransaction(async (tx) => {
       const saved = await tx.get(cursorRef);
       if (!sameStep(step(saved.data()), state)) return;
-      const data = { ...nextStep(state, docs.docs, limit), updatedAt: FieldValue.serverTimestamp() };
+      const data = { ...nextStep(state, docs.docs, batchSize), updatedAt: FieldValue.serverTimestamp() };
       if (saved.exists) tx.update(cursorRef, data); else tx.create(cursorRef, data);
     });
     return totals;
   }
-  async function tick({ eventIds = [] } = {}) {
+  async function tick({ eventIds = [], takeHints } = {}) {
     let regions;
     const zones = () => (regions ??= zonesService.load());
     const totals = { created: 0, canceled: 0, failedScans: [] };
     // New local writes bypass the document-ID cursor; durable scans recover
     // missed hints, complete pagination and handle writes by other instances.
-    for (const eventId of [...new Set(eventIds)].slice(0, 20)) {
+    const checkpoint = createHintDrain({ eventIds, takeHints, handle: async (eventId) => {
       try {
+        if (eventId.startsWith("location:")) {
+          const result = await processLocationEvent(eventId.slice(9), { loadZones: zones, checkpoint });
+          totals.created += result.created;
+          return;
+        }
         const event = (await ref("events", c.documentId(eventId)).get()).data();
         const result = event?.kind === "general" ? await processGeneralEvent(eventId) :
           event?.kind === "deactivated" ? await processDeactivatedEvent(eventId) : null;
         totals.created += result?.created ?? 0;
         totals.canceled += result?.canceled ?? 0;
       } catch { totals.failedScans.push("hint"); }
-    }
+    } });
+    await checkpoint();
     const scans = [
       ["events", db.collection(WORKER_COLLECTIONS.events).where("status", "==", "pending"), async (doc) => doc.data().kind === "general" ? processGeneralEvent(doc.id) :
         doc.data().kind === "deactivated" ? processDeactivatedEvent(doc.id) : null],
-      ["gps", db.collection(D.events).where("status", "==", "pending"), (doc) => processLocationEvent(doc.id, { loadZones: zones })],
-      ["devices", db.collection(D.devices).where("active", "==", true), (doc) => processDevice(doc.id, { loadZones: zones })],
+      ["gps", db.collection(D.events).where("status", "==", "pending"), (doc) => processLocationEvent(doc.id, { loadZones: zones, checkpoint })],
+      ["devices", db.collection(D.devices).where("active", "==", true), (doc) => processDevice(doc.id, { loadZones: zones, checkpoint })],
       ["deliveries", db.collection(WORKER_COLLECTIONS.deliveries).where("status", "==", "pending"), (doc) => cancelDelivery(doc.id, { loadZones: zones })],
     ];
     for (const [name, collection, handler] of scans) {
       const started = clock();
-      try { const result = await scan(name, collection, handler); totals.created += result.created; totals.canceled += result.canceled; }
+      try { await checkpoint(); const result = await scan(name, collection, handler, checkpoint); totals.created += result.created; totals.canceled += result.canceled; }
       catch { totals.failedScans.push(name); } // Retain failed cursor; replay prior successful writes safely.
       traceSafely(onTrace, { stage: "worker_scan", scan: name, durationMs: clock() - started });
     }

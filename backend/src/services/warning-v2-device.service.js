@@ -2,6 +2,7 @@ const { randomUUID, createHash, timingSafeEqual } = require("node:crypto");
 const { FieldValue } = require("firebase-admin/firestore");
 const c = require("./flood-warning-v2-contract");
 const { gpsBody, evaluatePosition } = require("./warning-v2-evaluation");
+const { eventWork } = require("./warning-v2-work-signal");
 
 const DEVICE_COLLECTIONS = Object.freeze({ devices: "warning_v2_devices", registrations: "warning_v2_device_registrations",
   tokens: "warning_v2_token_claims", locations: "warning_v2_locations", events: "warning_v2_location_events" });
@@ -151,6 +152,8 @@ function createWarningDeviceService({ db, zonesService, clock = Date.now }) {
         kind: "location_changed", status: "pending", createdAt: FieldValue.serverTimestamp(),
       });
     });
+    // Durable location event first; failures/restarts still use the periodic scan.
+    eventWork.notify(`location:${c.hash([h.installationId, h.bindingId, data.sequence])}`);
     return evaluation(actorId, h, true);
   }
   async function evaluation(actorId, headers, parsed = false) {

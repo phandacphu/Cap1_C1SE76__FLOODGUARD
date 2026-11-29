@@ -290,3 +290,59 @@ test("parallel target scan never overlaps more than four provider calls and send
   assert.ok(maximum > 1 && maximum <= 4); assert.equal(active, 0); assert.equal(e.calls.length, 7);
   await e.sender.tick(); assert.equal(e.calls.length, 7);
 });
+
+test("location upload and committed location job hand off exact hints beyond both scan cursors", async () => {
+  const { eventWork, pushWork } = require("../src/services/warning-v2-work-signal");
+  const e = await setup(), b = await e.binding(), eventHints = [], jobHints = [];
+  const offEvent = eventWork.subscribe(id => {
+    assert.ok(id.startsWith("location:"));
+    assert.ok(e.records.has(`${D.events}/${id.slice(9)}`)); eventHints.push(id);
+  });
+  const offPush = pushWork.subscribe(id => {
+    assert.ok(e.records.has(`${W.deliveries}/${id}`)); jobHints.push(id);
+  });
+  try {
+    e.put(`${W.cursors}/scan_gps`, { cursor: "zzzz", pass: 1 });
+    e.put(`${W.cursors}/scan_devices`, { cursor: "zzzz", pass: 1 });
+    const gps = { sequence: 1, availability: "available", reason: null, accuracyM: 20,
+      capturedAt: new Date(Date.now() - 1000).toISOString(), location: { latitude: 0.001, longitude: 0.025 } };
+    e.failCommits(); await assert.rejects(e.devices.upload("resident", b, gps), /SIMULATED_COMMIT_FAILURE/);
+    assert.equal(eventHints.length, 0); assert.equal(e.count(D.events), 0); e.failCommits(false);
+    await e.devices.upload("resident", b, gps);
+    assert.equal(eventHints.length, 1);
+    await e.worker.tick({ eventIds: eventHints });
+    assert.ok(jobHints.includes(e.jobId("near")));
+    e.put(`${P.cursors}/scan_jobs`, { cursor: "zzzz", pass: 1 });
+    e.put(`${P.cursors}/scan_targets`, { cursor: "zzzz", pass: 1 });
+    await e.sender.tick({ eventIds: [e.jobId("near")] });
+    assert.equal(e.calls.length, 1); assert.equal(e.calls[0].data.kind, "near");
+    await e.sender.tick({ eventIds: [e.jobId("near")] });
+    assert.equal(e.calls.filter(message => message.data.kind === "near").length, 1);
+    assert.equal(e.calls.filter(message => message.data.kind === "general").length, 1);
+  } finally { offEvent(); offPush(); }
+});
+
+test("sender consumes mid-tick job hints without waiting for the next sweep", async () => {
+  const e = await setup(), b = await e.binding(); await e.general();
+  e.put(`${P.cursors}/scan_jobs`, { cursor: "zzzz", pass: 1 });
+  e.put(`${P.cursors}/scan_targets`, { cursor: "zzzz", pass: 1 });
+  let checkpoints = 0;
+  await e.sender.tick({ takeHints: () => ++checkpoints === 3 ? [e.jobId()] : [] });
+  assert.equal(e.calls.length, 1); assert.equal(e.state(b).status, "accepted");
+});
+
+test("parallel hinted jobs with multiple devices retain the overall four-provider cap", async () => {
+  const e = await setup(), jobs = [];
+  for (let i = 0; i < 5; i++) await e.binding();
+  for (let i = 0; i < 4; i++) {
+    const alert = (await e.api.create("admin", randomUUID(), { title: "TEST", content: "TEST" })).floodAlert;
+    await e.worker.processGeneralEvent(c.hash([alert.id, "general"]));
+    jobs.push(deliveryId("resident", alert.id, "general"));
+  }
+  let active = 0, maximum = 0;
+  e.provider(async () => { active++; maximum = Math.max(maximum, active);
+    await new Promise(resolve => setTimeout(resolve, 2)); active--; return "projects/TEST/messages/TEST"; });
+  await e.sender.tick({ eventIds: jobs });
+  assert.ok(maximum > 1 && maximum <= 4); assert.equal(active, 0); assert.equal(e.calls.length, 20);
+  await e.sender.tick({ eventIds: jobs }); assert.equal(e.calls.length, 20);
+});
