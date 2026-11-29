@@ -58,3 +58,17 @@ test("hints are bounded and disabled workers never subscribe", async () => {
   const disabled = startWarningV2EventWorker({ enabled: false, signal: { subscribe() { assert.fail(); } } });
   await disabled();
 });
+
+test("busy worker consumes hints at checkpoints without overlapping ticks or redundant wake sweeps", async () => {
+  const t = timers(), signal = createWorkSignal(); let options, finish, calls = 0;
+  const stop = startWarningV2EventWorker({ enabled: true, signal, ...t,
+    createWorker: () => ({ tick(value) { calls++; options = value; return new Promise(resolve => { finish = resolve; }); } }) });
+  t.fire(); await flush();
+  signal.notify("new-location"); signal.notify("new-location"); signal.notify("new-alert");
+  assert.deepEqual(options.takeHints(1), ["new-location"]);
+  assert.deepEqual(options.takeHints(20), ["new-alert"]);
+  assert.equal(calls, 1); assert.equal(t.pending.size, 0);
+  finish({ failedScans: [] }); await flush();
+  assert.equal([...t.pending.values()][0].delay, 15000);
+  await stop(); assert.deepEqual(options.takeHints(), []);
+});

@@ -49,6 +49,32 @@ test("real Firestore push leases, multi-device dispatch, token rotation and deac
     assert.equal(calls.length, 4); assert.ok(calls.slice(2).every((m) => m.data.kind === "deactivated" && !m.notification));
     assert.equal((await db.collection(W.events).doc(offId).get()).data().status, "control_prepared");
     await factory().dispatch(firstTarget); assert.equal(calls.length, 4);
+
+    // Exercise the new durable upload -> exact location hint -> exact job hint path.
+    // All provider calls remain local fakes; no production account or FCM SDK.
+    const { eventWork, pushWork } = require("../src/services/warning-v2-work-signal");
+    const locationAlert = (await api.create(admin, randomUUID(), { title: `TEST ONLY - ${prefix}-near`, content: "TEST ONLY" })).floodAlert;
+    alerts.push(locationAlert.id);
+    jobs.add(deliveryId(resident, locationAlert.id, "general"));
+    jobs.add(deliveryId(resident, locationAlert.id, "near"));
+    const eventHints = [], jobHints = [];
+    const offEvent = eventWork.subscribe(id => eventHints.push(id));
+    const offPush = pushWork.subscribe(id => jobHints.push(id));
+    try {
+      await devices.upload(resident, first, { sequence: 1, availability: "available", reason: null, accuracyM: 20,
+        capturedAt: new Date().toISOString(), location: { latitude: 0.001, longitude: 0.025 } });
+      assert.equal(eventHints.length, 1); assert.ok(eventHints[0].startsWith("location:"));
+      assert.equal((await db.collection(D.events).doc(eventHints[0].slice(9)).get()).exists, true);
+      await worker.tick({ eventIds: eventHints });
+      const nearId = deliveryId(resident, locationAlert.id, "near");
+      assert.ok(jobHints.includes(nearId));
+      await factory().tick({ eventIds: jobHints });
+      const nearCalls = () => calls.filter(message => message.data.alertId === locationAlert.id && message.data.kind === "near");
+      assert.equal(nearCalls().length, 1); assert.equal(nearCalls()[0].token, `TEST_TOKEN_${first.installationId}`);
+      assert.equal(nearCalls()[0].android.ttl, 0);
+      await worker.tick({ eventIds: eventHints }); await factory().tick({ eventIds: jobHints });
+      assert.equal(nearCalls().length, 1);
+    } finally { offEvent(); offPush(); }
   } finally {
     // Cleanup is restricted to this test's random account/alert/installation identifiers.
     for (const id of jobs) for (const doc of (await db.collection(P.targets).where("jobId", "==", id).get()).docs) await doc.ref.delete();

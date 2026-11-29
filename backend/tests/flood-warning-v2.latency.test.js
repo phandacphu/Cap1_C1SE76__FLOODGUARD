@@ -9,6 +9,7 @@ const { createWarningV2EventWorker, WORKER_COLLECTIONS: W } = require("../src/se
 const h = require("./helpers/warning-v2-geography");
 const { randomUUID } = require("node:crypto");
 const delay = ms => new Promise(r => setTimeout(r, ms));
+const { createHintDrain } = require("../src/services/warning-v2-hints");
 
 test("bounded work runs four independent items, drains after failure, and rejects invalid limits", async () => {
   let active = 0, maximum = 0; const seen = [];
@@ -63,4 +64,74 @@ test("timing logs allow correlation but exclude credentials, recipients, text an
   finally { console.info = original; }
   assert.match(output, /provider_result/); assert.match(output, /"at":/);
   for (const value of ["PRIVATE_TOKEN", "PRIVATE_USER", "PRIVATE_TEXT", "latitude"]) assert.equal(output.includes(value), false);
+});
+
+test("a committed recipient job wakes sender before a blocked sibling and page cursor finish", async () => {
+  const e = createTestDb(), hints = [];
+  e.put("users/zz-slow", { role: "resident", isActive: true });
+  const api = createFloodWarningV2Service({ db: e.db });
+  const alert = (await api.create("admin", randomUUID(), { title: "TEST", content: "TEST" })).floodAlert;
+  const original = e.db.runTransaction;
+  let release, blocked;
+  const gate = new Promise(resolve => { release = resolve; });
+  const reached = new Promise(resolve => { blocked = resolve; });
+  e.db.runTransaction = fn => original(tx => fn({ ...tx, async get(ref) {
+    if (ref.path === "users/zz-slow") { blocked(); await gate; }
+    return tx.get(ref);
+  } }));
+  const off = pushWork.subscribe(id => {
+    assert.ok(e.records.has(`${W.deliveries}/${id}`), "Hint must follow durable commit");
+    hints.push(id);
+  });
+  const worker = createWarningV2EventWorker({ db: e.db, zonesService: { load: async () => h.zones() } });
+  const preparing = worker.processGeneralEvent(require("../src/services/flood-warning-v2-contract").hash([alert.id, "general"]));
+  try {
+    await reached; await new Promise(resolve => setImmediate(resolve));
+    assert.equal(hints.length, 1, "Fast resident must not wait for the slow sibling");
+  } finally { release(); await preparing; off(); }
+  assert.equal(hints.length, 2);
+});
+
+test("worker services a hint arriving mid-tick beyond the recovery cursor", async () => {
+  const e = createTestDb();
+  const api = createFloodWarningV2Service({ db: e.db });
+  const alert = (await api.create("admin", randomUUID(), { title: "TEST", content: "TEST" })).floodAlert;
+  const id = require("../src/services/flood-warning-v2-contract").hash([alert.id, "general"]);
+  e.put(`${W.cursors}/scan_events`, { cursor: "zzzz", pass: 1 });
+  let checkpoints = 0;
+  const worker = createWarningV2EventWorker({ db: e.db, zonesService: { load: async () => h.zones() } });
+  await worker.tick({ takeHints: () => ++checkpoints === 3 ? [id] : [] });
+  assert.equal(e.count(W.deliveries), 1);
+});
+
+test("hint checkpoints are bounded per tick, deduplicate and cannot recurse or overlap", async () => {
+  const handled = []; let active = 0, maximum = 0, next = 0;
+  const drain = createHintDrain({ eventIds: ["initial", "initial"], concurrency: 4,
+    takeHints: limit => Array.from({ length: limit }, () => `next-${next++}`),
+    async handle(id) { active++; maximum = Math.max(maximum, active); await drain(); await delay(1); handled.push(id); active--; } });
+  for (let i = 0; i < 10; i++) await drain();
+  assert.equal(handled.length, 20); assert.equal(new Set(handled).size, 20);
+  assert.equal(maximum, 4); assert.equal(active, 0);
+});
+
+test("partial fan-out failure retains page cursor while committed hints replay without duplicate jobs", async () => {
+  const e = createTestDb(), api = createFloodWarningV2Service({ db: e.db });
+  e.put("users/zz-failing", { role: "resident", isActive: true });
+  const alert = (await api.create("admin", randomUUID(), { title: "TEST", content: "TEST" })).floodAlert;
+  const eventId = require("../src/services/flood-warning-v2-contract").hash([alert.id, "general"]);
+  const worker = createWarningV2EventWorker({ db: e.db, zonesService: { load: async () => h.zones() } });
+  const original = e.db.runTransaction; let fail = true;
+  e.db.runTransaction = fn => original(tx => fn({ ...tx, async get(ref) {
+    if (fail && ref.path === "users/zz-failing") throw new Error("TEST failure");
+    return tx.get(ref);
+  } }));
+  const hints = [], off = pushWork.subscribe(id => hints.push(id));
+  try {
+    await assert.rejects(worker.processGeneralEvent(eventId));
+    assert.equal(e.records.get(`${W.events}/${eventId}`).fanout, undefined);
+    assert.equal(e.count(W.deliveries), 1); assert.equal(hints.length, 1);
+    fail = false; await worker.processGeneralEvent(eventId);
+    assert.equal(e.count(W.deliveries), 2); assert.equal(new Set(hints).size, 2);
+    assert.equal(hints.length, 2);
+  } finally { off(); }
 });

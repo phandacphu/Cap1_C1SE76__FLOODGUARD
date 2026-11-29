@@ -1,4 +1,5 @@
 const { runBounded } = require("./warning-v2-bounded");
+const { createHintDrain } = require("./warning-v2-hints");
 const { traceSafely } = require("./warning-v2-delivery-trace");
 const { randomUUID, createHash } = require("node:crypto");
 const { FieldPath, FieldValue, Timestamp } = require("firebase-admin/firestore");
@@ -43,10 +44,14 @@ function createWarningV2PushSender({ db, zonesService, provider, allows, clock =
       if (saved.exists) tx.update(cursorRef, data); else tx.create(cursorRef, data);
     });
   }
-  async function scan(name, query, handler) {
+  async function scan(name, query, handler, checkpoint) {
     const cursorRef = ref(PUSH_COLLECTIONS.cursors, `scan_${name}`), state = stateOf((await cursorRef.get()).data());
     const docs = await page(query, state);
-    await runBounded(docs, (doc) => handler(doc.id));
+    // Drain each group before servicing hints: at most four provider calls overall.
+    for (let offset = 0; offset < docs.length; offset += 4) {
+      await runBounded(docs.slice(offset, offset + 4), (doc) => handler(doc.id));
+      await checkpoint();
+    }
     await advance(cursorRef, state, docs);
   }
   async function guard(tx, job, { device = null, installationId = null, zones = null } = {}) {
@@ -204,16 +209,17 @@ function createWarningV2PushSender({ db, zonesService, provider, allows, clock =
         ...(status === "retry" ? { nextAttemptAt: Timestamp.fromMillis(clock() + Math.max(60000 * 2 ** (target.attempts - 1), outcome.retryAfterMs || 0)) } : {}) });
     });
   }
-  async function tick({ eventIds: jobIds = [] } = {}) {
+  async function tick({ eventIds: jobIds = [], takeHints } = {}) {
     const failedScans = [];
     // New general jobs bypass the document-ID cursors, including pending jobs
     // for users outside a test allowlist. All eligibility/lease checks still run.
-    for (const jobId of [...new Set(jobIds)].slice(0, 20)) {
+    const checkpoint = createHintDrain({ eventIds: jobIds, takeHints, concurrency: 4, handle: async (jobId) => {
       try {
         const targets = await prepareJob(jobId);
-        await runBounded(targets || [], dispatch);
+        for (const id of targets || []) await dispatch(id);
       } catch { failedScans.push("hint"); }
-    }
+    } });
+    await checkpoint();
     const scans = [
       ["control_events", db.collection(W.events).where("status", "==", "prepared"), prepareControl],
       ["jobs", db.collection(W.deliveries).where("status", "==", "pending"), (id) => prepareJob(id)],
@@ -222,7 +228,7 @@ function createWarningV2PushSender({ db, zonesService, provider, allows, clock =
     ];
     for (const [name, query, handler] of scans) {
       const started = clock();
-      try { await scan(name, query, handler); } catch { failedScans.push(name); }
+      try { await checkpoint(); await scan(name, query, handler, checkpoint); } catch { failedScans.push(name); }
       traceSafely(onTrace, { stage: "sender_scan", scan: name, durationMs: clock() - started });
     }
     return { failedScans };
