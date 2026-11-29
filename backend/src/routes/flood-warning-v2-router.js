@@ -25,7 +25,7 @@ function createFloodWarningV2Router({ admin = false, devices = false, service, s
     } catch (error) { sendError(res, error); }
   });
   router.use(async (req, res, next) => {
-    try { await svc().authorize(req.warningActorId, admin ? ["admin"] : devices ? ["resident"] : READ_ROLES); next(); }
+    try { await svc().authorize(req.warningActorId, admin ? ["admin"] : devices ? ["resident", "rescue"] : READ_ROLES); next(); }
     catch (error) { sendError(res, error); }
   });
   const handle = (operation, message) => async (req, res) => {

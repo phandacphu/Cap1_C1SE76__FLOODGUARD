@@ -24,6 +24,7 @@ function activeAlert(snapshot) {
   try { const alert = c.clientAlert(snapshot); return alert.status === "active" ? alert : null; }
   catch { return null; } // Never broadcast V1 or a malformed record.
 }
+const isRecipient = (snapshot) => snapshot.exists && ["resident", "rescue"].includes(snapshot.data().role) && snapshot.data().isActive === true;
 const isResident = (snapshot) => snapshot.exists && snapshot.data().role === "resident" && snapshot.data().isActive === true;
 function usableSample(sample, now) {
   const time = Date.parse(sample?.capturedAt), point = sample?.location;
@@ -98,7 +99,7 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
         const currentEvent = await tx.get(eventRef);
         if (!currentEvent.exists || currentEvent.data().status !== "pending" || !sameStep(step(currentEvent.data().fanout), state)) return false;
         const alert = activeAlert(await tx.get(ref("alerts", event.alertId)));
-        if (!alert || !isResident(await tx.get(userRef(user.id)))) return false;
+        if (!alert || !isRecipient(await tx.get(userRef(user.id)))) return false;
         const original = currentEvent.data().payload;
         if (typeof original?.title !== "string" || typeof original?.content !== "string") throw new Error("Invalid general event payload");
         return record(tx, { residentId: user.id, alert, kind: "general", payloadRevision: currentEvent.data().alertRevision,
@@ -186,7 +187,8 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
       const saved = await tx.get(jobRef), job = saved.data();
       if (!job || job.status !== "pending") return { canceled: 0 };
       const alert = activeAlert(await tx.get(ref("alerts", job.alertId))), actor = await tx.get(userRef(job.residentId));
-      let reason = !alert ? "alert_inactive_or_invalid" : !isResident(actor) ? "recipient_ineligible" : null;
+      const eligible = job.kind === "general" ? isRecipient(actor) : isResident(actor);
+      let reason = !alert ? "alert_inactive_or_invalid" : !eligible ? "recipient_ineligible" : null;
       if (!reason && job.kind !== "general") {
         const ledger = (await tx.get(ref("ledger", ledgerId(job.residentId, job.alertId)))).data();
         const origin = job.origin, device = origin && (await tx.get(deviceRef(origin.installationId))).data();

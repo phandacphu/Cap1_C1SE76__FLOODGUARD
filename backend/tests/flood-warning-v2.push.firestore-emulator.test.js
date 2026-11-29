@@ -21,7 +21,8 @@ test("real Firestore push leases, multi-device dispatch, token rotation and deac
   const factory = () => createWarningV2PushSender({ db, zonesService, provider: { async send(message) { calls.push(message); return "projects/TEST/messages/TEST"; } }, allows: (id) => id === resident });
   try {
     await db.collection("users").doc(admin).set({ role: "admin", isActive: true });
-    await db.collection("users").doc(resident).set({ role: "resident", isActive: true });
+    // Exercise the full Rescue registration -> general -> control path on real transactions.
+    await db.collection("users").doc(resident).set({ role: "rescue", isActive: true });
     const alert = (await api.create(admin, randomUUID(), { title: `TEST ONLY - ${prefix}`, content: "TEST ONLY - No real FCM" })).floodAlert;
     alerts.push(alert.id);
     for (let i = 0; i < 2; i++) {
@@ -53,6 +54,8 @@ test("real Firestore push leases, multi-device dispatch, token rotation and deac
     // Exercise the new durable upload -> exact location hint -> exact job hint path.
     // All provider calls remain local fakes; no production account or FCM SDK.
     const { eventWork, pushWork } = require("../src/services/warning-v2-work-signal");
+    // The existing GPS-only segment remains explicitly Resident-only.
+    await db.collection("users").doc(resident).update({ role: "resident" });
     const locationAlert = (await api.create(admin, randomUUID(), { title: `TEST ONLY - ${prefix}-near`, content: "TEST ONLY" })).floodAlert;
     alerts.push(locationAlert.id);
     jobs.add(deliveryId(resident, locationAlert.id, "general"));

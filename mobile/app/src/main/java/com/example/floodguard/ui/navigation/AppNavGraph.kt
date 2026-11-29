@@ -171,6 +171,10 @@ fun AppNavGraph(
         currentRoute == AppRoutes.LOGIN ||
                 currentRoute == AppRoutes.REGISTER
 
+    com.example.floodguard.core.notifications.NotificationPermissionPrompt(
+        eligible = session.isLoggedIn && session.role in setOf("resident", "rescue") && !isPublicRoute
+    )
+
     val redirectRoute = when {
         isPublicRoute -> null
 
@@ -356,12 +360,12 @@ fun AppNavGraph(
     FloodWarningNotificationOpenHost(
         sessionManager = sessionManager,
         ready = session.isLoggedIn &&
-                session.role == "resident" &&
+                session.role in setOf("resident", "rescue") &&
                 !isPublicRoute &&
                 backStackEntry != null,
         onOpen = { alertId ->
             navController.navigate(
-                "${AppRoutes.WARNING_DETAIL}/${android.net.Uri.encode(alertId)}"
+                "${if (session.role == "rescue") AppRoutes.RESCUE_FLOOD_WARNING_DETAIL else AppRoutes.WARNING_DETAIL}/${android.net.Uri.encode(alertId)}"
             ) {
                 launchSingleTop = true
             }

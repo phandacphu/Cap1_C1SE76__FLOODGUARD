@@ -59,7 +59,7 @@ class NotificationBindingCoordinator(
                     )
                 }
                 requireCurrent(session)
-                require(session.user.role == "resident")
+                require(session.user.role in setOf("resident", "rescue"))
                 require(!session.user.id.isNullOrBlank())
 
                 // Kiểm tra đầu vào trước khi gọi mạng.

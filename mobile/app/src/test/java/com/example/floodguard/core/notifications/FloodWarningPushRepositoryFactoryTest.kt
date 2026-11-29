@@ -30,16 +30,29 @@ class FloodWarningPushRepositoryFactoryTest {
 
     private fun session(
         account: String,
-        generation: Long
+        generation: Long,
+        role: String = "resident"
     ) = AuthenticatedSessionSnapshot(
         generation = generation,
         registrationId = UUID.randomUUID().toString(),
-        user = SessionUser(id = account, role = "resident"),
+        user = SessionUser(id = account, role = role),
         accessToken = "test-token-$account"
     )
 
     private fun baseUrl() =
         "http://127.0.0.1:${server.port}/"
+
+    @Test
+    fun rescueReadsExactBulletinWithItsCapturedAuthorization() = runBlocking {
+        val repository = FloodWarningPushRepositoryFactory.create(
+            session("rescue-account", 7, "rescue"), baseUrl()
+        )
+        server.enqueue(detailResponse())
+        assertTrue(repository.getAlert("test-alert").isSuccess)
+        val request = server.takeRequest()
+        assertEquals("/api/flood-alerts/test-alert", request.path)
+        assertEquals("Bearer test-token-rescue-account", request.getHeader("Authorization"))
+    }
 
     private fun detailResponse() = MockResponse()
         .setHeader("Content-Type", "application/json")

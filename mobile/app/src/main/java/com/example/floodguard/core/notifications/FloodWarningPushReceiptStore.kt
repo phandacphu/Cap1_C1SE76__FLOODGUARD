@@ -145,7 +145,7 @@ class FloodWarningPushReceiptStore(
 
         val accountId = session.user.id
         if (
-            session.user.role != "resident" ||
+            session.user.role !in setOf("resident", "rescue") ||
             accountId.isNullOrBlank()
         ) {
             return false
@@ -178,7 +178,7 @@ class FloodWarningPushReceiptStore(
         val accountId = session.user.id
 
         if (
-            session.user.role != "resident" ||
+            session.user.role !in setOf("resident", "rescue") ||
             accountId.isNullOrBlank() ||
             push.isDeactivation
         ) {
@@ -237,7 +237,7 @@ class FloodWarningPushReceiptStore(
         val accountId = session.user.id
 
         if (
-            session.user.role != "resident" ||
+            session.user.role !in setOf("resident", "rescue") ||
             accountId.isNullOrBlank()
         ) {
             return FloodWarningPushDecision.OBSOLETE_SESSION

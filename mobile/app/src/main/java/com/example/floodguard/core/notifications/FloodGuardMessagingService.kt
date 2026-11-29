@@ -87,7 +87,7 @@ class FloodGuardMessagingService : FirebaseMessagingService() {
                         ?: return@withTimeoutOrNull null
 
                     if (
-                        session.user.role != "resident" ||
+                        session.user.role !in setOf("resident", "rescue") ||
                         session.user.id.isNullOrBlank()
                     ) {
                         return@withTimeoutOrNull null

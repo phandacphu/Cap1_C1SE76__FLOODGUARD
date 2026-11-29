@@ -40,13 +40,13 @@ class FloodWarningPushPreflightTest {
         val binding: SavedNotificationBinding
     )
 
-    private suspend fun fixture(manager: SessionManager): Fixture {
+    private suspend fun fixture(manager: SessionManager, role: String = "resident"): Fixture {
         val account = UUID.randomUUID().toString()
 
         check(
             manager.saveAuthenticatedSession(
                 token = "test-token-$account",
-                user = SessionUser(id = account, role = "resident"),
+                user = SessionUser(id = account, role = role),
                 expectedGeneration = manager.getGeneration()
             )
         )
@@ -123,6 +123,26 @@ class FloodWarningPushPreflightTest {
         updatedAt = "2026-11-24T08:00:00Z",
         revision = 1
     )
+
+    @Test
+    fun rescueReceivesGeneralAndControlWithoutUsingResidentGps() = runBlocking {
+        val manager = manager()
+        manager.clearSession()
+        val fixture = fixture(manager, "rescue")
+        val preflight = FloodWarningPushPreflight(
+            sessionManager = manager,
+            isLocationUsable = { true },
+            readAlert = { _, _ -> Result.success(alert()) },
+            readEvaluation = { _, _, _ -> error("Rescue general must not request Resident GPS") },
+            clock = { now }
+        )
+        assertEquals(FloodWarningPushCheck.ALLOW_GENERAL,
+            preflight.prepare(fixture.session, fixture.identity, push(fixture)).getOrThrow().decision)
+        assertEquals(FloodWarningPushCheck.CONTROL_ONLY,
+            preflight.prepare(fixture.session, fixture.identity, push(fixture, "deactivated")).getOrThrow().decision)
+        assertEquals(FloodWarningPushCheck.LOCATION_UNVERIFIED,
+            preflight.prepare(fixture.session, fixture.identity, push(fixture, "near")).getOrThrow().decision)
+    }
 
     @Test
     fun generalReadsExactDetailWithoutCallingGpsApi() = runBlocking {

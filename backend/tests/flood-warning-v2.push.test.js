@@ -173,7 +173,7 @@ test("logout, revoked permission, missing token claim or changed account cancels
     if (change === "logout") await e.devices.unregister("resident", b.installationId, b);
     if (change === "permission") await e.refresh(b, b.token, "denied");
     if (change === "claim") for (const [path, data] of e.records) if (path.startsWith(`${D.tokens}/`)) e.put(path, { ...data, active: false });
-    if (change === "role") e.put("users/resident", { role: "rescue", isActive: true });
+    if (change === "role") e.put("users/resident", { role: "admin", isActive: true });
     if (change === "inactive") e.put("users/resident", { role: "resident", isActive: false });
     await e.sender.dispatch(e.target(b)); assert.equal(e.calls.length, 0, change); assert.equal(e.state(b).status, "canceled", change);
   }
@@ -182,7 +182,7 @@ test("account revocation during preflight transaction retry cannot send", async 
   const e = await setup(), b = await e.binding(); await e.general(); await e.sender.prepareJob(e.jobId());
   // Lease transaction completes first; inject revocation while loading the leased target.
   const original = e.db.runTransaction; let count = 0;
-  e.db.runTransaction = async (fn) => { if (++count === 2) e.beforeCommit(() => e.put("users/resident", { role: "rescue", isActive: true })); return original(fn); };
+  e.db.runTransaction = async (fn) => { if (++count === 2) e.beforeCommit(() => e.put("users/resident", { role: "admin", isActive: true })); return original(fn); };
   await e.sender.dispatch(e.target(b)); assert.equal(e.calls.length, 0);
 });
 test("near/inside is sent only to its originating installation and TTL is zero", async () => {
@@ -226,7 +226,7 @@ test("deactivation control is durable, data-only, deduplicated and never a fourt
   await Promise.all([e.sender.dispatch(t), e.factory().dispatch(t)]);
   assert.equal(e.calls.length, 2); const m = e.calls[1]; assert.equal(m.data.kind, "deactivated");
   assert.equal(m.data.title, ""); assert.equal(m.data.body, ""); assert.equal(m.notification, undefined);
-  assert.equal(e.count(P.controls), 1);
+  assert.equal(e.count(P.controls), 2);
 });
 test("deactivation during an in-flight provider cannot recall it; control and client reconciliation remain possible", async () => {
   const e = await setup(), b = await e.binding(); await e.general(); await e.sender.prepareJob(e.jobId());
