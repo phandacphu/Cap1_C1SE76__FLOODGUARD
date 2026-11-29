@@ -4,7 +4,6 @@ import { AppShell } from "../../components/layout/AppShell";
 import { ADMIN_NAV } from "../../components/layout/navConfig";
 import { Icon } from "../../components/ui/Icon";
 import { useAuth } from "../../context/AuthContext";
-import { formatClock } from "../../components/layout/useClock";
 import { ActiveAlertsPanel } from "./components/ActiveAlertsPanel";
 import { AuditFeedPanel } from "./components/AuditFeedPanel";
 import { InfraPanel } from "./components/InfraPanel";
@@ -17,7 +16,7 @@ import { useAdminOverview } from "./useAdminOverview";
 
 const DAY_MS = 86_400_000;
 
-/** CCF-117: Admin dashboard ("Tổng quan hệ thống điều hành & giám sát C4I"). */
+/** CCF-117: Admin dashboard ("Tổng quan hệ thống điều hành & giám sát"). */
 export function AdminDashboard() {
   const { token, logout } = useAuth();
   const { overview, loading, refresh } = useAdminOverview(token, logout);
@@ -69,25 +68,20 @@ export function AdminDashboard() {
     >
       <div className="mx-auto max-w-[1500px] space-y-5">
         {/* Title bar */}
-        <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card/80 p-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0">
+        <section className="relative flex flex-col items-center gap-4 rounded-2xl border border-border bg-card/80 p-5">
+          <div className="w-full min-w-0 text-center">
             <h1 className="text-2xl font-bold uppercase leading-tight tracking-wide">
-              Tổng quan hệ thống điều hành &amp; giám sát C4I
+              Tổng quan hệ thống điều hành &amp; giám sát
             </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
               {anyMock && (
                 <span className="rounded bg-warn/15 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-warn">
                   MỘT PHẦN DỮ LIỆU MÔ PHỎNG
                 </span>
               )}
-              {overview && (
-                <span className="font-mono text-[11px] text-muted">
-                  Cập nhật {formatClock(overview.updatedAt)}
-                </span>
-              )}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               onClick={refresh}
@@ -96,22 +90,6 @@ export function AdminDashboard() {
             >
               <Icon name="refresh" className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
               {loading ? "Đang tải..." : "Làm mới"}
-            </button>
-            <button
-              type="button"
-              disabled
-              title="Sắp ra mắt"
-              className="flex cursor-not-allowed items-center gap-2 rounded-lg border border-border bg-bg/60 px-3 py-2 font-mono text-xs text-muted"
-            >
-              <Icon name="sliders" className="h-4 w-4" /> Cấu hình cảnh báo
-            </button>
-            <button
-              type="button"
-              disabled
-              title="Sắp ra mắt"
-              className="flex cursor-not-allowed items-center gap-2 rounded-lg bg-water/60 px-3 py-2 text-sm font-semibold text-bg"
-            >
-              <Icon name="download" className="h-4 w-4" /> Xuất báo cáo hệ thống (.PDF)
             </button>
           </div>
         </section>

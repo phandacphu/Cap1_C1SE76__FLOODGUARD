@@ -30,7 +30,6 @@ export function FloodWarningForm({ warning, initial, busy, locked, error, onClos
         <label className="block space-y-1 text-sm">Tiêu đề * <input className={input} required value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></label>
         <label className="block space-y-1 text-sm">Nội dung cảnh báo và hướng dẫn * <textarea className={input} rows={6} required value={draft.content} onChange={(e) => setDraft({ ...draft, content: e.target.value })} /></label>
       </fieldset>
-      <p className="rounded-lg border border-water/30 bg-water/10 p-3 text-xs text-muted">Phạm vi: tất cả vùng hệ thống công bố. Bản tin mới tự bật ngay; thời gian do Backend ghi nhận (GMT+7 khi hiển thị).</p>
       {confirmed && <p role="status" className="rounded-lg border border-water/30 p-3 text-sm">Xác nhận {warning ? "sửa" : "tạo"} bản tin “{draft.title}”?</p>}
       {validation && <p role="alert" className="text-sm text-sos">{validation}</p>}
       {error && <p role="alert" className="rounded-lg border border-sos/40 bg-sos/10 p-3 text-sm text-sos">{error}</p>}

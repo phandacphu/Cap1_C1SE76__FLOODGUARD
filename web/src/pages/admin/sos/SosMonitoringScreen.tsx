@@ -102,7 +102,7 @@ export function SosMonitoringScreen() {
       <section aria-label="Danh sách SOS" aria-busy={resource.loading} className="overflow-hidden rounded-2xl border border-border bg-card/80">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
           <h2 className="font-semibold">Danh sách yêu cầu SOS</h2>
-          <p className="text-xs text-muted">{data ? `${visible.length} / ${data.items.length} dòng từ API${hasFilters ? " · Đã áp dụng bộ lọc" : ""}` : "Chưa có dữ liệu đã tải"}</p>
+          <p className="text-xs text-muted">{data ? `${visible.length} / ${data.items.length} dòng${hasFilters ? " · Đã áp dụng bộ lọc" : ""}` : "Chưa có dữ liệu đã tải"}</p>
         </div>
         {resource.loading && <p role="status" className="p-5 text-sm text-muted">
           Đang tải dữ liệu SOS…{data ? " Giữ thông tin lần tải trước trong lúc làm mới." : ""}
