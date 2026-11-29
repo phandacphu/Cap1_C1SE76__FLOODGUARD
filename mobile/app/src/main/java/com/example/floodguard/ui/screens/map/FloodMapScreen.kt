@@ -44,7 +44,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apartment
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Sos
 import androidx.compose.material.icons.filled.LocationOn
@@ -68,6 +67,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -94,6 +94,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.floodguard.ui.components.FloodGuardBottomBar
 import com.example.floodguard.ui.navigation.AppRoutes
+import com.example.floodguard.core.location.rememberResidentMapPosition
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.BitmapDescriptor
@@ -354,6 +355,7 @@ fun FloodMapScreen(
                 onSelectCitizenArea = onSelectCitizenArea,
                 onSelectHistoryPoint = onSelectHistoryPoint,
                 onClearMapSelection = onClearMapSelection,
+                onRefreshMapData = onRefreshMapData,
                 onMapTouchChanged = { isTouchingMap = it }
             )
 
@@ -364,57 +366,7 @@ fun FloodMapScreen(
                 onToggleShelterLayer = onToggleShelterLayer
             )
 
-            CitizenMapDataPanel(
-                state = state,
-                onRefresh = onRefreshMapData,
-                onRetryAreas = onRetryFloodAreas,
-                onRetryAlerts = onRetryFloodAlerts,
-                onRetryShelters = onRetrySafeLocations,
-                onRetryHistory = onRetryHistoryPoints,
-                onRetryHistoryAreas = onRetryHistoryAreas,
-                onToggleHistoryAreas = onToggleHistoryAreasLayer,
-                onRetryRadar = onRetryHistoryRadar
-            )
-
-            val selectedSafeLocation = state.safeLocations.firstOrNull { location ->
-                state.isShelterLayerEnabled &&
-                        location.id == state.selectedSafeLocationId
-            }
-
-            selectedSafeLocation?.let { location ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = location.name,
-                        color = MapText,
-                        fontWeight = FontWeight.SemiBold
-                    )
-
-                    OutlinedButton(
-                        onClick = {
-                            onShelterDetailClick(location.id)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(
-                            1.dp,
-                            MapBorder
-                        )
-                    ) {
-                        Text(
-                            text = "Chi tiết điểm tránh trú",
-                            color = MapText
-                        )
-                    }
-                }
-            }
-
+            CitizenMapDataPanel(state = state)
             Spacer(
                 modifier = Modifier.height(24.dp)
             )
@@ -467,17 +419,6 @@ private fun FloodMapHeader(
                 color = MapText,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium
-            )
-        }
-
-        IconButton(
-            onClick = onNotificationClick
-        ) {
-
-            Icon(
-                imageVector = Icons.Default.Notifications,
-                contentDescription = "Thông báo",
-                tint = MapText
             )
         }
 
@@ -584,12 +525,6 @@ private fun FloodLayerRow(
             selected = state.isUserLayerEnabled,
             onClick = onToggleUserLayer
         )
-
-        FloodLayerItem(
-            text = "Điểm tránh trú",
-            selected = state.isShelterLayerEnabled,
-            onClick = onToggleShelterLayer
-        )
     }
 }
 
@@ -623,10 +558,13 @@ private fun FloodGoogleMap(
     onSelectCitizenArea: (String?) -> Unit,
     onSelectHistoryPoint: (HistoricalFloodPoint?) -> Unit,
     onClearMapSelection: () -> Unit,
-    onMapTouchChanged: (Boolean) -> Unit
+    onMapTouchChanged: (Boolean) -> Unit,
+    onRefreshMapData: () -> Unit,
 ) {
 
     val context = LocalContext.current
+    val sharedPosition = rememberResidentMapPosition()
+    val latestSharedPosition by rememberUpdatedState(sharedPosition)
 
     val permissionPrefs =
         remember {
@@ -704,6 +642,14 @@ private fun FloodGoogleMap(
         mutableStateOf<LatLng?>(null)
     }
 
+    var lastKnownUserLocation by remember {
+        mutableStateOf<LatLng?>(null)
+    }
+
+    var lastKnownLocationTime by remember {
+        mutableStateOf<Long?>(null)
+    }
+
     var lastValidGpsFixNanos by remember {
         mutableStateOf<Long?>(null)
     }
@@ -757,6 +703,12 @@ private fun FloodGoogleMap(
         timedOut: Boolean = false
     ) {
         userLocation = null
+
+        if (!hasLocationPermission) {
+            lastKnownUserLocation = null
+            lastKnownLocationTime = null
+        }
+
         lastValidGpsFixNanos = null
         hasReceivedGpsLocation = false
         isGpsTimedOut = timedOut
@@ -917,6 +869,11 @@ private fun FloodGoogleMap(
                         location.latitude,
                         location.longitude
                     )
+
+                    latestSharedPosition.publish(location)
+
+                    lastKnownUserLocation = userLocation
+                    lastKnownLocationTime = location.time
 
                     lastValidGpsFixNanos = location.elapsedRealtimeNanos
                     hasReceivedGpsLocation = true
@@ -1195,18 +1152,16 @@ private fun FloodGoogleMap(
     LaunchedEffect(
         isMapLoaded,
         isScreenActive,
-        hasLocationPermission,
-        isLocationServiceEnabled,
         state.isUserLayerEnabled,
-        userLocation
+        sharedPosition.fix,
+        sharedPosition.hasPermission
     ) {
-        val location = userLocation ?: return@LaunchedEffect
+        val fix = sharedPosition.fix ?: return@LaunchedEffect
 
         if (
             !isMapLoaded ||
             !isScreenActive ||
-            !hasLocationPermission ||
-            !isLocationServiceEnabled ||
+            !sharedPosition.hasPermission ||
             !state.isUserLayerEnabled ||
             hasAutoCenteredOnUser ||
             hasUserInteractedWithMap
@@ -1214,11 +1169,9 @@ private fun FloodGoogleMap(
             return@LaunchedEffect
         }
 
-
-
         cameraPositionState.move(
             CameraUpdateFactory.newLatLngZoom(
-                location,
+                LatLng(fix.latitude, fix.longitude),
                 16f
             )
         )
@@ -1235,12 +1188,19 @@ private fun FloodGoogleMap(
     }
 
     val canShowUserLocation =
-        hasLocationPermission &&
-                isLocationServiceEnabled &&
+        sharedPosition.ready &&
+                sharedPosition.hasPermission &&
+                sharedPosition.gpsEnabled &&
                 isScreenActive &&
-                state.isUserLayerEnabled &&
-                userLocation != null &&
-                !isGpsTimedOut
+                state.isUserLayerEnabled
+
+    val canShowLastKnownLocation =
+        sharedPosition.ready &&
+                sharedPosition.hasPermission &&
+                !sharedPosition.gpsEnabled &&
+                sharedPosition.fix != null &&
+                isScreenActive &&
+                state.isUserLayerEnabled
 
     Card(
         modifier = Modifier
@@ -1325,6 +1285,36 @@ private fun FloodGoogleMap(
                     isMyLocationEnabled = canShowUserLocation
                 )
             ) {
+
+                if (canShowLastKnownLocation) {
+                    sharedPosition.fix?.let { fix ->
+                        val markerState = rememberUpdatedMarkerState(
+                            position = LatLng(fix.latitude, fix.longitude)
+                        )
+
+                        val recordedTime = SimpleDateFormat(
+                            "HH:mm dd/MM/yyyy",
+                            java.util.Locale.forLanguageTag("vi-VN")
+                        ).format(java.util.Date(fix.timeMillis))
+
+                        Marker(
+                            state = markerState,
+                            icon = BitmapDescriptorFactory.defaultMarker(
+                                if (sharedPosition.gpsEnabled) {
+                                    BitmapDescriptorFactory.HUE_AZURE
+                                } else {
+                                    BitmapDescriptorFactory.HUE_ORANGE
+                                }
+                            ),
+                            title = if (canShowUserLocation) {
+                                "Vị trí hiện tại"
+                            } else {
+                                "Vị trí ghi nhận gần nhất"
+                            },
+                            snippet = "Ghi nhận lúc $recordedTime"
+                        )
+                    }
+                }
 
                 state.citizenAreas.forEach { area ->
                     key("citizen-area", area.id) {
@@ -1446,53 +1436,69 @@ private fun FloodGoogleMap(
                         )
                     }
                 }
+            }
 
-                val shelterPointIcon = remember {
-                    BitmapDescriptorFactory.defaultMarker(
-                        BitmapDescriptorFactory.HUE_GREEN
-                    )
-                }
+            if (state.isUserLayerEnabled && !canShowUserLocation) {
+                IconButton(
+                    modifier = Modifier
+                        .align(androidx.compose.ui.Alignment.TopEnd)
+                        .padding(12.dp)
+                        .size(48.dp),
+                    onClick = {
+                        hasUserInteractedWithMap = true
 
-                // CCF-71: Hiển thị Safe Locations từ Backend.
-                // Marker chỉ là dữ liệu thử nghiệm/chưa xác minh.
-                // Không dùng để quyết định sơ tán.
-                state.safeLocations
-                    .filter { safeLocation ->
-                        safeLocation.location.latitude in -90.0..90.0 &&
-                                safeLocation.location.longitude in -180.0..180.0
-                    }
-                    .forEach { safeLocation ->
-
-                        val markerPosition = LatLng(
-                            safeLocation.location.latitude,
-                            safeLocation.location.longitude
-                        )
-
-                        val markerState = rememberUpdatedMarkerState(
-                            position = markerPosition
-                        )
-
-                        Marker(
-                            state = markerState,
-                            icon = shelterPointIcon,
-                            title = safeLocation.name,
-                            visible = state.isShelterLayerEnabled,
-                            onClick = {
-                                onSelectSafeLocation(safeLocation.id)
-                                false
+                        sharedPosition.fix?.let { fix ->
+                            cameraScope.launch {
+                                cameraPositionState.animate(
+                                    CameraUpdateFactory.newLatLngZoom(
+                                        LatLng(fix.latitude, fix.longitude),
+                                        16f
+                                    )
+                                )
                             }
+                        }
+
+                        if (!sharedPosition.hasPermission) {
+                            permissionLauncher.launch(
+                                arrayOf(
+                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                )
+                            )
+                        } else if (
+                            sharedPosition.gpsEnabled &&
+                            !sharedPosition.isCurrent
+                        ) {
+                            gpsRetryKey++
+                        }
+                    }
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .shadow(2.dp, RoundedCornerShape(2.dp))
+                            .background(
+                                Color.White,
+                                RoundedCornerShape(2.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MyLocation,
+                            contentDescription = "Đến vị trí của tôi",
+                            tint = Color(0xFF5F6368),
+                            modifier = Modifier.size(24.dp)
                         )
                     }
-
+                }
             }
 
             if (
                 state.isUserLayerEnabled &&
                 (
-                        !hasLocationPermission ||
-                                !isLocationServiceEnabled ||
-                                userLocation == null ||
-                                isGpsTimedOut
+                        !sharedPosition.hasPermission ||
+                                !sharedPosition.gpsEnabled ||
+                                sharedPosition.fix == null
                         )
             ) {
 
@@ -1512,7 +1518,7 @@ private fun FloodGoogleMap(
                 ) {
 
                     Text(
-                        text = locationMessage,
+                        text = sharedPosition.message,
                         color = Color.White,
                         fontSize = 11.sp
                     )
@@ -1638,6 +1644,26 @@ private fun FloodGoogleMap(
         ) {
             Text(
                 text = "Xem toàn vùng dữ liệu",
+                fontSize = 11.sp
+            )
+        }
+        val busy = state.isLoadingFloodAreas ||
+                state.isLoadingFloodAlerts ||
+                state.isLoadingHistoryAreas ||
+                state.isLoadingHistoryPoints ||
+                state.isLoadingHistoryBuffers ||
+                state.isLoadingHistoryRadar
+
+        OutlinedButton(
+            onClick = onRefreshMapData,
+            enabled = !busy,
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = Color(0xD9000000),
+                contentColor = Color.White
+            )
+        ) {
+            Text(
+                text = if (busy) "Đang tải..." else "Làm mới dữ liệu",
                 fontSize = 11.sp
             )
         }
@@ -2089,32 +2115,19 @@ private fun Context.findActivity(): Activity? {
 }
 @Composable
 private fun CitizenMapDataPanel(
-    state: FloodMapUiState,
-    onRefresh: () -> Unit,
-    onRetryAreas: () -> Unit,
-    onRetryAlerts: () -> Unit,
-    onRetryShelters: () -> Unit,
-    onRetryHistory: () -> Unit,
-    onRetryHistoryAreas: () -> Unit,
-    onToggleHistoryAreas: () -> Unit,
-    onRetryRadar: () -> Unit
+    state: FloodMapUiState
 ) {
-    val busy = state.isLoadingFloodAreas ||
-            state.isLoadingFloodAlerts ||
-            state.isLoadingSafeLocations ||
-            state.isLoadingHistoryAreas ||
-            state.isLoadingHistoryPoints ||
-            state.isLoadingHistoryBuffers ||
-            state.isLoadingHistoryRadar
+    val floodCount = state.citizenAreas.count {
+        it.areaType == CitizenAreaType.FLOOD
+    }
 
-    val lowLyingCount =
-        state.citizenAreas.count {
-            it.areaType == CitizenAreaType.LOW_LYING
-        } + if (state.isHistoryRadarLayerEnabled) {
-            state.historyRadarFeatureCount
-        } else {
-            0
-        }
+    val lowLyingCount = state.citizenAreas.count {
+        it.areaType == CitizenAreaType.LOW_LYING
+    } + if (state.isHistoryRadarLayerEnabled) {
+        state.historyRadarFeatureCount
+    } else {
+        0
+    }
 
     Column(
         modifier = Modifier
@@ -2136,11 +2149,7 @@ private fun CitizenMapDataPanel(
             )
 
             CitizenLegendItem(
-                label = "Vùng ngập (${
-                    state.citizenAreas.count {
-                        it.areaType == CitizenAreaType.FLOOD
-                    }
-                })",
+                label = "Vùng ngập ($floodCount)",
                 color = CitizenFloodColor
             )
 
@@ -2148,125 +2157,24 @@ private fun CitizenMapDataPanel(
                 label = "Vùng trũng ($lowLyingCount)",
                 color = CitizenLowLyingColor
             )
+        }
 
+        // Chỉ hiện khi tải dữ liệu gặp lỗi.
+        val errors = listOfNotNull(
+            state.floodAreasError,
+            state.floodAlertsError,
+            state.historyAreasError,
+            state.historyPointsError,
+            state.historyRadarError
+        ).distinct()
+
+        errors.forEach { message ->
             Text(
-                text = "Màu phân biệt loại dữ liệu, không thể hiện " +
-                        "mức độ nguy hiểm. Ngập lịch sử và radar là dữ liệu " +
-                        "tham khảo, không xác nhận khu vực đang ngập hoặc an toàn.",
-                color = MapSecondary,
+                text = message,
+                color = Color(0xFFEF9A9A),
                 fontSize = 12.sp
             )
         }
-
-        OutlinedButton(
-            onClick = onRefresh,
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = MapText
-            )
-        ) {
-            Text(
-                if (busy) "Đang tải dữ liệu..."
-                else "Làm mới dữ liệu"
-            )
-        }
-
-        Text(
-            text = "Nguồn: FloodGuard API. Thời gian bên dưới " +
-                    "là lúc ứng dụng tải thành công.",
-            color = MapSecondary,
-            fontSize = 12.sp
-        )
-
-        CitizenSourceStatus(
-            title = "Vùng do Admin quản lý",
-            count = state.citizenAreas.size,
-            loading = state.isLoadingFloodAreas,
-            error = state.floodAreasError,
-            loadedAt = state.floodAreasLoadedAt,
-            onRetry = onRetryAreas
-        )
-
-        if (state.floodAreasUnsupportedTypeCount > 0) {
-            Text(
-                text = "Có ${state.floodAreasUnsupportedTypeCount} vùng " +
-                        "chưa xác định được loại dữ liệu nên chưa hiển thị.",
-                color = MapOrange,
-                fontSize = 12.sp
-            )
-        }
-
-        if (state.floodAreasInvalidRecordCount > 0) {
-            Text(
-                text = "Có ${state.floodAreasInvalidRecordCount} " +
-                        "bản ghi vùng không hợp lệ nên chưa hiển thị.",
-                color = MapOrange,
-                fontSize = 12.sp
-            )
-        }
-
-        CitizenSourceStatus(
-            title = "Đa giác ngập lịch sử",
-            count = state.historyAreas.size,
-            loading = state.isLoadingHistoryAreas,
-            error = state.historyAreasError,
-            loadedAt = state.historyAreasLoadedAt,
-            onRetry = onRetryHistoryAreas
-        )
-
-        Text(
-            text = "Đa giác: đỏ là vùng ngập, hồng nhạt là vùng trũng. " +
-                    "Đây là dữ liệu lịch sử tham khảo, không phải cảnh báo ngập hiện tại.",
-            color = MapSecondary,
-            fontSize = 12.sp
-        )
-
-        CitizenSourceStatus(
-            title = "Ngập lịch sử",
-            count = state.historyPoints.size,
-            loading = state.isLoadingHistoryPoints,
-            error = state.historyPointsError,
-            loadedAt = state.historyPointsLoadedAt,
-            onRetry = onRetryHistory
-        )
-
-        if (state.historyPointsInvalidFeatureCount > 0) {
-            Text(
-                text = "Đã bỏ qua ${state.historyPointsInvalidFeatureCount} " +
-                        "bản ghi lịch sử không hợp lệ.",
-                color = MapOrange,
-                fontSize = 12.sp
-            )
-        }
-
-        CitizenSourceStatus(
-            title = "Vùng trũng",
-            count = state.historyRadarFeatureCount,
-            loading = state.isLoadingHistoryRadar,
-            error = state.historyRadarError,
-            loadedAt = state.historyRadarLoadedAt,
-            onRetry = onRetryRadar
-        )
-
-        CitizenSourceStatus(
-            title = "Điểm tránh trú",
-            count = state.safeLocations.size,
-            loading = state.isLoadingSafeLocations,
-            error = state.safeLocationsError,
-            loadedAt = state.safeLocationsLoadedAt,
-            onRetry = onRetryShelters
-        )
-
-        CitizenSourceStatus(
-            title = "Bản tin đang bật",
-            count = state.floodWarningV2Alerts?.size
-                ?: state.floodAlerts.size,
-            loading = state.isLoadingFloodAlerts,
-            error = state.floodAlertsError,
-            loadedAt = state.floodAlertsLoadedAt,
-            onRetry = onRetryAlerts
-        )
     }
 }
 

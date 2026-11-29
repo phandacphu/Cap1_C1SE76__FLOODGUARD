@@ -505,46 +505,49 @@ fun SendSosScreen(
                 ) {
                     if (uiState.pendingClientRequestId != null) {
                         Text(
-                            "Bản SOS đã lưu",
+                            "Yêu cầu SOS chưa xác nhận",
                             color = SosText,
                             fontWeight = FontWeight.Bold
                         )
 
-                        Text(
-                            "Thông tin được giữ cố định để các lần " +
-                                    "thử gửi thuộc cùng một yêu cầu.",
-                            color = SosYellow,
-                            fontSize = 12.sp
-                        )
+                        if (uiState.pendingPhase != SosSubmissionPhase.SMS_OPENED) {
+                            Text(
+                                text = when (uiState.pendingPhase) {
+                                    SosSubmissionPhase.PREPARED ->
+                                        "Đã lưu nội dung, chưa bắt đầu gửi."
 
-                        Text(
-                            text = when (uiState.pendingPhase) {
-                                SosSubmissionPhase.PREPARED ->
-                                    "Đã lưu nội dung, chưa bắt đầu gửi."
+                                    SosSubmissionPhase.REJECTED ->
+                                        "Lần gửi bị từ chối. Bạn có thể bỏ bản lưu để sửa thông tin."
 
-                                SosSubmissionPhase.REJECTED ->
-                                    "Lần gửi đã bị từ chối. Bạn có thể " +
-                                            "bỏ bản lưu để sửa thông tin."
-
-                                SosSubmissionPhase.SMS_OPENED ->
-                                    "Đã chuyển sang bước SMS; chưa xác nhận " +
-                                            "hệ thống đã nhận SOS."
-
-                                else ->
-                                    "Chưa xác nhận được kết quả. " +
-                                            "Hãy giữ bản này để kiểm tra lại."
-                            },
-                            color = SosMuted,
-                            fontSize = 12.sp
-                        )
+                                    else ->
+                                        "Chưa xác nhận được kết quả. Hãy kiểm tra lại."
+                                },
+                                color = SosMuted,
+                                fontSize = 12.sp
+                            )
+                        }
 
                         OutlinedButton(
                             enabled = actionEnabled,
-                            onClick = viewModel::checkPendingSubmission,
+                            onClick = {
+                                if (hasSosInternet(context)) {
+                                    viewModel.checkPendingSubmission()
+                                } else {
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "Cần Internet để kiểm tra kết quả SOS.",
+                                        android.widget.Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                "Kiểm tra kết quả SOS",
+                                text = if (uiState.isSubmitting) {
+                                    "Đang xử lý yêu cầu…"
+                                } else {
+                                    "Kiểm tra kết quả SOS"
+                                },
                                 color = SosCyan
                             )
                         }
@@ -576,34 +579,12 @@ fun SendSosScreen(
                         }
                     }
 
-                    uiState.smsStatus?.let { message ->
+                    uiState.smsStatus?.let {
                         Text(
-                            message,
+                            text = "Hãy bấm Gửi trong ứng dụng SMS. " +
+                                    "Chưa có xác nhận hệ thống đã nhận SOS.",
                             color = SosYellow,
                             fontSize = 13.sp
-                        )
-                    }
-
-                    OutlinedButton(
-                        enabled = actionEnabled,
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = {
-                            if (viewModel.validateForm()) {
-                                confirmationViaSms = true
-                                showSubmitConfirmation = true
-                            } else {
-                                android.widget.Toast.makeText(
-                                    context,
-                                    "Hãy kiểm tra thông tin và vị trí " +
-                                            "trước khi mở SMS.",
-                                    android.widget.Toast.LENGTH_LONG
-                                ).show()
-                            }
-                        }
-                    ) {
-                        Text(
-                            "Mở trình soạn SMS cứu hộ",
-                            color = SosCyan
                         )
                     }
                 }
@@ -612,7 +593,7 @@ fun SendSosScreen(
             item {
                 Button(
                     onClick = {
-                        confirmationViaSms = false
+                        confirmationViaSms = !hasSosInternet(context)
                         val isValid = viewModel.validateForm()
 
                         android.util.Log.d(
@@ -669,7 +650,7 @@ fun SendSosScreen(
                                 uiState.isSubmitting -> "ĐANG XỬ LÝ..."
                                 uiState.submittedSosId != null -> "ĐÃ GỬI SOS – CHỜ CỨU HỘ"
                                 uiState.pendingClientRequestId != null ->
-                                    "THỬ GỬI QUA MẠNG"
+                                    "TIẾP TỤC GỬI SOS"
                                 else -> "GỬI TÍN HIỆU SOS"
                             },
                             fontSize = if (uiState.submittedSosId != null) 16.sp else 23.sp,
@@ -680,7 +661,7 @@ fun SendSosScreen(
                         Spacer(Modifier.height(5.dp))
 
                         Text(
-                            "Gửi thông tin và vị trí tới hệ thống",
+                            "Tự chọn gửi qua Internet hoặc SMS",
                             fontSize = 10.sp,
                             textAlign = TextAlign.Center,
                             fontWeight = FontWeight.Bold
@@ -745,16 +726,6 @@ fun SendSosScreen(
                     }
                 }
             }
-
-            item {
-                Text(
-                    "⚠ Chỉ gửi SOS khi cần cứu hộ khẩn cấp.",
-                    color = SosMuted,
-                    fontSize = 12.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
         }
     }
 
@@ -790,6 +761,21 @@ fun SendSosScreen(
                 TextButton(
                     enabled = actionEnabled,
                     onClick = {
+                        val useSms = !hasSosInternet(context)
+
+                        if (useSms != confirmationViaSms) {
+                            confirmationViaSms = useSms
+
+                            android.widget.Toast.makeText(
+                                context,
+                                "Kết nối đã thay đổi. Vui lòng kiểm tra " +
+                                        "kênh gửi và xác nhận lại.",
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+
+                            return@TextButton
+                        }
+
                         showSubmitConfirmation = false
 
                         if (confirmationViaSms) {
@@ -862,7 +848,24 @@ fun SendSosScreen(
             }
         )
     }
+}
 
+private fun hasSosInternet(
+    context: android.content.Context
+): Boolean {
+    val manager = context.getSystemService(
+        android.net.ConnectivityManager::class.java
+    ) ?: return false
+
+    val network = manager.activeNetwork ?: return false
+    val capabilities =
+        manager.getNetworkCapabilities(network) ?: return false
+
+    return capabilities.hasCapability(
+        android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET
+    ) && capabilities.hasCapability(
+        android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED
+    )
 }
 
 @Composable
@@ -1110,20 +1113,6 @@ private fun SosLocationCard(
                 }
             }
         }
-
-        Spacer(Modifier.height(8.dp))
-
-        OutlinedButton(
-            onClick = onRetry,
-            enabled = enabled && !uiState.isLoadingLocation,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                "Cập nhật GPS",
-                color = SosCyan
-            )
-        }
-
     }
 }
 
@@ -1385,11 +1374,9 @@ private fun buildSosConfirmationSummary(
                 "Bạn cần bấm Gửi trong ứng dụng SMS. " +
                         "Cước tin nhắn theo nhà mạng."
             )
-            appendLine(
+            append(
                 "Mở trình soạn chưa xác nhận hệ thống đã nhận SOS."
             )
-            appendLine()
-            append("Mở trình soạn SMS cứu hộ?")
         } else {
             append(
                 "Xác nhận gửi thông tin và vị trí này tới hệ thống?"

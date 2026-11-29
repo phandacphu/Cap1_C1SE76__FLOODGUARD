@@ -3,11 +3,13 @@ package com.example.floodguard.ui.screens.profile
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import java.time.Instant
 import com.example.floodguard.ui.screens.sos.residentSosStateLabel
 import com.example.floodguard.ui.screens.sos.residentSosTime
 
@@ -17,6 +19,25 @@ fun ResidentProfileSosHistory(
     onRefresh: () -> Unit,
     onOpenDetail: (String) -> Unit
 ) {
+
+    var visibleCount by rememberSaveable {
+        mutableIntStateOf(3)
+    }
+
+    val sortedRequests = remember(state.requests) {
+        state.requests.sortedWith(
+            compareBy<com.example.floodguard.data.remote.dto.rescue.RescueRequestDto> {
+                it.state != "active"
+            }.thenByDescending {
+                runCatching {
+                    Instant.parse(it.createdAt).toEpochMilli()
+                }.getOrDefault(Long.MIN_VALUE)
+            }
+        )
+    }
+
+    val displayedRequests = sortedRequests.take(visibleCount)
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = Color(0xFF102638),
@@ -38,16 +59,16 @@ fun ResidentProfileSosHistory(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    if (state.error == null) "Làm mới" else "Thử lại",
+                    text = when {
+                        state.isLoading -> "Đang cập nhật…"
+                        state.error != null -> "Thử lại"
+                        else -> "Làm mới"
+                    },
                     color = Color(0xFF20D7FF)
                 )
             }
 
-            if (state.isLoading) {
-                LinearProgressIndicator(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFF20D7FF)
-                )
+            if (state.isLoading && state.requests.isEmpty()) {
                 Text(
                     "Đang tải danh sách SOS…",
                     color = Color(0xFF91A9B9)
@@ -76,7 +97,7 @@ fun ResidentProfileSosHistory(
                 )
             }
 
-            state.requests.forEachIndexed { index, request ->
+            displayedRequests.forEachIndexed { index, request ->
                 if (index > 0) {
                     HorizontalDivider(
                         color = Color(0xFF91A9B9).copy(alpha = 0.25f)
@@ -88,8 +109,6 @@ fun ResidentProfileSosHistory(
                     color = Color(0xFF20D7FF),
                     fontWeight = FontWeight.Bold
                 )
-
-                HistoryValue("Mã SOS", request.id)
 
                 HistoryValue(
                     "Thời gian gửi",
@@ -122,6 +141,20 @@ fun ResidentProfileSosHistory(
                 ) {
                     Text(
                         "Xem chi tiết SOS",
+                        color = Color(0xFF20D7FF)
+                    )
+                }
+            }
+            if (displayedRequests.size < sortedRequests.size) {
+                OutlinedButton(
+                    onClick = {
+                        visibleCount = (visibleCount + 3)
+                            .coerceAtMost(sortedRequests.size)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        "Xem thêm",
                         color = Color(0xFF20D7FF)
                     )
                 }

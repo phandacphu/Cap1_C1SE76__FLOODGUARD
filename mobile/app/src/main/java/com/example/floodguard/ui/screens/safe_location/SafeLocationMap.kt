@@ -11,12 +11,15 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.runtime.*
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -27,6 +30,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.floodguard.domain.model.SafeLocation
+import com.example.floodguard.core.location.rememberResidentMapPosition
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -58,6 +62,31 @@ fun SafeLocationMap(
     val currentGpsCallback by rememberUpdatedState(onGpsChanged)
     val currentTouchCallback by rememberUpdatedState(onMapTouchChanged)
 
+    val sharedPosition = rememberResidentMapPosition()
+
+    var showUserLocation by rememberSaveable {
+        mutableStateOf(true)
+    }
+
+    val canShowUserLocation =
+        showUserLocation &&
+                sharedPosition.ready &&
+                sharedPosition.hasPermission &&
+                sharedPosition.gpsEnabled
+
+    val latestSharedPosition by rememberUpdatedState(sharedPosition)
+
+    LaunchedEffect(
+        sharedPosition.ready,
+        sharedPosition.fix,
+        sharedPosition.hasPermission,
+        showUserLocation
+    ) {
+        if (sharedPosition.ready) {
+            currentGpsCallback(sharedPosition.fix?.toLocation())
+        }
+    }
+
     val locationClient = remember(context) {
         LocationServices.getFusedLocationProviderClient(context)
     }
@@ -69,6 +98,7 @@ fun SafeLocationMap(
     var requestNumber by remember { mutableIntStateOf(0) }
     var mapLoaded by remember { mutableStateOf(false) }
     var didSetInitialCamera by rememberSaveable { mutableStateOf(false) }
+    var hasCenteredOnSharedPosition by remember { mutableStateOf(false) }
     var requestedCameraTarget by remember { mutableStateOf<LatLng?>(null) }
 
     fun hasLocationPermission(): Boolean {
@@ -107,28 +137,53 @@ fun SafeLocationMap(
         }
     }
 
+    fun centerOnUser() {
+        sharedPosition.fix?.let { fix ->
+            requestedCameraTarget = LatLng(
+                fix.latitude,
+                fix.longitude
+            )
+        }
+
+        if (
+            !sharedPosition.hasPermission ||
+            sharedPosition.gpsEnabled
+        ) {
+            requestLocation()
+        }
+    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
 
+    var isScreenActive by remember(lifecycleOwner) {
+        mutableStateOf(
+            lifecycleOwner.lifecycle.currentState
+                .isAtLeast(Lifecycle.State.RESUMED)
+        )
+    }
+
     DisposableEffect(lifecycleOwner, context) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME && !hasLocationPermission()) {
+        val observer = LifecycleEventObserver { _, _ ->
+            isScreenActive =
+                lifecycleOwner.lifecycle.currentState
+                    .isAtLeast(Lifecycle.State.RESUMED)
+
+            if (isScreenActive && !hasLocationPermission()) {
                 requestNumber = 0
                 currentGpsCallback(null)
-                gpsMessage = "Chưa được cấp quyền vị trí. Vẫn có thể xem điểm tránh trú."
+                gpsMessage = "Chưa được cấp quyền vị trí."
             }
         }
 
         lifecycleOwner.lifecycle.addObserver(observer)
+
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
     LaunchedEffect(Unit) {
-        if (hasLocationPermission() && gps != null) {
-            gpsMessage = "Theo vị trí lần cuối"
-        } else {
-            currentGpsCallback(null)
+        if (!hasLocationPermission()) {
             requestLocation()
         }
     }
@@ -142,8 +197,27 @@ fun SafeLocationMap(
         }
     }
 
-    LaunchedEffect(requestNumber) {
-        if (requestNumber == 0) return@LaunchedEffect
+    LaunchedEffect(
+        requestNumber,
+        sharedPosition.ready,
+        sharedPosition.hasPermission,
+        sharedPosition.gpsEnabled,
+        isScreenActive
+    ) {
+        if (!isScreenActive || !sharedPosition.ready) {
+            return@LaunchedEffect
+        }
+
+        if (!sharedPosition.hasPermission) {
+            currentGpsCallback(null)
+            gpsMessage = "Chưa được cấp quyền vị trí."
+            return@LaunchedEffect
+        }
+
+        if (!sharedPosition.gpsEnabled) {
+            gpsMessage = sharedPosition.message
+            return@LaunchedEffect
+        }
 
         locating = true
         gpsMessage = "Đang lấy vị trí GPS…"
@@ -172,14 +246,31 @@ fun SafeLocationMap(
                     ageNanos in 0L..60_000_000_000L
 
             if (valid && hasLocationPermission()) {
-                currentGpsCallback(result)
-                requestedCameraTarget = result?.let {
-                    LatLng(it.latitude, it.longitude)
+                val accepted = result?.let {
+                    latestSharedPosition.publish(it)
+                } == true
+
+                requestedCameraTarget = if (accepted) {
+                    result?.let {
+                        LatLng(it.latitude, it.longitude)
+                    }
+                } else {
+                    latestSharedPosition.fix?.let {
+                        LatLng(it.latitude, it.longitude)
+                    }
                 }
-                gpsMessage = "Đã lấy vị trí thiết bị."
+
+                gpsMessage = if (accepted) {
+                    "Đã cập nhật vị trí."
+                } else {
+                    latestSharedPosition.message
+                }
             } else {
-                showLocationFailure("Chưa lấy được vị trí mới. Bật GPS rồi bấm Vị trí của tôi.")
+                showLocationFailure(
+                    "Chưa lấy được vị trí mới. Vui lòng thử lại."
+                )
             }
+
         } catch (_: TimeoutCancellationException) {
             showLocationFailure("Lấy GPS quá thời gian. Vui lòng thử lại.")
         } catch (error: CancellationException) {
@@ -206,7 +297,7 @@ fun SafeLocationMap(
         LatLng(it.latitude, it.longitude)
     }
 
-    val userPosition = gps?.let {
+    val userPosition = sharedPosition.fix?.let {
         LatLng(it.latitude, it.longitude)
     }
 
@@ -215,6 +306,33 @@ fun SafeLocationMap(
         position = CameraPosition.fromLatLngZoom(
             LatLng(16.0, 106.0),
             5f
+        )
+    }
+
+    LaunchedEffect(
+        mapLoaded,
+        sharedPosition.fix,
+        sharedPosition.hasPermission
+    ) {
+        if (
+            !mapLoaded ||
+            !showUserLocation ||
+            !sharedPosition.hasPermission ||
+            hasCenteredOnSharedPosition
+        ) {
+            return@LaunchedEffect
+        }
+
+        val fix = sharedPosition.fix ?: return@LaunchedEffect
+
+        hasCenteredOnSharedPosition = true
+        didSetInitialCamera = true
+
+        camera.move(
+            CameraUpdateFactory.newLatLngZoom(
+                LatLng(fix.latitude, fix.longitude),
+                16f
+            )
         )
     }
 
@@ -245,12 +363,30 @@ fun SafeLocationMap(
         }
     }
 
-    LaunchedEffect(mapLoaded, requestedCameraTarget) {
-        val target = requestedCameraTarget ?: return@LaunchedEffect
-        if (!mapLoaded || !hasLocationPermission()) return@LaunchedEffect
+    LaunchedEffect(
+        mapLoaded,
+        requestedCameraTarget,
+        showUserLocation
+    ) {
+        if (!showUserLocation) {
+            requestedCameraTarget = null
+            return@LaunchedEffect
+        }
 
+        val target = requestedCameraTarget ?: return@LaunchedEffect
+
+        if (!mapLoaded || !hasLocationPermission()) {
+            return@LaunchedEffect
+        }
+
+        hasCenteredOnSharedPosition = true
         didSetInitialCamera = true
-        camera.move(CameraUpdateFactory.newLatLngZoom(target, 16f))
+
+        camera.animate(
+            update = CameraUpdateFactory.newLatLngZoom(target, 16f),
+            durationMs = 900
+        )
+
         requestedCameraTarget = null
     }
 
@@ -268,7 +404,12 @@ fun SafeLocationMap(
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        GoogleMap(
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(320.dp)
+        ) {
+            GoogleMap(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(320.dp)
@@ -292,21 +433,49 @@ fun SafeLocationMap(
                         }
                     }
                 },
-            cameraPositionState = camera,
-            uiSettings = MapUiSettings(
-                myLocationButtonEnabled = false,
-                zoomControlsEnabled = true
-            ),
-            onMapLoaded = { mapLoaded = true }
+                cameraPositionState = camera,
+
+                properties = MapProperties(
+                    isMyLocationEnabled = canShowUserLocation
+                ),
+
+                uiSettings = MapUiSettings(
+                    myLocationButtonEnabled = true,
+                    zoomControlsEnabled = true
+                ),
+
+                onMyLocationButtonClick = {
+                    centerOnUser()
+                    true
+                },
+
+                onMapLoaded = { mapLoaded = true }
         ) {
-            userPosition?.let { position ->
-                Marker(
+                userPosition
+                    ?.takeIf {
+                        showUserLocation &&
+                                sharedPosition.hasPermission &&
+                                !sharedPosition.gpsEnabled
+                    }
+                    ?.let { position ->
+                        Marker(
                     state = rememberUpdatedMarkerState(position),
-                    title = "Vị trí của tôi",
-                    snippet = "Vị trí ghi nhận từ thiết bị",
-                    icon = BitmapDescriptorFactory.defaultMarker(
-                        BitmapDescriptorFactory.HUE_AZURE
-                    )
+                    title = if (sharedPosition.isCurrent) {
+                        "Vị trí hiện tại"
+                    } else {
+                        "Vị trí ghi nhận gần nhất"
+                    },
+                    snippet = sharedPosition.fix?.let { fix ->
+                        val time = java.text.SimpleDateFormat(
+                            "HH:mm dd/MM/yyyy",
+                            java.util.Locale.forLanguageTag("vi-VN")
+                        ).format(java.util.Date(fix.timeMillis))
+
+                        "Ghi nhận lúc $time"
+                    },
+                            icon = BitmapDescriptorFactory.defaultMarker(
+                                BitmapDescriptorFactory.HUE_ORANGE
+                            )
                 )
             }
 
@@ -332,17 +501,52 @@ fun SafeLocationMap(
             }
         }
 
+            if (showUserLocation && !canShowUserLocation) {
+                IconButton(
+                    modifier = Modifier
+                        .align(androidx.compose.ui.Alignment.TopEnd)
+                        .padding(12.dp)
+                        .size(48.dp),
+                    onClick = { centerOnUser() }
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .shadow(2.dp, RoundedCornerShape(2.dp))
+                            .background(
+                                Color.White,
+                                RoundedCornerShape(2.dp)
+                            ),
+                        contentAlignment = androidx.compose.ui.Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector =
+                                androidx.compose.material.icons.Icons.Default.MyLocation,
+                            contentDescription = "Đến vị trí của tôi",
+                            tint = Color(0xFF5F6368),
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+            }
+        } // Đóng Box chứa bản đồ và nút GPS
+
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             OutlinedButton(
-                onClick = { requestLocation() },
-                enabled = !locating,
+                onClick = {
+                    showUserLocation = !showUserLocation
+                },
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    if (locating) "Đang lấy GPS…" else "Vị trí của tôi",
-                    color = Color(0xFF39D9E8)
+                    text = "Vị trí của tôi",
+                    color = if (showUserLocation) {
+                        Color(0xFF39D9E8)
+                    } else {
+                        Color(0xFF9CAFC0)
+                    }
                 )
             }
 
@@ -358,21 +562,27 @@ fun SafeLocationMap(
             }
         }
 
-        Text(
-            text = gpsMessage,
-            color = Color(0xFF9CAFC0)
-        )
+        when {
+            isLoadingLocations -> {
+                Text(
+                    text = "Đang tải điểm tránh trú…",
+                    color = Color(0xFF9CAFC0)
+                )
+            }
 
-        Text(
-            text = when {
-                isLoadingLocations -> "Đang tải điểm tránh trú…"
-                locationError != null -> locationError
-                validLocations.isEmpty() ->
-                    "Chưa có điểm tránh trú từ API để hiển thị trên bản đồ."
-                else ->
-                    "${validLocations.size} điểm tránh trú • Ghim xanh lá là điểm tránh trú, ghim xanh dương là vị trí của bạn."
-            },
-            color = Color(0xFF9CAFC0)
-        )
+            locationError != null -> {
+                Text(
+                    text = locationError,
+                    color = Color(0xFF9CAFC0)
+                )
+            }
+
+            validLocations.isEmpty() -> {
+                Text(
+                    text = "Chưa có điểm tránh trú.",
+                    color = Color(0xFF9CAFC0)
+                )
+            }
+        }
     }
 }

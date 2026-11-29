@@ -27,6 +27,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import com.example.floodguard.ui.screens.auth.openEmergencyDialer
 
 
 // =====================================================
@@ -58,6 +60,7 @@ private val EmergencyBackground = Color(0xFF351421)
 private val EmergencyText = Color(0xFFFFB5B5)
 
 
+
 // =====================================================
 // LOGIN SCREEN
 // =====================================================
@@ -68,8 +71,10 @@ fun LoginScreen(
     onLoginSuccess: () -> Unit = {},
     onRegisterClick: () -> Unit = {},
     onForgotPasswordClick: () -> Unit = {},
-    onCall114Click: () -> Unit = {}
+    onCall114Click: (() -> Unit)? = null
 ) {
+
+    val context = LocalContext.current
 
     val uiState by viewModel.uiState.collectAsState()
 
@@ -147,24 +152,12 @@ fun LoginScreen(
             // AREA
             // =================================================
 
-            Spacer(
-                modifier = Modifier.height(35.dp)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-
-                AreaChip()
-            }
-
             // =================================================
             // LOGO
             // =================================================
 
             Spacer(
-                modifier = Modifier.height(38.dp)
+                modifier = Modifier.height(24.dp)
             )
 
             FloodGuardLogo(
@@ -251,12 +244,6 @@ fun LoginScreen(
             // DEVELOPMENT INFORMATION
             // =================================================
 
-            Spacer(
-                modifier = Modifier.height(28.dp)
-            )
-
-            DevelopmentCard()
-
             // =================================================
             // CALL 114
             // =================================================
@@ -266,7 +253,13 @@ fun LoginScreen(
             )
 
             Emergency114Button(
-                onClick = onCall114Click,
+                onClick = {
+                    if (onCall114Click != null) {
+                        onCall114Click()
+                    } else {
+                        openEmergencyDialer(context)
+                    }
+                },
                 modifier = Modifier.align(
                     Alignment.CenterHorizontally
                 )
@@ -279,8 +272,6 @@ fun LoginScreen(
             Spacer(
                 modifier = Modifier.height(30.dp)
             )
-
-            FloodGuardFooter()
 
             Spacer(
                 modifier = Modifier.height(20.dp)
@@ -509,7 +500,7 @@ private fun LoginCard(
 
             Text(
                 text =
-                    "Truy cập hệ thống tiếp nhận cảnh báo & gửi yêu cầu ứng cứu",
+                    "Đăng nhập để nhận cảnh báo và gửi yêu cầu cứu hộ.",
                 color =
                     FloodTextSecondary,
                 fontSize =
@@ -545,7 +536,7 @@ private fun LoginCard(
 
                 placeholder = {
                     Text(
-                        text = "example@gmail.com hoặc 0901234567",
+                        text = "Nhập email hoặc số điện thoại",
                         color = FloodTextMuted
                     )
                 },
@@ -719,59 +710,6 @@ private fun LoginCard(
                 modifier =
                     Modifier.height(7.dp)
             )
-
-            Row(
-                modifier =
-                    Modifier.fillMaxWidth(),
-                verticalAlignment =
-                    Alignment.CenterVertically
-            ) {
-
-                Checkbox(
-                    checked =
-                        uiState.rememberMe,
-
-                    onCheckedChange =
-                        onRememberChange,
-
-                    colors =
-                        CheckboxDefaults.colors(
-                            checkedColor =
-                                FloodCyan,
-                            uncheckedColor =
-                                Color(0xFF738895),
-                            checkmarkColor =
-                                FloodBackground
-                        )
-                )
-
-                Text(
-                    text =
-                        "Ghi nhớ",
-                    color =
-                        FloodTextSecondary,
-                    fontSize =
-                        14.sp
-                )
-
-                Spacer(
-                    modifier =
-                        Modifier.weight(1f)
-                )
-
-                Text(
-                    text =
-                        "Quên mật khẩu?",
-                    color =
-                        Color(0xFF73D8FF),
-                    fontSize =
-                        13.sp,
-                    modifier =
-                        Modifier.clickable {
-                            onForgotPasswordClick()
-                        }
-                )
-            }
 
             // =================================================
             // LOGIN BUTTON
@@ -967,7 +905,7 @@ private fun RegisterSection(
 
         Text(
             text =
-                "Chưa có tài khoản cư dân? ",
+                "Chưa có tài khoản? ",
             color =
                 FloodTextSecondary,
             fontSize =
@@ -1116,56 +1054,6 @@ private fun Emergency114Button(
                 12.sp,
             fontWeight =
                 FontWeight.SemiBold
-        )
-    }
-}
-
-
-// =====================================================
-// FOOTER
-// =====================================================
-
-@Composable
-private fun FloodGuardFooter() {
-
-    Column(
-        modifier =
-            Modifier.fillMaxWidth(),
-        horizontalAlignment =
-            Alignment.CenterHorizontally
-    ) {
-
-        Text(
-            text =
-                "FLOODGUARD  •  HỆ THỐNG HỖ TRỢ CẢNH BÁO & CỨU HỘ",
-            color =
-                Color(0xFF718490),
-            fontSize =
-                9.sp,
-            fontWeight =
-                FontWeight.Bold,
-            fontFamily =
-                FontFamily.Monospace,
-            letterSpacing =
-                0.4.sp,
-            textAlign =
-                TextAlign.Center
-        )
-
-        Spacer(
-            modifier =
-                Modifier.height(7.dp)
-        )
-
-        Text(
-            text =
-                "Ứng dụng hỗ trợ thông tin, không thay thế hướng dẫn chính thức.",
-            color =
-                Color(0xFF536774),
-            fontSize =
-                10.sp,
-            textAlign =
-                TextAlign.Center
         )
     }
 }

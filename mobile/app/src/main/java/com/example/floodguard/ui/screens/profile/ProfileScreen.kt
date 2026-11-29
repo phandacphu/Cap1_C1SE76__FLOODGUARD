@@ -32,7 +32,6 @@ fun ProfileScreen(
     email: String = "Chưa cập nhật",
     phone: String = "Chưa cập nhật",
 
-    // Dữ liệu lịch sử SOS từ ProfileViewModel
     sosState: ProfileSosUiState = ProfileSosUiState(),
     onRetrySos: () -> Unit = {},
 
@@ -41,6 +40,10 @@ fun ProfileScreen(
     onMenuClick: (String) -> Unit = {},
     onSosStatusClick: (String) -> Unit = {}
 ) {
+
+    var selectedSetting by remember {
+        mutableStateOf<String?>(null)
+    }
     var floodAlerts by remember { mutableStateOf(true) }
     var sosAlerts by remember { mutableStateOf(true) }
     var safetyAlerts by remember { mutableStateOf(true) }
@@ -153,41 +156,29 @@ fun ProfileScreen(
                 onOpenDetail = onSosStatusClick
             )
 
-            // =====================================
-            // BẢO MẬT & QUYỀN RIÊNG TƯ
-            // =====================================
-            ProfileHeading("BẢO MẬT & QUYỀN RIÊNG TƯ")
+            ProfileHeading("QUYỀN RIÊNG TƯ")
 
             ProfileCard {
                 ProfileMenu(
-                    "Đổi mật khẩu",
-                    "change_password",
-                    onMenuClick
-                )
-
-                ProfileMenu(
-                    "Quản lý quyền riêng tư",
-                    "privacy",
-                    onMenuClick
+                    title = "Quản lý quyền riêng tư",
+                    action = "privacy",
+                    onClick = { selectedSetting = it }
                 )
             }
 
-            // =====================================
-            // HỖ TRỢ & THÔNG TIN HỆ THỐNG
-            // =====================================
             ProfileHeading("HỖ TRỢ & THÔNG TIN HỆ THỐNG")
 
             ProfileCard {
                 ProfileMenu(
-                    "Trung tâm trợ giúp",
-                    "help",
-                    onMenuClick
+                    title = "Trung tâm trợ giúp",
+                    action = "help",
+                    onClick = { selectedSetting = it }
                 )
 
                 ProfileMenu(
-                    "Về FLOODGUARD",
-                    "about",
-                    onMenuClick
+                    title = "Về FLOODGUARD",
+                    action = "about",
+                    onClick = { selectedSetting = it }
                 )
             }
 
@@ -215,6 +206,15 @@ fun ProfileScreen(
                 modifier = Modifier.padding(bottom = 20.dp)
             )
         }
+    }
+
+    selectedSetting?.let { action ->
+        ProfileSettingsDialog(
+            action = action,
+            onDismiss = {
+                selectedSetting = null
+            }
+        )
     }
 }
 

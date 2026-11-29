@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 
 class SendSosViewModel(
     repository: RescueRequestRepository? = null,
@@ -855,39 +856,48 @@ class SendSosViewModel(
                 "Chưa cấu hình thao tác kiểm tra kết quả SOS."
             }
 
-            val requests = loader().getOrThrow()
-
-            requireCurrentSubmission(saved)
-
-            val matches = requests.filter {
-                it.clientRequestId ==
-                        saved.request.clientRequestId
-            }
-
-            check(matches.size <= 1) {
-                "Có nhiều bản ghi cùng mã cầu cứu. " +
-                        "Cần kiểm tra dữ liệu hệ thống."
-            }
-
-            val matched = matches.singleOrNull()
-
-            if (matched == null) {
-                _uiState.update {
-                    it.copy(
-                        submitError =
-                            "Chưa tìm thấy SOS khớp mã của bản gửi này. " +
-                                    "Bản gửi vẫn được giữ nguyên " +
-                                    "để kiểm tra lại."
-                    )
-                }
-            } else {
-                val id = checkNotNull(matched.id)
-
-                require(id.isNotBlank()) {
-                    "Mã SOS phản hồi không hợp lệ."
+            repeat(3) { attempt ->
+                if (attempt > 0) {
+                    delay(5_000L)
                 }
 
-                finishConfirmedSubmission(saved, id)
+                requireCurrentSubmission(saved)
+
+                val requests = loader().getOrThrow()
+
+                requireCurrentSubmission(saved)
+
+                val matches = requests.filter {
+                    it.clientRequestId ==
+                            saved.request.clientRequestId
+                }
+
+                check(matches.size <= 1) {
+                    "Có nhiều bản ghi cùng mã cầu cứu. " +
+                            "Cần kiểm tra dữ liệu hệ thống."
+                }
+
+                val matched = matches.singleOrNull()
+
+                if (matched != null) {
+                    val id = checkNotNull(matched.id)
+
+                    require(id.isNotBlank()) {
+                        "Mã SOS phản hồi không hợp lệ."
+                    }
+
+                    finishConfirmedSubmission(saved, id)
+                    return@runSubmissionAction
+                }
+            }
+
+            _uiState.update {
+                it.copy(
+                    submitError =
+                        "Chưa tìm thấy yêu cầu SOS này trên hệ thống. " +
+                                "Bản gửi vẫn được giữ nguyên. " +
+                                "Bạn có thể kiểm tra lại sau."
+                )
             }
         }
     }

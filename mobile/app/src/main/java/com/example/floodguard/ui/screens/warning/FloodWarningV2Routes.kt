@@ -3,6 +3,7 @@ package com.example.floodguard.ui.screens.warning
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.padding
@@ -129,7 +130,28 @@ fun FloodWarningV2OverviewRoute(
 
     FloodWarningV2Updates(model, sessionManager) {
         model.refreshOverview()
-        runtime.refreshLocation()
+        runtime.ensureLocation()
+    }
+
+    val overviewFresh =
+        state.loaded &&
+                !state.loading &&
+                !state.stale &&
+                state.error == null
+
+    val activeAlertIds = state.activeAlerts.map { it.id }.toSet()
+
+    LaunchedEffect(overviewFresh, activeAlertIds) {
+        if (overviewFresh) {
+            val evaluatedAlertIds = runtime.locationState.value
+                .evaluation
+                ?.activeAlertIds
+                ?.toSet()
+
+            if (evaluatedAlertIds != activeAlertIds) {
+                runtime.refreshLocation()
+            }
+        }
     }
 
     FloodWarningV2Overview(
@@ -145,6 +167,7 @@ fun FloodWarningV2OverviewRoute(
     FloodWarningLocationSection(
         sessionManager = sessionManager,
         runtime = runtime,
-        onOpen = onOpen
+        onOpen = onOpen,
+        activeAlertIds = if (overviewFresh) activeAlertIds else null
     )
 }

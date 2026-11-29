@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Navigation
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sos
@@ -110,13 +109,6 @@ fun HomeScreen(
 ) {
     val state by viewModel.uiState
 
-    val homeActionColors = ButtonDefaults.outlinedButtonColors(
-        containerColor = CardBackground,
-        contentColor = WhiteText,
-        disabledContainerColor = CardBackground,
-        disabledContentColor = GrayText
-    )
-
     Scaffold(
         containerColor = HomeBackground,
         bottomBar = {
@@ -148,54 +140,6 @@ fun HomeScreen(
             ) {
 
                 warningContent?.invoke()
-
-                SectionTitle(
-                    title = "BẢN ĐỒ & VỊ TRÍ",
-                    subtitle =
-                        "Xem vị trí thiết bị và các lớp dữ liệu bản đồ"
-                )
-
-                OutlinedButton(
-                    onClick = onMapClick,
-                    colors = homeActionColors,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Map,
-                        contentDescription = null
-                    )
-
-                    Spacer(Modifier.size(8.dp))
-
-                    Text("Mở bản đồ")
-                }
-
-                SectionTitle(
-                    title = "ĐIỂM TRÁNH TRÚ",
-                    subtitle =
-                        "Khả năng tiếp nhận hiện tại cần được xác nhận"
-                )
-
-                Text(
-                    text =
-                        "Xem danh sách các điểm tránh trú do hệ thống cung cấp.",
-                    color = GrayText,
-                    fontSize = 13.sp
-                )
-
-                OutlinedButton(
-                    onClick = onSafeLocationClick,
-                    colors = homeActionColors,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Xem danh sách điểm tránh trú")
-                }
-
-                HomeForecastSection(
-                    state = state,
-                    onLoadForecast = viewModel::loadForecast,
-                    buttonColors = homeActionColors
-                )
 
                 if (state.regionalFloodInfo.isNotEmpty()) {
                     SectionTitle(
@@ -255,22 +199,6 @@ private fun HomeHeader(
                 fontWeight = FontWeight.Bold
             )
         }
-
-
-        IconButton(
-            onClick =
-                onNotificationClick
-        ) {
-
-            Icon(
-                imageVector =
-                    Icons.Default.Notifications,
-                contentDescription =
-                    "Thông báo",
-                tint = WhiteText
-            )
-        }
-
 
         IconButton(
             onClick =

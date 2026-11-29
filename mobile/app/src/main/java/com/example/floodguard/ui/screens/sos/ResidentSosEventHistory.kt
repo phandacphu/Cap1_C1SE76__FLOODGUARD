@@ -92,12 +92,6 @@ fun ResidentSosEventHistory(
                     Text(it, color = Color.White)
                 }
             }
-
-            Text(
-                "Nguồn: lịch sử do Backend cung cấp • Giờ Việt Nam (GMT+7).",
-                color = Color(0xFF91A9B9),
-                style = MaterialTheme.typography.bodySmall
-            )
         }
     }
 }
