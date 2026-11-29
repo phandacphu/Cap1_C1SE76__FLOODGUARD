@@ -15,7 +15,7 @@ interface RescueHeaderProps {
 }
 
 /** Rescue Staff top bar: online status, clock, sync info, refresh, bell, user. */
-export function RescueHeader({ loading, onRefresh, updatedAt, waitingCount, syncHint = 'tự đồng bộ 15s' }: RescueHeaderProps) {
+export function RescueHeader({ loading, onRefresh, waitingCount }: RescueHeaderProps) {
   const now = useClock();
   const { user, token } = useAuth();
 
@@ -31,11 +31,6 @@ export function RescueHeader({ loading, onRefresh, updatedAt, waitingCount, sync
       </span>
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
-        {updatedAt && (
-          <span className="hidden font-mono text-[11px] text-muted xl:block">
-            Cập nhật {formatClock(updatedAt)} · {syncHint}
-          </span>
-        )}
         <button
           type="button"
           onClick={onRefresh}

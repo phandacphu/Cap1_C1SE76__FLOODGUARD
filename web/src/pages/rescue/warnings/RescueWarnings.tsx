@@ -161,7 +161,7 @@ export function RescueWarningPage() {
             <div className="rw-layout">
               <section aria-label="Danh sách bản tin" className="rw-list">
                 {list.data !== null && (
-                  <p className="rw-caption">{rows.length} bản tin · Mới nhất trước</p>
+                  <p className="rw-caption">{rows.length} bản tin</p>
                 )}
                 {list.data !== null && rows.length === 0 && (
                   <div className="rw-panel rw-empty">
@@ -186,13 +186,6 @@ export function RescueWarningPage() {
                     </div>
                     <h2><Link to={route(item.id)}>{item.title}</Link></h2>
                     <p className="rw-excerpt">{item.content}</p>
-                    <p className="rw-card-time">
-                      <Icon name="clock" className="h-4 w-4" /> Bắt đầu{" "}
-                      {warningTime(item.startAt)} · GMT+7
-                    </p>
-                    {item.status === "inactive" && (
-                      <p className="rw-caption">Kết thúc {warningTime(item.endAt)} · GMT+7</p>
-                    )}
                     <div className="rw-card-actions">
                       <Link to={route(item.id)}>Xem chi tiết →</Link>
                       <Link to={mapRoute(item.id)}>Xem vùng trên bản đồ</Link>

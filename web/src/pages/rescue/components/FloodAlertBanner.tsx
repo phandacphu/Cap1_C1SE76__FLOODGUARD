@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useWarnings } from "../warnings/WarningContext";
 import { WarningFeedback } from "../warnings/WarningFeedback";
-import { warningTime, filterWarnings } from "../warnings/warningData";
+import { filterWarnings } from "../warnings/warningData";
 import "../warnings/rescueWarnings.css";
 
 /** Global V2 bulletins share the full published scope; never select by severity/area. */
@@ -25,10 +25,7 @@ export function FloodAlertBanner() {
             <>
               <h2 className="mt-2">{latest.title}</h2>
               <p className="rw-excerpt">{latest.content}</p>
-              <p className="rw-caption">
-                Bản mới nhất · Bắt đầu {warningTime(latest.startAt)} (GMT+7) ·{" "}
-                {warningTime(latest.endAt)}
-              </p>
+              
             </>
           ) : (
             <p className="rw-caption">

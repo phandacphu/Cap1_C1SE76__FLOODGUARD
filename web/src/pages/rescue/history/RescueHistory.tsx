@@ -55,7 +55,7 @@ export function RescueHistory() {
       {rows && !invalidDates && <>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="font-bold">{rows.length} SOS đã cứu phù hợp</h2>
-            <p className="text-xs text-muted">Trong {result.requests!.filter(item => item.state === 'rescued').length} SOS đã cứu được tải · Cập nhật {timeLabel(result.updatedAt?.toISOString() ?? null)}</p></div>
+            </div>
           
         </div>
         {rows.length === 0 ? <div className="rounded-xl border border-border bg-card p-10 text-center">

@@ -24,7 +24,7 @@ export function RescueDashboard() {
             value={result.requests ? String(result.requests.length) : 'Chưa tải được số SOS'}
             sub={result.error ? 'Dữ liệu cũ, chưa xác nhận lại' : 'Số yêu cầu theo nhóm Chờ cứu hộ đã tải'} />
           <Panel title="Luồng cứu hộ" icon="shield">
-            <p className="text-sm text-muted">Mở SOS để xem vị trí mới nhất và chỉ đường. Sau khi hoàn tất cứu hộ, xác nhận đã cứu tại trang chi tiết.</p>
+            
             <Link className="mt-3 inline-block text-water underline" to="/rescue/sos">Mở Yêu cầu SOS và lịch sử đã cứu</Link>
           </Panel>
         </div>
