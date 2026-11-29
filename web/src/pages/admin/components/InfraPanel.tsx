@@ -23,7 +23,7 @@ export function InfraPanel({ apiLatencyMs }: InfraPanelProps) {
             {online ? "API BACKEND TRỰC TUYẾN" : "KHÔNG KẾT NỐI ĐƯỢC API"}
           </p>
           <p className="font-mono text-[10px] text-muted">
-            {online ? `Độ trễ ${apiLatencyMs}ms (đo trực tiếp)` : "Kiểm tra mạng hoặc server demo"}
+            {online ? `Độ trễ ${apiLatencyMs}ms` : "Kiểm tra mạng hoặc server demo"}
           </p>
         </div>
       </div>

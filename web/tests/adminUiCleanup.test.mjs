@@ -77,3 +77,21 @@ test("SOS and safe-location UI remove extra information while keeping API and ma
   assert.match(overview, /mapGpsPin\("green"/);
   assert.match(overview, /onSelect\(location\.id\)/);
 });
+
+test("Admin removes inactive global search and requested explanatory text without changing page filters", () => {
+  const header = source("src/components/layout/AdminHeader.tsx");
+  const dashboard = source("src/pages/admin/AdminDashboard.tsx");
+  const alerts = source("src/pages/admin/components/ActiveAlertsPanel.tsx");
+  const infra = source("src/pages/admin/components/InfraPanel.tsx");
+  const sos = source("src/pages/admin/sos/SosMonitoringScreen.tsx");
+  const warningForm = source("src/pages/admin/flood-warning/FloodWarningForm.tsx");
+  assert.doesNotMatch(header, /Tìm kiếm ca SOS, cảnh báo, nhân sự/);
+  assert.doesNotMatch(dashboard, /giám sát C4I|Cập nhật \{formatClock|Cấu hình cảnh báo|Xuất báo cáo hệ thống/);
+  assert.match(dashboard, /text-center/);
+  assert.match(dashboard, /onClick=\{refresh\}/);
+  assert.doesNotMatch(alerts, /Bắt đầu:/);
+  assert.doesNotMatch(infra, /\(đo trực tiếp\)/);
+  assert.doesNotMatch(sos, /dòng từ API/);
+  assert.match(sos, /Tìm mã SOS \/ mã Resident/);
+  assert.doesNotMatch(warningForm, /Phạm vi: tất cả vùng hệ thống công bố/);
+});
