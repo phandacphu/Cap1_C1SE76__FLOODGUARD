@@ -28,7 +28,7 @@ export function SosOperationsMap({ items }: { items: DirectSosRequest[] | null }
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-lg font-bold">Bản đồ cứu hộ</h2>
     </div>
-    <p className="text-sm">🔴 Chờ cứu hộ (cần cứu/chưa cứu) · 🟢 Đã cứu · ⚪ Trạng thái cũ/khác</p>
+    <p className="text-sm">🔴 Chờ cứu hộ · 🟢 Đã cứu · ⚪ Trạng thái cũ/khác</p>
     {items && items.length > located.length && <p role="status" className="text-sm text-muted">{items.length - located.length} SOS chưa có vị trí hợp lệ; không hiển thị marker.</p>}
     {!key && <p role="status" className="text-amber-300">Chưa cấu hình VITE_MAPTILER_KEY để tải bản đồ nền.</p>}
     {tileError && <p role="status" className="text-amber-300">Chưa tải được một số ô bản đồ. <button className="underline" onClick={() => { setTileError(false); setRound(value => value + 1); }}>Thử lại nền bản đồ</button></p>}
