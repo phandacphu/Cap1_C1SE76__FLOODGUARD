@@ -14,7 +14,6 @@ enum class ResidentSosPhase(val label: String) {
     RESCUED("Đã cứu")
 }
 
-
 data class ResidentSosStatusDisplay(
     val id: String,
     val phase: ResidentSosPhase,

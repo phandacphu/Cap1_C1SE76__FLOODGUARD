@@ -37,7 +37,6 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import kotlinx.coroutines.CancellationException
 
-
 @Composable
 internal fun RescueSosMapSection(
     items: List<RescueSos>,

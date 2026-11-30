@@ -29,7 +29,6 @@ internal fun parseHistoricalFloodPoints(
                 return@runCatching null
             }
 
-
             val longitude = coordinates[0].asDouble
             val latitude = coordinates[1].asDouble
 
@@ -137,7 +136,6 @@ internal fun parseHistoricalFloodPointsValidated(
             ) {
                 return@runCatching null
             }
-
 
             val longitude = longitudeElement.asDouble
             val latitude = latitudeElement.asDouble
@@ -298,7 +296,6 @@ private fun readHistoricalRing(
             )
         )
     }
-
 
     val normalized = if (
         points.size >= 2 &&

@@ -16,8 +16,6 @@ data class FloodAreaDto(
     val description: String? = null,
     val geometry: FloodGeometryDto = FloodGeometryDto(),
 
-
-
     val severity: String = "",
     val status: String = "",
 

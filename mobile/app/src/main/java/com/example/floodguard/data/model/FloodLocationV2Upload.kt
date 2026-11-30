@@ -31,10 +31,6 @@ data class FloodLocationV2Fix(
         "FloodLocationV2Fix(redacted)"
 }
 
-
-
-
-
 class FloodLocationV2Upload private constructor(
     val sequence: Long,
     private val fix: FloodLocationV2Fix?,

@@ -30,7 +30,6 @@ import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
-
 data class SosSmsPreparationState(
     val hasInternet: Boolean = false,
     val credentialState: SosSmsCredentialState =
@@ -51,7 +50,6 @@ fun rememberSosSmsPreparation(
     ) {
         try {
             sessionManager.sosSmsSessionFlow.collectLatest { key ->
-
                 value = SosSmsPreparationState()
 
                 if (key == null) return@collectLatest
@@ -125,7 +123,6 @@ private fun createSmsCredentialRepository(
     accessToken: String
 ): ResidentSosRepository {
 
-
     val client = OkHttpClient.Builder()
         .connectTimeout(60, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
@@ -166,7 +163,6 @@ private fun observeSosSmsInternet(context: Context) =
 
         val validatedNetworks = mutableSetOf<Network>()
         val lock = Any()
-
 
         trySend(false)
 

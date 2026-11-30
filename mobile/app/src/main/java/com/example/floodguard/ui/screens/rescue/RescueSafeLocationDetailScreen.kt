@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.floodguard.R
 import com.example.floodguard.data.repository.RescueCatalogGps
@@ -57,7 +58,7 @@ internal fun RescueSafeLocationDetailScreen(
 ) {
     val sharedState by viewModel.detailState.collectAsStateWithLifecycle()
     val listState by viewModel.listState.collectAsStateWithLifecycle()
-
+    // Never render detail from another navigation entry, even for the same ID.
     val state = if (
         sharedState.id == id && sharedState.ownerKey == ownerKey
     ) {
@@ -100,12 +101,10 @@ internal fun RescueSafeLocationDetailScreen(
         onBack = onBack
     )
 
-
     LaunchedEffect(id, ownerKey) {
         viewModel.openDetail(id, ownerKey)
         viewModel.onDetailGpsChanged(ownerKey, gps, fromLastKnown)
     }
-
 
     LaunchedEffect(id, ownerKey, gps, fromLastKnown) {
         viewModel.onDetailGpsChanged(ownerKey, gps, fromLastKnown)
@@ -406,9 +405,7 @@ private fun openSafeLocationDirections(
     val destination =
         "${location.latitude},${location.longitude}"
 
-    val mapsUri = Uri.parse(
-        "google.navigation:q=$destination"
-    )
+    val mapsUri = "google.navigation:q=$destination".toUri()
 
     try {
         val googleMapsIntent = Intent(
@@ -421,7 +418,6 @@ private fun openSafeLocationDirections(
         context.startActivity(googleMapsIntent)
         return
     } catch (_: Exception) {
-
     }
 
     try {

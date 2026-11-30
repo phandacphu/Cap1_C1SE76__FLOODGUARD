@@ -40,39 +40,28 @@ data class SendSosUiState(
     val note: String = "",
     val validationErrors: SosFormErrors = SosFormErrors(),
 
-
     val latitude: Double? = null,
     val longitude: Double? = null,
 
-
     val locationAccuracyMeters: Float? = null,
 
-
     val locationTimestampMillis: Long? = null,
-
 
     val isLoadingLocation: Boolean = false,
     val locationError: String? = null,
 
 
-
     val locationText: String = "Chưa xác định vị trí GPS",
-
 
     val exactPeopleCount: String = "",
 
-
     val isRestoringLocation: Boolean = false,
-
 
     val isLocationFromCache: Boolean = false,
 
-
     val locationSessionError: String? = null,
 
-
     val locationStorageWarning: String? = null,
-
 
     val isSubmitting: Boolean = false,
     val submitError: String? = null,

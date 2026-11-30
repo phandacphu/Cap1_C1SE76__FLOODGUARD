@@ -5,6 +5,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.core.os.BundleCompat
 import com.example.floodguard.core.notifications.FloodWarningOpenInbox
 import com.example.floodguard.core.notifications.NotificationDeviceRuntime
@@ -37,7 +44,24 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             FloodGuardTheme {
-                FloodGuardApp()
+                val focusManager = LocalFocusManager.current
+                val keyboardController =
+                    LocalSoftwareKeyboardController.current
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(focusManager, keyboardController) {
+                            detectTapGestures(
+                                onTap = {
+                                    focusManager.clearFocus()
+                                    keyboardController?.hide()
+                                }
+                            )
+                        }
+                ) {
+                    FloodGuardApp()
+                }
             }
         }
     }

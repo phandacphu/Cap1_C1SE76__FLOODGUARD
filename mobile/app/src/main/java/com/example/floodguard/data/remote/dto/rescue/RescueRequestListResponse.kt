@@ -37,8 +37,6 @@ data class RescueRequestDto(
     val completedBy: String? = null,
     val completedAt: String? = null,
 
-
-
     val urgency: String? = null,
     val clientRequestId: String? = null
 )

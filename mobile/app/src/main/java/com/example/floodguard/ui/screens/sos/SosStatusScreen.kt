@@ -9,9 +9,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.floodguard.ui.components.ResidentTopBar
+import com.example.floodguard.ui.theme.StatusBarAppearance
 
 private val StatusBackground = Color(0xFF071521)
 private val StatusCard = Color(0xFF102638)
@@ -27,30 +28,19 @@ fun SosStatusScreen(
         ResidentSosEventHistoryState(),
     gpsContent: @Composable () -> Unit = {}
 ) {
+
+    StatusBarAppearance(darkIcons = false)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(StatusBackground)
-            .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            TextButton(onClick = onBack) {
-                Text("‹ Quay lại", color = StatusCyan)
-            }
-
-            Text(
-                text = "TRẠNG THÁI SOS",
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 8.dp)
-            )
-        }
+        ResidentTopBar(
+            title = "Trạng thái SOS",
+            onBack = onBack
+        )
 
         Column(
             modifier = Modifier
@@ -59,15 +49,6 @@ fun SosStatusScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-
-            if (state.isLoading) {
-                CircularProgressIndicator(
-                    color = StatusCyan,
-                    modifier = Modifier.size(28.dp)
-                )
-
-                Text("Đang tải trạng thái SOS...", color = StatusMuted)
-            }
 
             state.error?.let { error ->
                 Text(

@@ -35,7 +35,6 @@ fun resolveWarningTimeStatus(
 
     if (!end.isAfter(start)) return WarningTimeStatus.UNKNOWN
 
-
     return when {
         now.isBefore(start) -> WarningTimeStatus.UPCOMING
         now.isAfter(end) -> WarningTimeStatus.EXPIRED
@@ -67,7 +66,6 @@ fun formatWarningDateTime(isoTime: String?): String {
             .format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", Locale.forLanguageTag("vi-VN")))
     }.getOrDefault("Chưa xác định")
 }
-
 
 fun nextWarningStatusUpdateDelayMillis(
     startAt: String,

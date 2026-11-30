@@ -30,6 +30,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.core.net.toUri
 import com.example.floodguard.R
 import com.example.floodguard.data.remote.dto.rescue.sos.SosPoint
 import com.example.floodguard.ui.screens.rescue.RescueBottomBar
@@ -324,9 +325,7 @@ private fun SosLocationPreview(point: SosPoint, rescued: Boolean) {
 
     OutlinedButton(
         onClick = {
-            val uri = Uri.parse(
-                "https://www.google.com/maps/dir/?api=1&destination=${point.latitude},${point.longitude}"
-            )
+            val uri = "https://www.google.com/maps/dir/?api=1&destination=${point.latitude},${point.longitude}".toUri()
             try {
                 context.startActivity(
                     Intent(Intent.ACTION_VIEW, uri)
@@ -415,9 +414,9 @@ private fun SosFrame(title: String, onOverview: () -> Unit, onMap: () -> Unit, o
 @Composable
 private fun SosLabel(
     text: String,
+    modifier: Modifier = Modifier,
     bold: Boolean = false,
-    accent: Boolean = false,
-    modifier: Modifier = Modifier
+    accent: Boolean = false
 ) {
     Text(
         text = text,

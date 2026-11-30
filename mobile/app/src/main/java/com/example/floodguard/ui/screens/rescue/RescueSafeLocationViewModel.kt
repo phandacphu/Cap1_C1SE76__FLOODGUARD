@@ -31,7 +31,6 @@ data class RescueSafeLocationListUiState(
 
 data class RescueSafeLocationDetailUiState(
     val id: String? = null,
-
     val ownerKey: String? = null,
     val location: RescueCatalogLocation? = null,
     val isLoading: Boolean = false,
@@ -70,17 +69,14 @@ class RescueSafeLocationViewModel(
     private var listScreenHasOpened = false
 
     init {
-
         refreshLocations()
     }
 
     fun onListScreenEntered() {
-
         if (!listScreenHasOpened) {
             listScreenHasOpened = true
             return
         }
-
 
         refreshLocations()
     }
@@ -104,7 +100,6 @@ class RescueSafeLocationViewModel(
 
         currentGps = validGps
         usingLastKnownGps = lastKnown
-
 
         _listState.update { previous ->
             previous.copy(
@@ -224,9 +219,6 @@ class RescueSafeLocationViewModel(
         }
     }
 
-
-
-
     fun openDetail(id: String, ownerKey: String = id) {
         if (id.isBlank() || ownerKey.isBlank()) return
 
@@ -237,7 +229,6 @@ class RescueSafeLocationViewModel(
             detailJob?.cancel()
             ++detailVersion
 
-
             _detailState.value = RescueSafeLocationDetailUiState(
                 id = id,
                 ownerKey = ownerKey
@@ -246,8 +237,6 @@ class RescueSafeLocationViewModel(
 
         refreshDetail(ownerKey)
     }
-
-
 
     fun onDetailGpsChanged(
         ownerKey: String,
@@ -302,7 +291,6 @@ class RescueSafeLocationViewModel(
                 }
 
                 is RescueCatalogResult.Failure -> {
-
                     val missing =
                         result.kind == RescueCatalogFailureKind.NOT_FOUND
 
@@ -321,7 +309,6 @@ class RescueSafeLocationViewModel(
                     }
 
                     if (missing) {
-
                         refreshLocations()
                     }
                 }
@@ -333,7 +320,6 @@ class RescueSafeLocationViewModel(
         expectedId: String? = null,
         expectedOwner: String? = null
     ) {
-
         if (expectedId != null && _detailState.value.id != expectedId) return
         if (expectedOwner != null && _detailState.value.ownerKey != expectedOwner) return
 
@@ -345,6 +331,5 @@ class RescueSafeLocationViewModel(
     override fun onCleared() {
         listJob?.cancel()
         detailJob?.cancel()
-        super.onCleared()
     }
 }

@@ -1,6 +1,5 @@
 package com.example.floodguard.ui.screens.rescue
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +25,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,16 +61,12 @@ private val OverviewMuted = Color(0xFFBBC9CD)
 private val OverviewCyan = Color(0xFF8AEBFF)
 private val OverviewGreen = Color(0xFF45F797)
 private val OverviewRed = Color(0xFFFFB4AB)
-private val OverviewBorder = Color(0xFF2C3A4C)
 
 private val OverviewFont = FontFamily(
     Font(R.font.rescue_be_vietnam_regular, FontWeight.Normal),
     Font(R.font.rescue_be_vietnam_semibold, FontWeight.SemiBold),
     Font(R.font.rescue_be_vietnam_bold, FontWeight.Bold)
 )
-
-
-
 enum class RescueOverviewDestination {
     MAP, SOS_LIST, SOS_NEW, SOS_RESCUED, SOS_IN_PROGRESS, MY_TASKS,
     MY_COMPLETED_TASKS, HISTORY, SAFE_LOCATIONS, WARNINGS
@@ -501,7 +495,6 @@ private fun OverviewLabel(
         color = color
     )
 }
-
 
 @Preview(name = "Overview / Pending", widthDp = 390, heightDp = 844)
 @Composable

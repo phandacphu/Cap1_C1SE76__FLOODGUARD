@@ -77,7 +77,6 @@ class NotificationDeviceTokenWorker(
                     )
                     .build()
 
-
             return WorkManager.getInstance(context.applicationContext)
                 .enqueueUniqueWork(
                     "flood-v2-token-$hash",
@@ -107,7 +106,6 @@ class NotificationDeviceTokenWorker(
         if (!matches(session, bindingStore.getConfirmed(session))) {
             return finish("OBSOLETE_CONTEXT")
         }
-
 
         val token = FcmTokenReader.read(applicationContext)
             ?: return finish("FIREBASE_NOT_CONFIGURED")

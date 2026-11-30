@@ -126,10 +126,6 @@ class SessionManager(
     suspend fun getGeneration(): Long =
         context.dataStore.data.first()[SESSION_GENERATION] ?: 0L
 
-
-
-
-
     suspend fun saveToken(token: String) {
         context.dataStore.edit { preferences ->
             NotificationBindingStore.clear(preferences)
@@ -140,7 +136,6 @@ class SessionManager(
             preferences[REGISTRATION_ID] = UUID.randomUUID().toString()
 
             clearSosSmsState(preferences)
-
 
             preferences[SOS_SMS_LOGIN_PENDING] = true
 
@@ -209,10 +204,6 @@ class SessionManager(
         }
     }
 
-
-
-
-
     suspend fun saveAuthenticatedSession(
         token: String,
         user: SessionUser,
@@ -251,10 +242,6 @@ class SessionManager(
         return saved
     }
 
-
-
-
-
     suspend fun getSessionSnapshot(): AuthenticatedSessionSnapshot? {
         var snapshot: AuthenticatedSessionSnapshot? = null
 
@@ -282,9 +269,6 @@ class SessionManager(
         return snapshot
     }
 
-
-
-
     suspend fun isCurrentSession(
         snapshot: AuthenticatedSessionSnapshot
     ): Boolean {
@@ -298,10 +282,6 @@ class SessionManager(
                 current.user.id == snapshot.user.id &&
                 current.user.role == snapshot.user.role
     }
-
-
-
-
 
 
     suspend fun clearSession(
@@ -515,7 +495,6 @@ class SessionManager(
                 return@edit
             }
 
-
             val sessionId =
                 preferences[SOS_SMS_SESSION_ID]
                     ?: UUID.randomUUID().toString().also {
@@ -600,8 +579,8 @@ class SessionManager(
         return decodeSosSubmission(json)
     }
 
-
-
+    // Chỉ gọi từ thao tác xác nhận gửi của người dùng.
+    // Khôi phục màn hình/reconnect chỉ gọi getSosSubmission().
     suspend fun getOrCreateSosSubmission(
         sessionKey: SosSmsSessionKey,
         request: CreateSosRequest,
@@ -638,8 +617,6 @@ class SessionManager(
             "Chưa lưu được bản gửi SOS."
         }
     }
-
-
 
     suspend fun refreshSosSubmissionCredential(
         sessionKey: SosSmsSessionKey,
@@ -744,7 +721,6 @@ class SessionManager(
         }
     }
 
-
     suspend fun clearConfirmedSosSubmission(
         sessionKey: SosSmsSessionKey,
         clientRequestId: String
@@ -754,8 +730,6 @@ class SessionManager(
             clientRequestId = clientRequestId,
             onlyUnsent = false
         )
-
-
 
     suspend fun discardUnsentSosSubmission(
         sessionKey: SosSmsSessionKey,
@@ -832,8 +806,6 @@ class SessionManager(
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-
-
             throw IllegalStateException(
                 "Bản gửi SOS đã lưu không hợp lệ. " +
                         "Không tự tạo yêu cầu mới; hãy kiểm tra lại."
@@ -879,8 +851,6 @@ class SessionManager(
 
             val candidateTime = candidate.capturedAtMillis
             val existingTime = existing?.capturedAtMillis
-
-
 
             val keepExisting =
                 fromCache &&

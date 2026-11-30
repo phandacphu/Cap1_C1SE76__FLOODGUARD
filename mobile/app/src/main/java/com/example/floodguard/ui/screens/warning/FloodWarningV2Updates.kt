@@ -1,5 +1,4 @@
 package com.example.floodguard.ui.screens.warning
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -15,7 +14,6 @@ import com.example.floodguard.data.local.AuthenticatedSessionSnapshot
 import com.example.floodguard.data.local.SessionManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
-
 @Composable
 internal fun FloodWarningV2Updates(
     model: FloodWarningV2ViewModel,
@@ -24,7 +22,6 @@ internal fun FloodWarningV2Updates(
 ) {
     val owner = LocalLifecycleOwner.current
     val refresh by rememberUpdatedState(onRefresh)
-
     LaunchedEffect(model, sessionManager, owner) {
         observeFloodWarningV2Updates(
             lifecycle = owner.lifecycle,
@@ -34,14 +31,12 @@ internal fun FloodWarningV2Updates(
             refresh = { refresh() }
         )
     }
-
     DisposableEffect(model) {
         onDispose {
             model.clearAccount()
         }
     }
 }
-
 @Composable
 internal fun ResidentWarningAutomaticRefresh(
     model: FloodWarningV2ViewModel,
@@ -51,7 +46,6 @@ internal fun ResidentWarningAutomaticRefresh(
 ) {
     val session by sessionManager.authenticatedSessionFlow
         .collectAsStateWithLifecycle(initialValue = null)
-
     AutomaticDataRefresh(
         refreshKey = listOf(model, session, target),
         enabled =
@@ -61,7 +55,6 @@ internal fun ResidentWarningAutomaticRefresh(
         onRefresh = onRefresh
     )
 }
-
 internal suspend fun observeFloodWarningV2Updates(
     lifecycle: Lifecycle,
     sessions: Flow<AuthenticatedSessionSnapshot?>,
@@ -70,17 +63,13 @@ internal suspend fun observeFloodWarningV2Updates(
     refresh: () -> Unit
 ) {
     sessions.collectLatest { session ->
-
         model.clearAccount()
-
         if (
             session != null &&
             session.user.role == "resident" &&
             !session.user.id.isNullOrBlank()
         ) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-
-
                 revisions.collect {
                     refresh()
                 }

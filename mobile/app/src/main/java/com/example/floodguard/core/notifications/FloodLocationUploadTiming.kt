@@ -7,7 +7,6 @@ internal object FloodLocationUploadTiming {
         capturedElapsedNanos: Long,
         nowElapsedNanos: Long
     ): Long {
-
         if (
             capturedElapsedNanos <= 0L ||
             nowElapsedNanos < capturedElapsedNanos
@@ -19,7 +18,6 @@ internal object FloodLocationUploadTiming {
         val remainingNanos = MIN_SAMPLE_AGE_NANOS - ageNanos
 
         if (remainingNanos <= 0L) return 0L
-
 
         return (remainingNanos + 999_999L) / 1_000_000L
     }

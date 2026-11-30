@@ -19,13 +19,6 @@ enum class FloodWarningPushCheck {
 }
 
 object FloodWarningPushPolicy {
-
-
-
-
-
-
-
     fun check(
         push: FloodWarningV2Push,
         installationId: String,
@@ -59,7 +52,7 @@ object FloodWarningPushPolicy {
             return FloodWarningPushCheck.ALERT_INACTIVE
         }
 
-
+        // Bản tin chung không phụ thuộc GPS.
         if (push.kind == FloodWarningV2PushKind.GENERAL) {
             return FloodWarningPushCheck.ALLOW_GENERAL
         }

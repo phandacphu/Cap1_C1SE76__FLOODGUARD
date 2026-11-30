@@ -22,7 +22,6 @@ class ProfileViewModel(
     suspend () -> Result<List<RescueRequestDto>>
 ) : ViewModel() {
 
-
     constructor(repository: RescueRequestRepository) :
             this(loadRequests = repository::getRescueRequests)
 

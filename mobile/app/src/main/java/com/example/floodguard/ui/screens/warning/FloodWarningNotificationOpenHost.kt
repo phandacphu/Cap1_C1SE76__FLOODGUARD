@@ -60,7 +60,6 @@ fun FloodWarningNotificationOpenHost(
                     return@repeatOnLifecycle
                 }
 
-
                 if (!ready) return@repeatOnLifecycle
 
                 val currentSession = session
@@ -72,7 +71,6 @@ fun FloodWarningNotificationOpenHost(
                 }
 
                 currentCoroutineContext().ensureActive()
-
 
                 if (FloodWarningOpenInbox.consume(entry)) {
                     currentOnOpen(entry.request.alertId)

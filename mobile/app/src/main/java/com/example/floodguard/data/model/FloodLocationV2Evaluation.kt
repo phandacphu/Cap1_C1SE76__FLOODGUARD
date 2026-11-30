@@ -50,10 +50,6 @@ data class FloodLocationV2Evaluation(
     val matches: List<FloodLocationV2Match>,
     val activeAlertIds: List<String>
 ) {
-
-
-
-
     fun forDisplayAt(now: Instant): FloodLocationV2Evaluation {
         if (activeAlertIds.isEmpty()) {
             return asUnknown("no_active_alert")
@@ -68,7 +64,6 @@ data class FloodLocationV2Evaluation(
         if (now.isBefore(capturedAt)) {
             return asUnknown("invalid_location_time")
         }
-
 
         if (now.isAfter(validUntil)) {
             return asUnknown("stale_location")

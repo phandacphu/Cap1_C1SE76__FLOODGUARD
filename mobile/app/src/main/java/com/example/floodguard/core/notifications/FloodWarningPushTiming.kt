@@ -6,7 +6,6 @@ import com.example.floodguard.BuildConfig
 import java.time.Instant
 import org.json.JSONObject
 
-
 internal object FloodWarningPushTiming {
     fun log(
         stage: String,
@@ -17,7 +16,6 @@ internal object FloodWarningPushTiming {
         elapsedRealtimeMs: Long = SystemClock.elapsedRealtime()
     ) {
         if (!BuildConfig.DEBUG) return
-
         runCatching {
             val event = JSONObject()
                 .put("at", at.toString())

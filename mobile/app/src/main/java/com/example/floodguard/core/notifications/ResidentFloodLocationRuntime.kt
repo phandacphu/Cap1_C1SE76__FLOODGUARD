@@ -55,10 +55,6 @@ data class ResidentFloodLocationState(
     val isRefreshing: Boolean = false
 )
 
-
-
-
-
 class ResidentFloodLocationRuntime(
     context: Context,
     private val sessionManager: SessionManager,
@@ -157,7 +153,6 @@ class ResidentFloodLocationRuntime(
                         }
                             .distinctUntilChanged()
                             .collectLatest { gate ->
-
                                 clear(
                                     run,
                                     session,
@@ -181,6 +176,7 @@ class ResidentFloodLocationRuntime(
                                 }
                             }
                     } finally {
+                        expiryJob.cancel()
                         requests.close()
 
                         if (activeRun === run) {
@@ -238,7 +234,6 @@ class ResidentFloodLocationRuntime(
             sessionManager.isCurrentSession(session) &&
             readGate() == gate
         ) {
-
             requests.discardPending()
 
             val cycleStarted = SystemClock.elapsedRealtime()
@@ -256,8 +251,6 @@ class ResidentFloodLocationRuntime(
                 } else {
                     null
                 }
-
-
 
                 val location = if (
                     cachedLocation != null &&
@@ -357,7 +350,6 @@ class ResidentFloodLocationRuntime(
                     publishEvaluation(run, session, evaluation)
                     succeeded = true
 
-
                     if (gate.unavailableReason != null) return
                 } else {
                     val error = result.exceptionOrNull()
@@ -395,8 +387,6 @@ class ResidentFloodLocationRuntime(
 
             when {
                 succeeded -> {
-
-
                     val elapsed =
                         SystemClock.elapsedRealtime() - cycleStarted
 
@@ -407,14 +397,11 @@ class ResidentFloodLocationRuntime(
                 }
 
                 manualRetryOnly -> {
-
                     requests.discardPending()
                     requests.awaitRequest()
                 }
 
                 else -> {
-
-
                     delay(retryDelayMillis)
                 }
             }

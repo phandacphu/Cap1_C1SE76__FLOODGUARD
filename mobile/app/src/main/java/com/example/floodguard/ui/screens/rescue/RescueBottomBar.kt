@@ -23,7 +23,6 @@ import com.example.floodguard.R
 
 enum class RescueMainTab { OVERVIEW, MAP, SOS, SAFE_LOCATIONS }
 
-
 @Composable
 fun RescueBottomBar(
     selectedTab: RescueMainTab,

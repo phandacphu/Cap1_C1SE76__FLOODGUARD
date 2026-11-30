@@ -67,7 +67,6 @@ class FloodWarningV2Push private constructor(
                 require(title.toByteArray(Charsets.UTF_8).size <= 600)
                 require(body.toByteArray(Charsets.UTF_8).size <= 2000)
 
-
                 if (kind != FloodWarningV2PushKind.DEACTIVATED) {
                     require(title.isNotBlank())
                     require(body.isNotBlank())
@@ -92,7 +91,6 @@ class FloodWarningV2Push private constructor(
                     )
                 )
             } catch (_: Exception) {
-
                 Result.failure(
                     IllegalArgumentException(
                         "Payload FCM V2 không hợp lệ."

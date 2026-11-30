@@ -23,7 +23,6 @@ object FloodWarningOpenInbox {
         val request = FloodWarningOpenRequest.parse(source)
             ?: return false
 
-
         val saved = Intent(FloodWarningLocalNotifications.OPEN_ACTION)
             .setData(source.data)
             .putExtra(

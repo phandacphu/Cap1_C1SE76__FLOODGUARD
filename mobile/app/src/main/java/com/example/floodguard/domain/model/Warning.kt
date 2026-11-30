@@ -12,8 +12,6 @@ data class Warning(
     val isEffectiveNow: Boolean = true,
     val timeStatus: WarningTimeStatus = WarningTimeStatus.UNKNOWN,
 
-
-
     val metricLeftLabel: String? = null,
     val metricLeftValue: String? = null,
 

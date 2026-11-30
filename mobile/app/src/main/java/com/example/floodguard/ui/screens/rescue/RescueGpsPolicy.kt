@@ -10,7 +10,6 @@ internal enum class RescueGpsPermission {
         get() = this == APPROXIMATE || this == PRECISE
 }
 
-
 internal fun rescueGpsPermission(
     hasFine: Boolean,
     hasCoarse: Boolean,
@@ -59,7 +58,7 @@ internal enum class RescueGpsFailure(val message: String, val actionLabel: Strin
     )
 }
 
-
+/** A fix with invalid coordinates or a stale/unknown monotonic timestamp is unusable. */
 internal fun rescueGpsFixFailure(
     latitude: Double,
     longitude: Double,

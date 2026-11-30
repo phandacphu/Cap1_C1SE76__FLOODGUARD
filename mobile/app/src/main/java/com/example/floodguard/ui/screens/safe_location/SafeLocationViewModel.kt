@@ -171,7 +171,6 @@ class SafeLocationViewModel(
 
             SafeLocationFilter.AVAILABLE ->
 
-
                 emptyList()
 
             SafeLocationFilter.MEDICAL ->

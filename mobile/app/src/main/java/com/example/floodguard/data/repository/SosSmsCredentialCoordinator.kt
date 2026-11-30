@@ -9,8 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 
-
-
 data class SosSmsCredentialState(
     val isPreparing: Boolean = false,
     val ready: Boolean = false,
@@ -82,7 +80,6 @@ class SosSmsCredentialCoordinator(
             )
 
             val result = repository.smsCredential()
-
 
             if (!isCurrentSession()) {
                 _state.value = SosSmsCredentialState(

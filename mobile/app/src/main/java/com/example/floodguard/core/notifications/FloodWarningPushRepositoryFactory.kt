@@ -40,9 +40,7 @@ object FloodWarningPushRepositoryFactory {
         require(session.user.role in setOf("resident", "rescue"))
         require(!session.user.id.isNullOrBlank())
 
-
         val authorization = session.authorization
-
 
         val retrofit = if (baseUrl == null) {
             InstallationHttpClient.create()

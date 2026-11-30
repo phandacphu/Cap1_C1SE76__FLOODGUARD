@@ -27,10 +27,8 @@ data class SafeLocation(
     val address: String,
     val description: String = "",
 
-
     val latitude: Double,
     val longitude: Double,
-
 
     val distanceMeters: Int? = null,
 
@@ -38,42 +36,30 @@ data class SafeLocation(
     val distanceKm: Double? = null,
     val travelMinutes: Int? = null,
 
-
     val capacity: Int,
     val currentOccupancy: Int,
-
 
     val status: SafeLocationStatus,
     val statusDescription: String = "",
 
-
     val facilities: List<SafeLocationFacility> = emptyList(),
-
 
     val safetyNote: String = "",
     val isRouteSafe: Boolean = true,
-
-
-
 
     val buildingFloors: Int? = null,
     val elevationMeters: Double? = null,
     val buildingDescription: String = "",
     val accessDescription: String = "",
 
-
     val receptionAreas: List<SafeLocationReceptionArea> = emptyList(),
 
-
     val facilityDetails: List<SafeLocationFacilityDetail> = emptyList(),
-
 
     val evacuationAdvice: String = "",
     val floodWarningNote: String = "",
 
-
     val contacts: List<SafeLocationContact> = emptyList(),
-
 
     val isVerified: Boolean = false
 ) {

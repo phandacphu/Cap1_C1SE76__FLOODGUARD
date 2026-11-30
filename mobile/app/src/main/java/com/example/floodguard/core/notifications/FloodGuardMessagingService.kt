@@ -14,13 +14,12 @@ import java.util.concurrent.TimeUnit
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 class FloodGuardMessagingService : FirebaseMessagingService() {
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun onNewToken(token: String) {
-
-
         enqueueForCurrent { session, binding ->
             NotificationDeviceTokenWorker.enqueue(
                 applicationContext,
@@ -67,10 +66,6 @@ class FloodGuardMessagingService : FirebaseMessagingService() {
         }
     }
 
-
-
-
-
     private fun enqueueForCurrent(
         push: FloodWarningV2Push? = null,
         accepts: (SavedNotificationBinding) -> Boolean = { true },
@@ -81,7 +76,7 @@ class FloodGuardMessagingService : FirebaseMessagingService() {
     ) {
         try {
             val operation = runBlocking {
-                withTimeoutOrNull(2_000L) {
+                withTimeoutOrNull(2_000.milliseconds) {
                     val sessionManager = SessionManager(applicationContext)
                     val session = sessionManager.getSessionSnapshot()
                         ?: return@withTimeoutOrNull null

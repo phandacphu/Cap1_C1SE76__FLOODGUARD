@@ -91,7 +91,6 @@ fun WarningDetailRoute(
             areaLoadNotice = uiState.areaLoadNotice
         )
     } else {
-
         Scaffold(
             containerColor = WarningBackground,
             topBar = {
@@ -204,7 +203,6 @@ fun WarningDetailScreen(
                     }
                 }
             }
-
             val extraInfo = listOf(
                 "Địa bàn trọng yếu" to detail.keyAreas,
                 "Lưu vực" to detail.basinInfo,
@@ -250,7 +248,6 @@ fun WarningDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Tra cứu và hỗ trợ", color = Color.White,
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-
                     WarningDetailAction("Xem bản đồ", onFloodMapClick) {
                         Icon(Icons.Outlined.Map, null, modifier = Modifier.size(20.dp))
                     }

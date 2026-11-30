@@ -57,7 +57,6 @@ import com.example.floodguard.domain.model.warningSeverityLabel
 import com.example.floodguard.domain.model.warningTimeStatusLabel
 import java.util.Locale
 
-
 val WarningBackground = Color(0xFF07101F)
 val WarningSurface = Color(0xFF0D1726)
 val WarningBorder = Color(0xFF263449)
@@ -94,8 +93,6 @@ fun WarningTopBar(
                 controller.isAppearanceLightStatusBars = false
             }
         }
-
-
         val attachListener = object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(attachedView: View) {
                 attachedView.post(applyStatusBarStyle)
@@ -248,7 +245,6 @@ fun WarningCard(warning: Warning, onClick: () -> Unit) {
                 maxLines = 3, overflow = TextOverflow.Ellipsis
             )
             HorizontalDivider(color = WarningBorder)
-
             Text(
                 warningTimeStatusLabel(warning.timeStatus),
                 color = if (warning.timeStatus == WarningTimeStatus.EFFECTIVE) {

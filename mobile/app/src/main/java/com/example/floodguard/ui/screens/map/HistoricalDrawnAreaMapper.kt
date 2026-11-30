@@ -3,7 +3,7 @@ package com.example.floodguard.ui.screens.map
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 
-
+/** Admin-drawn historical geometry is a reference layer, never a current alert. */
 data class HistoricalDrawnArea(
     val id: String,
     val name: String?,
@@ -48,7 +48,6 @@ internal fun parseHistoricalDrawnAreas(
         }
         validateAreaRings(geometry.get("coordinates"))
 
-
         val singleFeature = JsonObject().apply {
             addProperty("type", "FeatureCollection")
             add("features", com.google.gson.JsonArray().apply { add(feature) })
@@ -88,7 +87,7 @@ private fun validateAreaRings(element: JsonElement?) {
                 }
                 coordinate.asDouble.also { require(it.isFinite()) }
             }
-
+            // GeoJSON positions are [longitude, latitude, optional altitude].
             require(numbers[0] in -180.0..180.0 && numbers[1] in -90.0..90.0) {
                 "Tọa độ HIST ngoài giới hạn"
             }

@@ -10,6 +10,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.time.Duration.Companion.milliseconds
 import java.time.Instant
 
 data class SosGpsSample(
@@ -90,6 +91,7 @@ class ResidentSosLocationUploader(
                 delay(
                     (intervalMillis - elapsed)
                         .coerceAtLeast(1_000L)
+                        .milliseconds
                 )
             }
         }
@@ -112,11 +114,9 @@ class ResidentSosLocationUploader(
         }
     }
 
-
     fun acceptServerRequest(request: RescueRequestDto) {
         val id = _state.value.sosId ?: return
         if (request.id != id) return
-
 
         if (id in endedIds && request.state == "active") return
 
@@ -171,11 +171,9 @@ class ResidentSosLocationUploader(
         acceptServerRequest(initial)
         if (!isCurrent(id, version)) return
 
-
         val sample = captureLocation()
         if (!isCurrent(id, version)) return
         requireFreshSample(sample)
-
 
         val latest = loadDetail(id).getOrThrow()
         if (!isCurrent(id, version)) return
@@ -186,7 +184,6 @@ class ResidentSosLocationUploader(
 
         acceptServerRequest(latest)
         if (!isCurrent(id, version)) return
-
 
         requireFreshSample(sample)
 
@@ -254,7 +251,6 @@ class ResidentSosLocationUploader(
                 error.statusCode == 409 &&
                 error.code == "SOS_NOT_ACTIVE"
             ) {
-
                 val refreshed = try {
                     loadDetail(id)
                 } catch (cancelled: CancellationException) {
@@ -290,8 +286,6 @@ class ResidentSosLocationUploader(
                 return
             }
         }
-
-
 
         _state.value = _state.value.copy(
             isUploading = false,

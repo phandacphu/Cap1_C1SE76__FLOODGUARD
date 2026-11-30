@@ -8,10 +8,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,6 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.floodguard.ui.theme.StatusBarAppearance
+import com.example.floodguard.ui.components.ResidentTopBar
 
 private val Navy = Color(0xFF071521)
 private val CardNavy = Color(0xFF102638)
@@ -41,6 +41,8 @@ fun ProfileScreen(
     onSosStatusClick: (String) -> Unit = {}
 ) {
 
+    StatusBarAppearance(darkIcons = false)
+
     var selectedSetting by remember {
         mutableStateOf<String?>(null)
     }
@@ -53,39 +55,13 @@ fun ProfileScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Navy)
+            .navigationBarsPadding()
     ) {
 
-
-
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBackClick) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = "Quay lại",
-                    tint = Color.White
-                )
-            }
-
-            Text(
-                text = "HỒ SƠ CÁ NHÂN",
-                modifier = Modifier.weight(1f),
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp
-            )
-
-            Icon(
-                imageVector = Icons.Outlined.Notifications,
-                contentDescription = "Thông báo",
-                tint = Cyan
-            )
-        }
+        ResidentTopBar(
+            title = "Hồ sơ cá nhân",
+            onBack = onBackClick
+        )
 
         Column(
             modifier = Modifier
@@ -94,9 +70,6 @@ fun ProfileScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-
-
-
 
             ProfileCard {
                 Row(
@@ -134,9 +107,6 @@ fun ProfileScreen(
                 }
             }
 
-
-
-
             ProfileHeading("THÔNG TIN ĐỊNH DANH")
 
             ProfileCard {
@@ -144,9 +114,6 @@ fun ProfileScreen(
                 ProfileInfo("Email", email)
                 ProfileInfo("Số điện thoại", phone)
             }
-
-
-
 
             ProfileHeading("THÔNG TIN CỨU HỘ & NHẬT KÝ")
 
@@ -182,9 +149,6 @@ fun ProfileScreen(
                 )
             }
 
-
-
-
             Button(
                 onClick = onLogoutClick,
                 modifier = Modifier.fillMaxWidth(),
@@ -197,14 +161,6 @@ fun ProfileScreen(
                     color = Color.White
                 )
             }
-
-            Text(
-                text = "FLOODGUARD là hệ thống nguyên mẫu, " +
-                        "không thay thế dịch vụ cứu hộ chính thức.",
-                color = Gray,
-                fontSize = 10.sp,
-                modifier = Modifier.padding(bottom = 20.dp)
-            )
         }
     }
 
@@ -217,9 +173,6 @@ fun ProfileScreen(
         )
     }
 }
-
-
-
 
 @Composable
 private fun ProfileCard(
@@ -237,9 +190,6 @@ private fun ProfileCard(
     )
 }
 
-
-
-
 @Composable
 private fun ProfileHeading(
     title: String
@@ -251,9 +201,6 @@ private fun ProfileHeading(
         fontWeight = FontWeight.Bold
     )
 }
-
-
-
 
 @Composable
 private fun ProfileInfo(
@@ -276,9 +223,6 @@ private fun ProfileInfo(
         )
     }
 }
-
-
-
 
 @Composable
 private fun ProfileMenu(
@@ -306,38 +250,6 @@ private fun ProfileMenu(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             contentDescription = null,
             tint = Gray
-        )
-    }
-}
-
-
-
-
-@Composable
-private fun ProfileSwitch(
-    title: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = title,
-            modifier = Modifier.weight(1f),
-            color = Color.White,
-            fontSize = 12.sp
-        )
-
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = Cyan
-            )
         )
     }
 }

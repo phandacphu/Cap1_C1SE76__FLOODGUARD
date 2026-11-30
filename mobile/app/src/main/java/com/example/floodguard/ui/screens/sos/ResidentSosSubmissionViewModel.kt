@@ -20,13 +20,10 @@ data class ResidentSosEntryState(
     val error: String? = null
 )
 
-
-
 class ResidentSosNotPostedException(
     message: String,
     cause: Throwable? = null
 ) : Exception(message, cause)
-
 
 class ResidentSosUncertainSubmissionException(
     message: String,
@@ -61,8 +58,6 @@ class ResidentSosSubmissionViewModel(
         ) {
             return
         }
-
-
 
         _state.value = previous.copy(
             isChecking = true,
@@ -125,8 +120,6 @@ class ResidentSosSubmissionViewModel(
                 )
             }
 
-
-
             val beforeCreate = readActive()
             val checkError = beforeCreate.exceptionOrNull()
 
@@ -157,8 +150,6 @@ class ResidentSosSubmissionViewModel(
                             "Đang mở yêu cầu để kiểm tra."
                 )
             }
-
-
 
             if (!isLocationFresh()) {
                 return notPosted(
@@ -199,8 +190,6 @@ class ResidentSosSubmissionViewModel(
                 return reconcileAfterUncertainResult(error)
             }
 
-
-
             if (
                 error is ResidentSosApiException &&
                 error.statusCode in 400..499 &&
@@ -214,8 +203,6 @@ class ResidentSosSubmissionViewModel(
 
                 return Result.failure(error)
             }
-
-
 
             return reconcileAfterUncertainResult(error)
         } finally {

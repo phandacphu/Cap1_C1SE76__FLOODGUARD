@@ -11,6 +11,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 data class NotificationBindingSyncResult(
     val device: ConfirmedNotificationDevice,
@@ -26,16 +27,8 @@ class NotificationBindingCoordinator(
     private val repository: NotificationDeviceRepository
 ) {
     companion object {
-
         private val requestMutex = Mutex()
     }
-
-
-
-
-
-
-
 
     suspend fun synchronize(
         session: AuthenticatedSessionSnapshot,
@@ -61,7 +54,6 @@ class NotificationBindingCoordinator(
                 requireCurrent(session)
                 require(session.user.role in setOf("resident", "rescue"))
                 require(!session.user.id.isNullOrBlank())
-
 
                 NotificationDeviceRegistration(
                     fcmToken = fcmToken,
@@ -125,8 +117,6 @@ class NotificationBindingCoordinator(
                 }
 
                 if (!sessionManager.isCurrentSession(session)) {
-
-
                     response.getOrNull()?.let { device ->
                         cleanupObsoleteBinding(session, identity, device)
                     }
@@ -162,8 +152,6 @@ class NotificationBindingCoordinator(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-
-
             Result.failure(error)
         }
     }
@@ -176,8 +164,6 @@ class NotificationBindingCoordinator(
         return try {
             val ended = bindingStore.endSession(session)
                 ?: throw ObsoleteNotificationSessionException()
-
-
 
             onLocalSessionEnded()
 
@@ -206,7 +192,7 @@ class NotificationBindingCoordinator(
             }
 
             val remoteResult = withContext(NonCancellable) {
-                withTimeoutOrNull(10_000L) {
+                withTimeoutOrNull(10_000.milliseconds) {
                     repository.deleteBinding(
                         session = session,
                         identity = identity,

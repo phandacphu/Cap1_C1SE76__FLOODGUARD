@@ -132,6 +132,5 @@ private fun citizenAreaVertices(
 
     if (vertices.distinct().size < 3) return null
 
-
     return vertices.toList()
 }

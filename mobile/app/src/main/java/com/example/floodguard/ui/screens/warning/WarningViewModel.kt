@@ -101,8 +101,6 @@ class WarningViewModel(
             val finalNames = finalAreasResult.getOrNull().orEmpty()
                 .associate { it.id to it.name.trim() }
 
-
-
             val current = _uiState.value as? WarningUiState.Success
                 ?: return@launch
             val alertsById = loadedAlerts.associateBy { it.id }
@@ -126,7 +124,7 @@ class WarningViewModel(
         }
     }
 
-
+    /** Recalculate locally; this does not make a network request. */
     fun refreshTimeStatuses(): Long {
         val state = _uiState.value as? WarningUiState.Success ?: return 60_000L
         val now = Instant.now()

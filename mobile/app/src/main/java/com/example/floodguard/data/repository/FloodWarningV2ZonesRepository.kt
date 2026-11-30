@@ -94,11 +94,6 @@ class FloodWarningV2ZonesRepository(
     }
 }
 
-
-
-
-
-
 internal fun parseWarningV2Zones(
     root: JsonObject
 ): WarningZoneCollection {

@@ -313,8 +313,6 @@ class SendSosViewModel(
         }
     }
 
-
-
     fun startLocationLoading() {
         _uiState.update { current ->
             if (!canEdit(current)) return@update current
@@ -506,7 +504,7 @@ class SendSosViewModel(
                 "Bản này đã chuyển sang bước SMS; " +
                         "chưa xác nhận hệ thống đã nhận."
             } else {
-                smsStatus
+                null
             }
         )
     }
@@ -566,7 +564,6 @@ class SendSosViewModel(
                 smsCredential = credential
             )
         } else {
-
             SosSubmissionCodec.newSubmission(
                 request,
                 form.locationTimestampMillis,
@@ -626,7 +623,16 @@ class SendSosViewModel(
 
         pendingSubmission = updated
         _uiState.update {
-            it.copy(pendingPhase = updated.phase)
+            it.copy(
+                pendingPhase = updated.phase,
+                smsStatus = if (
+                    updated.phase == SosSubmissionPhase.SMS_OPENED
+                ) {
+                    it.smsStatus
+                } else {
+                    null
+                }
+            )
         }
 
         return updated
@@ -636,7 +642,6 @@ class SendSosViewModel(
         action: suspend () -> Unit
     ) {
         if (!canAct(_uiState.value)) return
-
 
         _uiState.update {
             it.copy(
@@ -726,7 +731,6 @@ class SendSosViewModel(
         runSubmissionAction {
             val saved = prepareSubmission(form)
             val originalPhase = saved.phase
-
 
             val attempted = changePhase(
                 saved,
@@ -824,7 +828,6 @@ class SendSosViewModel(
                 checkNotNull(saved.smsCredential).recipientPhone
 
             requireCurrentSubmission(saved)
-
 
             changePhase(
                 saved,

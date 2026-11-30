@@ -8,7 +8,6 @@ import com.example.floodguard.data.remote.api.NotificationDeviceRegistration
 import com.example.floodguard.data.repository.ConfirmedNotificationDevice
 import com.example.floodguard.data.repository.NotificationDeviceApiException
 import com.google.gson.Gson
-import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 
 data class SavedNotificationBinding(
@@ -99,10 +98,6 @@ class NotificationBindingStore(
             )
         }
 
-
-
-
-
     suspend fun savePending(
         session: AuthenticatedSessionSnapshot,
         installationId: String,
@@ -132,10 +127,6 @@ class NotificationBindingStore(
             true
         } ?: false
     }
-
-
-
-
 
     suspend fun confirm(
         session: AuthenticatedSessionSnapshot,
@@ -196,10 +187,6 @@ class NotificationBindingStore(
             true
         } ?: false
     }
-
-
-
-
 
     suspend fun nextLocationSequence(
         session: AuthenticatedSessionSnapshot,
@@ -264,7 +251,6 @@ class NotificationBindingStore(
             json,
             NotificationDeviceRegistration::class.java
         )
-
 
         require(registration.toJson() == json)
 

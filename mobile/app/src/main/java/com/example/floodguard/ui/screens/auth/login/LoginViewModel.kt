@@ -9,10 +9,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-
-
-
-
 data class LoginUiState(
     val identifier: String = "",
     val password: String = "",
@@ -28,10 +24,6 @@ data class LoginUiState(
     val loginSuccess: Boolean = false
 )
 
-
-
-
-
 class LoginViewModel(
     private val authRepository: AuthRepository
 ) : ViewModel() {
@@ -42,10 +34,6 @@ class LoginViewModel(
     val uiState: StateFlow<LoginUiState> =
         _uiState.asStateFlow()
 
-
-
-
-
     fun onIdentifierChange(value: String) {
         _uiState.value =
             _uiState.value.copy(
@@ -55,22 +43,13 @@ class LoginViewModel(
             )
     }
 
-
-
-
-
     fun onPasswordChange(value: String) {
-        _uiState.value =
-            _uiState.value.copy(
-                password = value,
-                passwordError = null,
-                apiError = null
-            )
+        _uiState.value = _uiState.value.copy(
+            password = value.filterNot { it.isWhitespace() },
+            passwordError = null,
+            apiError = null
+        )
     }
-
-
-
-
 
     fun togglePasswordVisibility() {
         _uiState.value =
@@ -80,20 +59,12 @@ class LoginViewModel(
             )
     }
 
-
-
-
-
     fun onRememberMeChange(value: Boolean) {
         _uiState.value =
             _uiState.value.copy(
                 rememberMe = value
             )
     }
-
-
-
-
 
     fun login() {
 
@@ -104,10 +75,6 @@ class LoginViewModel(
 
         val password =
             currentState.password
-
-
-
-
 
         var identifierError: String? = null
         var passwordError: String? = null
@@ -135,20 +102,13 @@ class LoginViewModel(
             }
         }
 
-        if (password.isBlank()) {
-
-            passwordError =
-                "Vui lòng nhập mật khẩu"
-
+        if (password.isEmpty()) {
+            passwordError = "Vui lòng nhập mật khẩu"
+        } else if (password.any { it.isWhitespace() }) {
+            passwordError = "Mật khẩu không được chứa khoảng trắng"
         } else if (password.length < 8) {
-
-            passwordError =
-                "Mật khẩu phải có ít nhất 8 ký tự"
+            passwordError = "Mật khẩu phải có ít nhất 8 ký tự"
         }
-
-
-
-
 
         if (
             identifierError != null ||
@@ -166,10 +126,6 @@ class LoginViewModel(
 
             return
         }
-
-
-
-
 
         viewModelScope.launch {
 
@@ -213,20 +169,12 @@ class LoginViewModel(
         }
     }
 
-
-
-
-
     fun resetLoginSuccess() {
         _uiState.value =
             _uiState.value.copy(
                 loginSuccess = false
             )
     }
-
-
-
-
 
     fun clearErrors() {
         _uiState.value =
@@ -235,5 +183,15 @@ class LoginViewModel(
                 passwordError = null,
                 apiError = null
             )
+    }
+    fun clearLoginForm() {
+        _uiState.value = _uiState.value.copy(
+            identifier = "",
+            password = "",
+            passwordVisible = false,
+            identifierError = null,
+            passwordError = null,
+            apiError = null
+        )
     }
 }

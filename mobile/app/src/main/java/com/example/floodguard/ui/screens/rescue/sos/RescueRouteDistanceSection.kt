@@ -1,5 +1,4 @@
 package com.example.floodguard.ui.screens.rescue.sos
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,22 +26,16 @@ import com.example.floodguard.ui.screens.rescue.RescueMapLocationController
 import kotlinx.coroutines.CancellationException
 import java.io.IOException
 import java.util.Locale
-
-
 internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanceApi) {
     private data class Entry(val meters: Int, val storedAt: Long)
     private val cache = LinkedHashMap<String, Entry>()
     private val ttlMillis = 120_000L
-
     private fun storeRoadDistance(entryKey: String, meters: Int) {
         cache[entryKey] = Entry(meters, SystemClock.elapsedRealtime())
         while (cache.size > 64) cache.remove(cache.keys.first())
     }
-
     private fun key(requestId: String, latitude: Double, longitude: Double, destination: SosPoint): String =
         "$requestId|$latitude|$longitude|${destination.latitude}|${destination.longitude}"
-
-
     fun cached(requestId: String, latitude: Double, longitude: Double, destination: SosPoint): Int? {
         val entryKey = key(requestId, latitude, longitude, destination)
         val entry = cache[entryKey] ?: return null
@@ -52,8 +45,6 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
         }
         return entry.meters
     }
-
-
     suspend fun estimateListRoadDistances(
         origin: SosPoint,
         requestIds: List<String>,
@@ -61,7 +52,6 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
     ): Map<String, Int?> {
         require(origin.isValid() && requestIds.size == requestIds.distinct().size)
         val result = LinkedHashMap<String, Int?>()
-
         val verifiedEntries = LinkedHashMap<String, Int>()
         for (chunk in requestIds.chunked(100)) {
             val response = api.estimateBatch(RescueRouteMatrixRequest(origin, chunk))
@@ -88,8 +78,6 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
                     (meters != null && meters < 0)) {
                     throw IllegalStateException("Backend trả kết quả Matrix không hợp lệ.")
                 }
-
-
                 val authoritative = row?.destination?.takeIf { it.isValid() }
                 val displayed = visibleLocations[id]?.takeIf { it.isValid() }
                 val matchingLocation = authoritative != null && authoritative == displayed
@@ -104,7 +92,6 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
         verifiedEntries.forEach { (entryKey, meters) -> storeRoadDistance(entryKey, meters) }
         return result
     }
-
     suspend fun estimate(requestId: String, latitude: Double, longitude: Double, destination: SosPoint): Int {
         require(requestId.isNotBlank())
         cached(requestId, latitude, longitude, destination)?.let { return it }
@@ -112,7 +99,6 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
             RescueRouteDistanceRequest(requestId, SosPoint(latitude, longitude))
         )
         if (!response.isSuccessful) {
-
             val errorCode = runCatching {
                 org.json.JSONObject(response.errorBody()?.string().orEmpty()).optString("code")
             }.getOrNull()
@@ -148,15 +134,12 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
         return meters
     }
 }
-
 private class RouteDistanceFailure(message: String) : Exception(message)
-
 private data class RouteDistanceState(
     val loading: Boolean = false,
     val meters: Int? = null,
     val error: String? = null
 )
-
 @Composable
 internal fun RescueRouteDistanceSection(
     requestId: String,
@@ -180,7 +163,6 @@ internal fun RescueRouteDistanceSection(
         validDestination?.latitude, validDestination?.longitude, repository, retryKey) {
         mutableStateOf(RouteDistanceState(meters = cachedMeters))
     }
-
     LaunchedEffect(requestId, fix?.latitude, fix?.longitude,
         validDestination?.latitude, validDestination?.longitude, repository, retryKey) {
         if (fix == null || validDestination == null) return@LaunchedEffect
@@ -209,7 +191,6 @@ internal fun RescueRouteDistanceSection(
             result = RouteDistanceState(error = "Chưa tính được khoảng cách. Vui lòng thử lại.")
         }
     }
-
     Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {

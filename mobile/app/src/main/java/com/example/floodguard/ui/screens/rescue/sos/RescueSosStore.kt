@@ -24,7 +24,6 @@ internal data class RescueSosState(
         detail.data?.id == detailId && detail.data?.state == "active" &&
         !detail.loading && detail.error == null && detailId != uncertainId
 }
-
 internal class RescueSosStore(private val source: RescueSosSource, private val scope: CoroutineScope,
     private val now: () -> Long = System::currentTimeMillis) {
     private val mutable = MutableStateFlow(RescueSosState())
@@ -40,13 +39,7 @@ internal class RescueSosStore(private val source: RescueSosSource, private val s
     private var historyRequestId: String? = null
     private var closed = false
     private val completedIds = mutableSetOf<String>()
-
-
-
     private var rescuedReadObservations = mutableMapOf<String, RescueSos>()
-
-
-
     private var activeMissingObservations = mutableSetOf<String>()
 
     private val idCollator = Collator.getInstance(Locale.US)
@@ -206,8 +199,6 @@ internal class RescueSosStore(private val source: RescueSosSource, private val s
             activeMissingObservations.add(id)
         }
 
-
-
         changeList(SosFilter.ACTIVE) { resource ->
             resource.copy(data = resource.data?.filterNot { it.id == id })
         }
@@ -230,8 +221,6 @@ internal class RescueSosStore(private val source: RescueSosSource, private val s
     private fun locationTime(item: RescueSos): Long =
         timestamp(item.locationCapturedAt ?: item.createdAt)
             ?: Long.MIN_VALUE
-
-
 
     private fun mergeRescuedItem(
         first: RescueSos,
@@ -273,8 +262,6 @@ internal class RescueSosStore(private val source: RescueSosSource, private val s
             }
         }
 
-
-
         return byId.values.sortedWith(Comparator { first, second ->
             val byCreatedAt = (timestamp(second.createdAt) ?: 0L)
                 .compareTo(timestamp(first.createdAt) ?: 0L)
@@ -301,13 +288,11 @@ internal class RescueSosStore(private val source: RescueSosSource, private val s
             }
         }
 
-
         changeList(SosFilter.ACTIVE) { resource ->
             resource.copy(data = resource.data?.filterNot {
                 it.id == item.id
             })
         }
-
 
         changeList(SosFilter.RESCUED) { resource ->
             resource.copy(data = resource.data?.let { rows ->
@@ -315,8 +300,6 @@ internal class RescueSosStore(private val source: RescueSosSource, private val s
             })
         }
     }
-
-
 
     private fun applyCompleted(item: RescueSos) {
         completedIds.add(item.id); removeActive(item.id)

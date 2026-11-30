@@ -76,7 +76,6 @@ internal fun RescueFloodAreaSheet(
             if (selectedAreaId != null) {
                 TextButton(onClick = { onSelect(null) }) { LayerLabel("Danh sách vùng", LayerCyan) }
             }
-
             key(selectedAreaId) {
                 LazyColumn(
                     modifier = Modifier.weight(1f),

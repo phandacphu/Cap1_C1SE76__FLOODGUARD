@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -35,6 +36,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 private val ForecastText = Color(0xFFF3F7FA)
 private val ForecastMuted = Color(0xFF8FA6B8)
@@ -100,7 +102,7 @@ fun HomeForecastSection(
                     return@launch
                 }
 
-                val location = withTimeoutOrNull(15_000L) {
+                val location = withTimeoutOrNull(15_000.milliseconds) {
                     locationClient.getCurrentLocation(
                         Priority.PRIORITY_HIGH_ACCURACY,
                         cancellationSource.token
@@ -242,7 +244,7 @@ fun HomeForecastSection(
                     context.startActivity(
                         Intent(
                             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.parse("package:${context.packageName}")
+                            "package:${context.packageName}".toUri()
                         )
                     )
                 },

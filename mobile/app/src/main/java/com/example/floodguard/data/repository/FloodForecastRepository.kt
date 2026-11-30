@@ -82,8 +82,6 @@ class FloodForecastRepository(
                 )
             }
 
-
-
             Result.success(data)
 
         } catch (error: CancellationException) {

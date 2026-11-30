@@ -70,7 +70,7 @@ internal class RescueHistoryViewModel : ViewModel() {
     fun refresh() {
         listOf("points", "areas", "buffers", "radar").forEach { layer ->
             if (jobs[layer]?.isActive == true) return@forEach
-
+            // Keep the previous successful layer visible while refreshing.
             mutableLayers.update { it + (layer to it.getValue(layer).copy(loading = true, error = false)) }
             jobs[layer] = viewModelScope.launch {
                 try {
@@ -81,8 +81,6 @@ internal class RescueHistoryViewModel : ViewModel() {
                         require(data.get("layer")?.asString == layer)
                         val geometry = parseRescueHistoryLayer(
                             data.getAsJsonObject("geojson") ?: error("Missing GeoJSON"), layer)
-
-
                         RescueHistoryLayerState(
                             points = geometry.points.map { point ->
                                 RescueHistoryMapPoint(

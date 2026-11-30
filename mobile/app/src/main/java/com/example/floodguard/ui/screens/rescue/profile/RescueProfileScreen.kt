@@ -82,7 +82,6 @@ fun RescueProfileScreen(
     }
 
     BackHandler(enabled = isLoggingOut) {
-
     }
 
     Column(

@@ -89,8 +89,6 @@ fun ResidentSosHistoryContent(
             }
         }
 
-
-
         items(
             items = requests.withIndex().toList(),
             key = { it.index }

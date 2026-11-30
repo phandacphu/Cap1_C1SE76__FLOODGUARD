@@ -82,8 +82,6 @@ class HomeViewModel : ViewModel() {
     private val forecastRepository = FloodForecastRepository(
         forecastApi = ApiClient.floodForecastApi
     )
-
-
     private val excludedTestAreaIds = setOf(
         "ccf44-sample-flood-area-01",
         "TLpdPrxHD6D1pVECasus",

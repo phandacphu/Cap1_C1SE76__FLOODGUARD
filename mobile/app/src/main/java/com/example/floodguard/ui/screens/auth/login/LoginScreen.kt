@@ -3,16 +3,15 @@ package com.example.floodguard.ui.screens.auth.login
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,17 +28,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import com.example.floodguard.ui.screens.auth.openEmergencyDialer
-
-
-
-
-
+import com.example.floodguard.ui.theme.StatusBarAppearance
+import com.example.floodguard.ui.components.FloodGuardEmblem
+import com.example.floodguard.ui.components.AuthPrimaryButton
+import com.example.floodguard.ui.components.AuthEmergencyButton
 
 private val FloodBackground = Color(0xFF031525)
 
 private val FloodCard = Color(0xFF112536)
-
-private val FloodCardDark = Color(0xFF0C2031)
 
 private val FloodInput = Color(0xFF001321)
 
@@ -55,16 +51,6 @@ private val FloodTextMuted = Color(0xFF728592)
 
 private val FloodError = Color(0xFFFF7474)
 
-private val EmergencyBackground = Color(0xFF351421)
-
-private val EmergencyText = Color(0xFFFFB5B5)
-
-
-
-
-
-
-
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel,
@@ -73,6 +59,8 @@ fun LoginScreen(
     onForgotPasswordClick: () -> Unit = {},
     onCall114Click: (() -> Unit)? = null
 ) {
+
+    StatusBarAppearance(darkIcons = false)
 
     val context = LocalContext.current
 
@@ -98,67 +86,17 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(
                     start = 22.dp,
                     end = 22.dp,
-                    bottom = 35.dp
+                    bottom = 16.dp
                 )
         ) {
 
-
-
-
-
-            Spacer(
-                modifier = Modifier.height(18.dp)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top
-            ) {
-
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(FloodCyan)
-                    )
-
-                    Spacer(
-                        modifier = Modifier.width(9.dp)
-                    )
-
-                    Text(
-                        text = "FLOODGUARD  •  HỆ THỐNG HỖ TRỢ",
-                        color = FloodCyanLight,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
-                        letterSpacing = 0.7.sp
-                    )
-                }
-
-                SystemChip()
-            }
-
-
-
-
-
-
-
-
-
-            Spacer(
-                modifier = Modifier.height(24.dp)
-            )
+            Spacer(Modifier.height(24.dp))
 
             FloodGuardLogo(
                 modifier = Modifier.align(
@@ -166,43 +104,31 @@ fun LoginScreen(
                 )
             )
 
-            Spacer(
-                modifier = Modifier.height(19.dp)
-            )
-
-
-
-
+            Spacer(Modifier.height(12.dp))
 
             Text(
-                text = "CẢNH BÁO LŨ & CỨU HỘ",
+                text = "FLOODGUARD",
                 modifier = Modifier.fillMaxWidth(),
                 color = FloodTextPrimary,
-                fontSize = 27.sp,
-                lineHeight = 33.sp,
-                fontWeight = FontWeight.ExtraBold,
-                fontFamily = FontFamily.Monospace,
-                textAlign = TextAlign.Center,
-                letterSpacing = 0.5.sp
+                fontFamily = FontFamily.SansSerif,
+                fontSize = 24.sp,
+                lineHeight = 30.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
             )
 
-            Spacer(
-                modifier = Modifier.height(13.dp)
+            Spacer(Modifier.height(6.dp))
+
+            Text(
+                text = "Cảnh báo lũ & hỗ trợ cứu hộ",
+                modifier = Modifier.fillMaxWidth(),
+                color = FloodTextSecondary,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                textAlign = TextAlign.Center
             )
 
-            SystemStatusChip(
-                modifier = Modifier.align(
-                    Alignment.CenterHorizontally
-                )
-            )
-
-
-
-
-
-            Spacer(
-                modifier = Modifier.height(22.dp)
-            )
+            Spacer(Modifier.height(36.dp))
 
             LoginCard(
                 uiState = uiState,
@@ -227,29 +153,19 @@ fun LoginScreen(
                 }
             )
 
-
-
-
-
             Spacer(
-                modifier = Modifier.height(30.dp)
+                modifier = Modifier.height(12.dp)
             )
 
             RegisterSection(
-                onRegisterClick =
-                    onRegisterClick
+                onRegisterClick = {
+                    viewModel.clearLoginForm()
+                    onRegisterClick()
+                }
             )
 
-
-
-
-
-
-
-
-
             Spacer(
-                modifier = Modifier.height(17.dp)
+                modifier = Modifier.height(12.dp)
             )
 
             Emergency114Button(
@@ -264,195 +180,16 @@ fun LoginScreen(
                     Alignment.CenterHorizontally
                 )
             )
-
-
-
-
-
-            Spacer(
-                modifier = Modifier.height(30.dp)
-            )
-
-            Spacer(
-                modifier = Modifier.height(20.dp)
-            )
         }
     }
 }
-
-
-
-
-
-
-@Composable
-private fun SystemChip() {
-
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(30.dp))
-            .background(
-                Color(0xFF11283A)
-            )
-            .padding(
-                horizontal = 15.dp,
-                vertical = 9.dp
-            )
-    ) {
-
-        Text(
-            text = "HỆ THỐNG",
-            color = FloodTextSecondary,
-            fontSize = 10.sp,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp
-        )
-    }
-}
-
-
-
-
-
-
-@Composable
-private fun AreaChip() {
-
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(30.dp))
-            .background(
-                Color(0xFF193348)
-            )
-            .padding(
-                horizontal = 14.dp,
-                vertical = 8.dp
-            ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
-        Box(
-            modifier = Modifier
-                .size(9.dp)
-                .clip(RoundedCornerShape(50))
-                .background(
-                    Color(0xFF7BDFFF)
-                )
-        )
-
-        Spacer(
-            modifier = Modifier.width(8.dp)
-        )
-
-        Text(
-            text = "KHU VỰC: ĐÀ NẴNG",
-            color = Color(0xFF7FDFFF),
-            fontSize = 11.sp,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.3.sp
-        )
-    }
-}
-
-
-
-
-
 
 @Composable
 private fun FloodGuardLogo(
     modifier: Modifier = Modifier
 ) {
-
-    Box(
-        modifier = modifier
-            .size(80.dp)
-            .clip(
-                RoundedCornerShape(22.dp)
-            )
-            .background(Color(0xFF175568)),
-        contentAlignment =
-            Alignment.Center
-    ) {
-
-        Icon(
-            imageVector =
-                Icons.Default.WaterDrop,
-            contentDescription =
-                "FloodGuard",
-            tint =
-                FloodCyan,
-            modifier =
-                Modifier.size(42.dp)
-        )
-    }
+    FloodGuardEmblem(modifier = modifier)
 }
-
-
-
-
-
-
-@Composable
-private fun SystemStatusChip(
-    modifier: Modifier = Modifier
-) {
-
-    Row(
-        modifier = modifier
-            .clip(
-                RoundedCornerShape(30.dp)
-            )
-            .background(
-                Color(0xFF0D2637)
-            )
-            .padding(
-                horizontal = 14.dp,
-                vertical = 6.dp
-            ),
-        verticalAlignment =
-            Alignment.CenterVertically
-    ) {
-
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .clip(
-                    RoundedCornerShape(50)
-                )
-                .background(
-                    FloodCyanLight
-                )
-        )
-
-        Spacer(
-            modifier =
-                Modifier.width(8.dp)
-        )
-
-        Text(
-            text =
-                "HỆ THỐNG HỖ TRỢ CẢNH BÁO & CỨU HỘ",
-            color =
-                FloodCyanLight,
-            fontSize =
-                10.sp,
-            fontWeight =
-                FontWeight.Bold,
-            fontFamily =
-                FontFamily.Monospace,
-            letterSpacing =
-                0.5.sp
-        )
-    }
-}
-
-
-
-
-
 
 @Composable
 private fun LoginCard(
@@ -490,7 +227,7 @@ private fun LoginCard(
                 fontSize = 23.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily =
-                    FontFamily.Monospace
+                    FontFamily.SansSerif
             )
 
             Spacer(
@@ -508,10 +245,6 @@ private fun LoginCard(
                 lineHeight =
                     20.sp
             )
-
-
-
-
 
             Spacer(
                 modifier =
@@ -571,10 +304,6 @@ private fun LoginCard(
                     text = it
                 )
             }
-
-
-
-
 
             Spacer(
                 modifier =
@@ -702,18 +431,10 @@ private fun LoginCard(
                 )
             }
 
-
-
-
-
             Spacer(
                 modifier =
                     Modifier.height(7.dp)
             )
-
-
-
-
 
             Spacer(
                 modifier =
@@ -731,35 +452,19 @@ private fun LoginCard(
     }
 }
 
-
-
-
-
-
 @Composable
 private fun InputLabel(
     text: String
 ) {
-
     Text(
         text = text,
-        color =
-            FloodTextSecondary,
-        fontSize =
-            11.sp,
-        fontFamily =
-            FontFamily.Monospace,
-        fontWeight =
-            FontWeight.Bold,
-        letterSpacing =
-            1.7.sp
+        color = FloodTextSecondary,
+        fontSize = 12.sp,
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 0.sp
     )
 }
-
-
-
-
-
 
 @Composable
 private fun ErrorText(
@@ -779,11 +484,6 @@ private fun ErrorText(
             12.sp
     )
 }
-
-
-
-
-
 
 @Composable
 private fun floodTextFieldColors() =
@@ -816,6 +516,9 @@ private fun floodTextFieldColors() =
         unfocusedTextColor =
             Color.White,
 
+        errorTextColor =
+            Color.White,
+
         cursorColor =
             FloodCyan,
 
@@ -823,71 +526,17 @@ private fun floodTextFieldColors() =
             FloodCyan
     )
 
-
-
-
-
-
 @Composable
 private fun LoginButton(
     isLoading: Boolean,
     onClick: () -> Unit
 ) {
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(59.dp)
-            .clip(
-                RoundedCornerShape(10.dp)
-            )
-            .background(Color(0xFF00A8E8))
-            .clickable(
-                enabled =
-                    !isLoading
-            ) {
-                onClick()
-            },
-
-        contentAlignment =
-            Alignment.Center
-    ) {
-
-        if (isLoading) {
-
-            CircularProgressIndicator(
-                modifier =
-                    Modifier.size(24.dp),
-                color =
-                    FloodBackground,
-                strokeWidth =
-                    2.dp
-            )
-
-        } else {
-
-            Text(
-                text =
-                    "ĐĂNG NHẬP  →",
-                color =
-                    FloodBackground,
-                fontSize =
-                    17.sp,
-                fontWeight =
-                    FontWeight.ExtraBold,
-                fontFamily =
-                    FontFamily.Monospace,
-                letterSpacing =
-                    0.5.sp
-            )
-        }
-    }
+    AuthPrimaryButton(
+        text = "ĐĂNG NHẬP",
+        isLoading = isLoading,
+        onClick = onClick
+    )
 }
-
-
-
-
-
 
 @Composable
 private fun RegisterSection(
@@ -922,7 +571,7 @@ private fun RegisterSection(
             fontWeight =
                 FontWeight.Bold,
             fontFamily =
-                FontFamily.Monospace,
+                FontFamily.SansSerif,
             modifier =
                 Modifier.clickable {
                     onRegisterClick()
@@ -931,129 +580,13 @@ private fun RegisterSection(
     }
 }
 
-
-
-
-
-
-@Composable
-private fun DevelopmentCard() {
-
-    Card(
-        modifier =
-            Modifier.fillMaxWidth(),
-
-        shape =
-            RoundedCornerShape(15.dp),
-
-        colors =
-            CardDefaults.cardColors(
-                containerColor =
-                    FloodCardDark
-            )
-    ) {
-
-        Row(
-            modifier =
-                Modifier.padding(
-                    horizontal = 16.dp,
-                    vertical = 16.dp
-                ),
-            verticalAlignment =
-                Alignment.Top
-        ) {
-
-            Box(
-                modifier = Modifier
-                    .padding(top = 4.dp)
-                    .size(11.dp)
-                    .clip(
-                        RoundedCornerShape(50)
-                    )
-                    .background(
-                        FloodCyan
-                    )
-            )
-
-            Spacer(
-                modifier =
-                    Modifier.width(12.dp)
-            )
-
-            Column {
-
-                Text(
-                    text =
-                        "DỮ LIỆU PHỤC VỤ PHÁT TRIỂN",
-                    color =
-                        FloodCyanLight,
-                    fontSize =
-                        11.sp,
-                    fontWeight =
-                        FontWeight.Bold,
-                    fontFamily =
-                        FontFamily.Monospace,
-                    letterSpacing =
-                        1.sp
-                )
-
-                Spacer(
-                    modifier =
-                        Modifier.height(8.dp)
-                )
-
-                Text(
-                    text =
-                        "Thông tin trong phiên bản hiện tại phục vụ mục đích phát triển và kiểm thử hệ thống.",
-                    color =
-                        FloodTextSecondary,
-                    fontSize =
-                        13.sp,
-                    lineHeight =
-                        18.sp
-                )
-            }
-        }
-    }
-}
-
-
-
-
-
-
 @Composable
 private fun Emergency114Button(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-
-    Box(
+    AuthEmergencyButton(
+        onClick = onClick,
         modifier = modifier
-            .clip(
-                RoundedCornerShape(30.dp)
-            )
-            .background(
-                EmergencyBackground
-            )
-            .clickable {
-                onClick()
-            }
-            .padding(
-                horizontal = 18.dp,
-                vertical = 10.dp
-            )
-    ) {
-
-        Text(
-            text =
-                "☎  Cần trợ giúp khẩn cấp? Gọi tổng đài 114",
-            color =
-                EmergencyText,
-            fontSize =
-                12.sp,
-            fontWeight =
-                FontWeight.SemiBold
-        )
-    }
+    )
 }

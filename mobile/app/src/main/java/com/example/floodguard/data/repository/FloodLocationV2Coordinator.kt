@@ -21,7 +21,6 @@ class FloodLocationV2Coordinator(
     private val clockMillis: () -> Long = { System.currentTimeMillis() }
 ) {
     companion object {
-
         private val requestMutex = Mutex()
     }
 
@@ -33,7 +32,6 @@ class FloodLocationV2Coordinator(
     ): Result<FloodLocationV2Evaluation> = execute {
         requestMutex.withLock {
             requireCurrentBinding(session, identity, binding)
-
 
             val now = clockMillis()
             require(
@@ -97,7 +95,6 @@ class FloodLocationV2Coordinator(
             session, identity, binding
         )
 
-
         val sequence = bindingStore.nextLocationSequence(
             session,
             identity.installationId,
@@ -105,7 +102,6 @@ class FloodLocationV2Coordinator(
         ) ?: throw ObsoleteFloodLocationContextException()
 
         val body = createBody(sequence)
-
 
         val allocated = requireCurrentBinding(
             session, identity, binding
@@ -134,7 +130,6 @@ class FloodLocationV2Coordinator(
         identity: NotificationInstallationIdentity,
         expected: SavedNotificationBinding
     ): SavedNotificationBinding {
-
         val current = bindingStore.getConfirmed(session)
             ?: throw ObsoleteFloodLocationContextException()
 

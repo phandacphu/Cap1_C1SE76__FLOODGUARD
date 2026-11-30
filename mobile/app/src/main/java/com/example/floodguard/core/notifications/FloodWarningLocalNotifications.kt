@@ -99,11 +99,6 @@ class FloodWarningLocalNotifications(context: Context) {
             ?.importance != NotificationManager.IMPORTANCE_NONE
     }
 
-
-
-
-
-
     @SuppressLint("MissingPermission")
     fun postVerified(
         session: AuthenticatedSessionSnapshot,
@@ -170,7 +165,7 @@ class FloodWarningLocalNotifications(context: Context) {
             FloodWarningV2PushKind.DEACTIVATED -> return false
         }
 
-
+        // Bulletin text and location wording both come from fresh verified API data.
         val notification = NotificationCompat.Builder(
             appContext, CHANNEL_ID
         )

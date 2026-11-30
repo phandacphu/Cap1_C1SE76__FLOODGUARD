@@ -14,8 +14,6 @@ enum class SosSubmissionPhase {
     REJECTED
 }
 
-
-
 class SosSubmission(
     val request: CreateSosRequest,
     val capturedAtMillis: Long?,
@@ -64,8 +62,6 @@ object SosSubmissionCodec {
         "chest",
         "above_two_meters"
     )
-
-
 
     fun newSubmission(
         request: CreateSosRequest,

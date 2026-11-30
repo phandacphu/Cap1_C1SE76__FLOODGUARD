@@ -1,6 +1,5 @@
 package com.example.floodguard.data.repository
 
-import kotlinx.coroutines.CancellationException
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST

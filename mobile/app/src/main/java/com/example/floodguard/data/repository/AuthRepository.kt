@@ -64,7 +64,6 @@ class AuthRepository(
                     )
                 }
 
-
                 val user = body.data?.user
 
                 val saved = sessionManager.saveAuthenticatedSession(

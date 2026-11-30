@@ -29,18 +29,6 @@ fun ResidentSosEventHistory(
                 fontWeight = FontWeight.Bold
             )
 
-            if (state.isLoading) {
-                LinearProgressIndicator(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFF20D7FF)
-                )
-
-                Text(
-                    "Đang tải lịch sử sự kiện…",
-                    color = Color(0xFF91A9B9)
-                )
-            }
-
             state.error?.let { message ->
                 Text(message, color = Color(0xFFFFB4AB))
 
@@ -88,8 +76,16 @@ fun ResidentSosEventHistory(
                     color = Color(0xFF91A9B9)
                 )
 
-                event.note?.takeIf { it.isNotBlank() }?.let {
-                    Text(it, color = Color.White)
+                event.note?.takeIf { it.isNotBlank() }?.let { note ->
+                    val displayNote = when (note.trim()) {
+                        "SOS request submitted" -> "Đã gửi yêu cầu cứu hộ."
+                        else -> note
+                    }
+
+                    Text(
+                        text = displayNote,
+                        color = Color.White
+                    )
                 }
             }
         }

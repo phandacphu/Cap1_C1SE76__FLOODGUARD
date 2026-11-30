@@ -82,7 +82,6 @@ class FloodWarningPushPreflight(
                 )
             }
 
-
             val detailResult = readAlert(session, push.alertId)
 
             var currentBinding = requireCurrentBinding(
@@ -90,7 +89,6 @@ class FloodWarningPushPreflight(
                 identity,
                 initialBinding.bindingId
             )
-
 
             val alert = detailResult.getOrThrow()
 
@@ -110,7 +108,6 @@ class FloodWarningPushPreflight(
                 } else {
                     null
                 }
-
 
             currentBinding = requireCurrentBinding(
                 session,

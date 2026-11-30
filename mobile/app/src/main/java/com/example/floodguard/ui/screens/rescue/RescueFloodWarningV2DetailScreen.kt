@@ -1,9 +1,7 @@
 package com.example.floodguard.ui.screens.rescue
-
 import com.example.floodguard.core.refresh.AutomaticDataRefresh
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.Icons
-
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -22,7 +20,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.floodguard.R
 import com.example.floodguard.data.repository.RescueFloodWarningV2
-
 private val DetailWarningBg = Color(0xFF051424)
 private val DetailWarningSurface = Color(0xFF122131)
 private val DetailWarningText = Color(0xFFD4E4FA)
@@ -30,12 +27,10 @@ private val DetailWarningMuted = Color(0xFFBBC9CD)
 private val DetailWarningCyan = Color(0xFF8AEBFF)
 private val DetailWarningGreen = Color(0xFF45F797)
 private val DetailWarningBorder = Color(0xFF2C3A4C)
-
 private val DetailWarningFont = FontFamily(
     Font(R.font.rescue_be_vietnam_regular, FontWeight.Normal),
     Font(R.font.rescue_be_vietnam_bold, FontWeight.Bold)
 )
-
 @Composable
 internal fun RescueFloodWarningV2DetailScreen(
     id: String,
@@ -51,17 +46,13 @@ internal fun RescueFloodWarningV2DetailScreen(
 ) {
     val sharedState by viewModel.detailState.collectAsStateWithLifecycle()
     val accessFailure by viewModel.accessFailure.collectAsStateWithLifecycle()
-
-
     val state = when {
         accessFailure != null ->
             RescueWarningV2DetailState(
                 errorMessage = "Không thể tiếp tục truy cập cảnh báo."
             )
-
         sharedState.id == id && sharedState.ownerKey == ownerKey ->
             sharedState
-
         else ->
             RescueWarningV2DetailState(
                 id = id,
@@ -69,13 +60,10 @@ internal fun RescueFloodWarningV2DetailScreen(
                 isLoading = true
             )
     }
-
     BackHandler(onBack = onBack)
-
     LaunchedEffect(viewModel, id, ownerKey) {
         viewModel.openDetail(id, ownerKey)
     }
-
     AutomaticDataRefresh(
         refreshKey = listOf(viewModel, id, ownerKey),
         enabled = accessFailure == null && !state.notFound,
@@ -91,7 +79,6 @@ internal fun RescueFloodWarningV2DetailScreen(
             viewModel.refreshDetail(expectedOwner = ownerKey)
         }
     )
-
     DisposableEffect(viewModel, id, ownerKey) {
         onDispose {
             viewModel.closeDetail(
@@ -100,9 +87,7 @@ internal fun RescueFloodWarningV2DetailScreen(
             )
         }
     }
-
     val warning = state.warning?.takeIf { it.id == id }
-
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = DetailWarningCyan,
@@ -136,7 +121,6 @@ internal fun RescueFloodWarningV2DetailScreen(
                             tint = DetailWarningCyan
                         )
                     }
-
                     Text(
                         text = "Chi tiết cảnh báo",
                         color = DetailWarningText,
@@ -171,7 +155,6 @@ internal fun RescueFloodWarningV2DetailScreen(
                         )
                     }
                 }
-
                 state.errorMessage?.let { message ->
                     item(key = "error") {
                         Column(
@@ -185,7 +168,6 @@ internal fun RescueFloodWarningV2DetailScreen(
                                     message
                                 }
                             )
-
                             if (
                                 !state.notFound &&
                                 accessFailure == null
@@ -202,7 +184,6 @@ internal fun RescueFloodWarningV2DetailScreen(
                         }
                     }
                 }
-
                 if (
                     warning == null &&
                     !state.isLoading &&
@@ -214,25 +195,20 @@ internal fun RescueFloodWarningV2DetailScreen(
                         )
                     }
                 }
-
                 if (warning != null) {
                     item(key = "warning_header") {
                         DetailWarningHeader(warning)
                     }
-
-
                     item(key = "times") {
                         DetailWarningPanel {
                             DetailWarningField(
                                 "Bắt đầu",
                                 formatRescueWarningTime(warning.startAt)
                             )
-
                             if (!warning.isActive) {
                                 HorizontalDivider(
                                     color = DetailWarningBorder
                                 )
-
                                 DetailWarningField(
                                     "Kết thúc",
                                     warning.endAt?.let {
@@ -242,7 +218,6 @@ internal fun RescueFloodWarningV2DetailScreen(
                             }
                         }
                     }
-
                     item(key = "content") {
                         DetailWarningPanel {
                             Text(
@@ -252,7 +227,6 @@ internal fun RescueFloodWarningV2DetailScreen(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp
                             )
-
                             Text(
                                 text = warning.content,
                                 color = DetailWarningText,
@@ -262,7 +236,6 @@ internal fun RescueFloodWarningV2DetailScreen(
                             )
                         }
                     }
-
                     item(key = "scope") {
                         DetailWarningPanel {
                             Text(
@@ -272,29 +245,24 @@ internal fun RescueFloodWarningV2DetailScreen(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp
                             )
-
                             Text(
                                 text = "Toàn bộ các vùng tại bản đồ ngập",
                                 color = DetailWarningText,
                                 fontFamily = DetailWarningFont,
                                 fontSize = 14.sp
                             )
-
                         }
                     }
-
                     item(key = "metadata") {
                         DetailWarningPanel {
                             DetailWarningField(
                                 "Nguồn",
                                 "Admin FLOODGUARD"
                             )
-
                             DetailWarningField(
                                 "Mã bản tin",
                                 warning.id
                             )
-
                             DetailWarningField(
                                 "Cập nhật lần cuối",
                                 formatRescueWarningTime(
@@ -303,7 +271,6 @@ internal fun RescueFloodWarningV2DetailScreen(
                             )
                         }
                     }
-
                     item(key = "refresh") {
                         OutlinedButton(
                             onClick = {
@@ -317,12 +284,10 @@ internal fun RescueFloodWarningV2DetailScreen(
                         }
                     }
                 }
-
             }
         }
     }
 }
-
 @Composable
 private fun DetailWarningHeader(
     warning: RescueFloodWarningV2
@@ -343,7 +308,6 @@ private fun DetailWarningHeader(
             fontWeight = FontWeight.Bold,
             fontSize = 13.sp
         )
-
         Text(
             text = warning.title,
             color = DetailWarningText,
@@ -353,7 +317,6 @@ private fun DetailWarningHeader(
         )
     }
 }
-
 @Composable
 private fun DetailWarningPanel(
     content: @Composable ColumnScope.() -> Unit
@@ -378,7 +341,6 @@ private fun DetailWarningPanel(
         )
     }
 }
-
 @Composable
 private fun DetailWarningField(
     label: String,
@@ -393,7 +355,6 @@ private fun DetailWarningField(
             fontFamily = DetailWarningFont,
             fontSize = 12.sp
         )
-
         Text(
             text = value,
             color = DetailWarningText,
@@ -403,7 +364,6 @@ private fun DetailWarningField(
         )
     }
 }
-
 @Composable
 private fun DetailWarningNotice(message: String) {
     Surface(

@@ -54,9 +54,6 @@ internal data class RescueFloodMapLayers(
     val legacyFormatCount: Int = 0
 )
 
-
-
-
 internal fun buildRescueFloodMapLayers(items: List<FloodAreaDto?>): RescueFloodMapLayers {
     val ids = mutableSetOf<String>()
     var unclassifiedCount = 0
@@ -68,8 +65,6 @@ internal fun buildRescueFloodMapLayers(items: List<FloodAreaDto?>): RescueFloodM
         val areaType = RescueAreaType.from(area.areaType)
         if (areaType == null) {
             unclassifiedCount++
-
-
             if (area.areaType == null &&
                 (!area.status.isNullOrBlank() || !area.severity.isNullOrBlank())) {
                 legacyFormatCount++
@@ -111,7 +106,6 @@ internal fun buildRescueFloodMapLayers(items: List<FloodAreaDto?>): RescueFloodM
         areas, items.size - areas.size - unclassifiedCount, unclassifiedCount, legacyFormatCount
     )
 }
-
 
 internal fun rescueWarningsForArea(
     warnings: List<FloodAlertDto>,

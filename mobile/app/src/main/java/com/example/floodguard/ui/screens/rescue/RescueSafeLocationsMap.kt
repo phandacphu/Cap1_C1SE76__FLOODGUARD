@@ -93,7 +93,6 @@ internal fun RescueSafeLocationsMap(
     var mapLoaded by remember { mutableStateOf(false) }
     var timedOut by remember { mutableStateOf(false) }
     var initialBoundsApplied by remember { mutableStateOf(false) }
-
     var awaitingGpsResultFromId by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(mapLoaded) {
@@ -104,8 +103,6 @@ internal fun RescueSafeLocationsMap(
             timedOut = false
         }
     }
-
-
 
     LaunchedEffect(mapLoaded, points.isNotEmpty()) {
         if (
@@ -120,8 +117,6 @@ internal fun RescueSafeLocationsMap(
             )
         }
     }
-
-
 
     LaunchedEffect(
         mapLoaded,
@@ -153,14 +148,11 @@ internal fun RescueSafeLocationsMap(
                 try {
                     awaitPointerEventScope {
                         while (true) {
-
-
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             currentOnMapTouchChanged(event.changes.any { it.pressed })
                         }
                     }
                 } finally {
-
                     currentOnMapTouchChanged(false)
                 }
             }
@@ -175,7 +167,6 @@ internal fun RescueSafeLocationsMap(
                 mapLoaded = true
             }
         ) {
-
             userPosition?.let { position ->
                 Marker(
                     state = rememberUpdatedMarkerState(
@@ -188,7 +179,6 @@ internal fun RescueSafeLocationsMap(
                     onClick = { true }
                 )
             }
-
 
             locations.forEach { location ->
                 key(location.id) {
@@ -223,10 +213,7 @@ internal fun RescueSafeLocationsMap(
                 onClick = {
                     initialBoundsApplied = true
 
-
                     awaitingGpsResultFromId = gpsCenterRequestId
-
-
 
                     if (mapLoaded && userPosition != null) {
                         scope.launch {
@@ -258,9 +245,7 @@ internal fun RescueSafeLocationsMap(
                 onClick = {
                     if (mapLoaded && allPoints.isNotEmpty()) {
                         initialBoundsApplied = true
-
                         awaitingGpsResultFromId = null
-
                         onShowAll()
                         scope.launch {
                             camera.animate(

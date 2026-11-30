@@ -26,7 +26,6 @@ class FloodWarningPushReceiptStore(
     private val bindingStore = NotificationBindingStore(sessionManager)
 
     companion object {
-
         private val EVENTS =
             stringSetPreferencesKey("warning_v2_display_decisions")
         private val POST_ATTEMPTS =
@@ -61,13 +60,6 @@ class FloodWarningPushReceiptStore(
             }
         }
     }
-
-
-
-
-
-
-
 
     suspend fun claimForDisplay(
         session: AuthenticatedSessionSnapshot,
@@ -111,10 +103,6 @@ class FloodWarningPushReceiptStore(
             FloodWarningPushDecision.CLAIMED
         }
 
-
-
-
-
     suspend fun recordDeactivation(
         session: AuthenticatedSessionSnapshot,
         push: FloodWarningV2Push
@@ -132,10 +120,6 @@ class FloodWarningPushReceiptStore(
             FloodWarningPushDecision.CONTROL_RECORDED
         }
     }
-
-
-
-
 
     suspend fun recordInactiveFromApi(
         session: AuthenticatedSessionSnapshot,
@@ -160,14 +144,6 @@ class FloodWarningPushReceiptStore(
             true
         } ?: false
     }
-
-
-
-
-
-
-
-
 
     internal suspend fun postClaimedIfCurrent(
         session: AuthenticatedSessionSnapshot,
@@ -214,7 +190,6 @@ class FloodWarningPushReceiptStore(
                 return@editForCurrentSession false
             }
 
-
             if (!canPost(binding)) {
                 return@editForCurrentSession false
             }
@@ -242,8 +217,6 @@ class FloodWarningPushReceiptStore(
         ) {
             return FloodWarningPushDecision.OBSOLETE_SESSION
         }
-
-
 
         return sessionManager.editForCurrentSession(session) { preferences ->
             val binding = bindingStore.readConfirmed(preferences)

@@ -54,7 +54,6 @@ fun FloodWarningLocationSection(
         null
     }
 
-
     val evaluation = candidate?.takeIf {
         activeAlertIds == null ||
                 it.activeAlertIds.toSet() == activeAlertIds
@@ -141,7 +140,6 @@ fun FloodWarningLocationSection(
                                 status == FloodLocationV2Status.NEAR
                         )
             ) {
-
                 val allMatches = evaluation?.matches.orEmpty()
                 val displayedMatches = allMatches.take(4)
 
@@ -158,7 +156,6 @@ fun FloodWarningLocationSection(
                     val suppliedName = match.name
                         ?.trim()
                         ?.takeIf { it.isNotEmpty() }
-
 
                     val displayName = suppliedName ?: groupLabel
 
@@ -246,7 +243,6 @@ fun FloodWarningLocationSection(
                     )
                 }
             }
-
 
             if (
                 hasActive &&
