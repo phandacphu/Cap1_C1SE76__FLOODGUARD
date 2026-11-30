@@ -81,8 +81,6 @@ internal class RescueHistoryViewModel : ViewModel() {
                         require(data.get("layer")?.asString == layer)
                         val geometry = parseRescueHistoryLayer(
                             data.getAsJsonObject("geojson") ?: error("Missing GeoJSON"), layer)
-                        // Prepare SDK coordinates once, off the UI thread. Store only
-                        // the prepared data; recomposition and tab restoration reuse it.
                         RescueHistoryLayerState(
                             points = geometry.points.map { point ->
                                 RescueHistoryMapPoint(

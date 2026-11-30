@@ -7,6 +7,7 @@ import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 
 @Suppress("DEPRECATION")
@@ -15,11 +16,10 @@ object FcmTokenReader {
         val configured = FirebaseApp.getApps(context.applicationContext)
             .any { it.name == FirebaseApp.DEFAULT_APP_NAME }
 
-        // Chưa có google-services.json: giữ được luồng app hiện tại.
         if (!configured) return null
 
         val token = try {
-            withTimeoutOrNull(15_000L) {
+            withTimeoutOrNull(15_000.milliseconds) {
                 FirebaseMessaging.getInstance().token.await()
             }
         } catch (error: CancellationException) {
@@ -28,7 +28,6 @@ object FcmTokenReader {
             throw IOException("Không lấy được token FCM.")
         }
 
-        // Khi đã cấu hình, lỗi lấy token không được biến thành PUT token=null.
         if (token.isNullOrBlank()) {
             throw IOException("Chưa lấy được token FCM.")
         }

@@ -35,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -85,13 +86,13 @@ internal fun RescueMapScreen(
     location: RescueMapLocationController,
     warningViewModel: RescueFloodWarningV2ViewModel,
     accountKey: String,
+    modifier: Modifier = Modifier,
     onSosTab: (() -> Unit)? = null,
     onSafeLocationsTab: (() -> Unit)? = null,
     onOverviewTab: (() -> Unit)? = null,
     title: String = "Bản đồ cứu hộ",
     initiallyShowFloodLayers: Boolean = true,
-    embedded: Boolean = false,
-    modifier: Modifier = Modifier
+    embedded: Boolean = false
 ) {
     BackHandler(enabled = !embedded, onBack = onBack)
     val context = LocalContext.current
@@ -100,9 +101,7 @@ internal fun RescueMapScreen(
     ) {
         val areas = FloodAreaRepository(ApiClient.floodAreaApi)
         RescueMapDataViewModel(
-            // Legacy flood areas are fallback reference geometry only when V2 fails.
             loadFloodAreas = { areas.getFloodAreas() },
-            // The shared, account-scoped V2 ViewModel owns protected warning data.
             loadActiveWarnings = { Result.success(emptyList()) }
         )
     }
@@ -118,13 +117,11 @@ internal fun RescueMapScreen(
         activeWarnings = warningPresentation.loadState
     )
 
-    // Both navigation entries load the same V2 source on the existing Rescue map.
     LaunchedEffect(warningViewModel) {
         warningViewModel.onMapEntered(includeZones = false)
     }
     val historyViewModel: RescueHistoryViewModel = viewModel()
     val historyLayers by historyViewModel.layers.collectAsStateWithLifecycle()
-    // Coordinates are prepared once by the ViewModel, not during UI recomposition.
     val historyPoints = historyLayers["points"]?.points.orEmpty()
     val layers = remember(dataState.floodAreas) {
         val items = when (val state = dataState.floodAreas) {
@@ -138,8 +135,7 @@ internal fun RescueMapScreen(
             area.id to area.vertices.map { LatLng(it.latitude, it.longitude) }
         }
     }
-    // One Rescue flood map for both the tab and the warning detail.
-    // Warning V2 does not replace its historical and flood layers.
+
     val refreshMapData: () -> Unit = {
         refreshRescueMapSources(
             accessBlocked = accessFailure != null,
@@ -159,13 +155,11 @@ internal fun RescueMapScreen(
     var focusMessage by remember { mutableStateOf<String?>(null) }
     var showFloodLayers by rememberSaveable(initiallyShowFloodLayers) { mutableStateOf(initiallyShowFloodLayers) }
     var mapSize by remember { mutableStateOf(IntSize.Zero) }
-    var attempt by remember { mutableStateOf(0) }
+    var attempt by remember { mutableIntStateOf(0) }
     var mapLoaded by remember { mutableStateOf(false) }
     var timedOut by remember { mutableStateOf(false) }
     var handledCenterRequest by rememberSaveable { mutableLongStateOf(0L) }
 
-    // Maps Compose saves this state through configuration/process recreation.
-    // Do not put it inside the information-card or retry branches.
     val camera = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(16.0544, 108.2022), 12f)
     }
@@ -257,7 +251,7 @@ internal fun RescueMapScreen(
         if (mapLoaded && fix != null &&
             location.state.centerRequestId != handledCenterRequest
         ) {
-            // Center once for each acquired fix, including the automatic login request.
+
             handledCenterRequest = location.state.centerRequestId
             camera.animate(CameraUpdateFactory.newLatLngZoom(
                 LatLng(fix.latitude, fix.longitude),
@@ -420,13 +414,11 @@ internal fun RescueMapScreen(
                             ),
                             onMapLoaded = { mapLoaded = true }
                         ) {
-                            // Keep map nodes alive when hiding the flood layers.
-                            // Changing visible updates the existing SDK objects.
+
                             val historyMarkerIcon = remember {
                                 BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED)
                             }
-                            // Historical polygons drawn by Web Admin.
-                                // Reference only, never a current flood alert.
+
                                 historyLayers["areas"]?.polygons.orEmpty()
                                     .forEachIndexed { index, polygon ->
                                         key("historical-admin-area", polygon.id ?: index, index) {
@@ -463,8 +455,7 @@ internal fun RescueMapScreen(
                                         }
                                     }
                                 }
-                            // The old Rescue reference markers and their detail sheets stay
-                            // available on both entry paths, independently of V2 polygons.
+
                             historyPoints.forEachIndexed { index, point ->
                                 key("history-point", point.id ?: index) {
                                     Marker(

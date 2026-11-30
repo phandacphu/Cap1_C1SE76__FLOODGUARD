@@ -35,6 +35,7 @@ import java.util.Base64
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 import retrofit2.HttpException
 
 class FloodWarningPushWorker(
@@ -85,7 +86,6 @@ class FloodWarningPushWorker(
                         TimeUnit.SECONDS
                     )
 
-            // Control được phép chạy offline để hủy local notification.
             if (!push.isDeactivation) {
                 builder.setConstraints(
                     Constraints.Builder()
@@ -175,7 +175,7 @@ class FloodWarningPushWorker(
 
         val preflightStarted = SystemClock.elapsedRealtime()
         FloodWarningPushTiming.log("preflight_started", push)
-        val preparedResult = withTimeoutOrNull(30_000L) {
+        val preparedResult = withTimeoutOrNull(30_000.milliseconds) {
             preflight.prepare(session, identity, push)
         }
         FloodWarningPushTiming.log(
@@ -279,7 +279,6 @@ class FloodWarningPushWorker(
             FloodWarningRefreshSignal.invalidate()
         }
 
-        // Không gọi retry sau khi đã claim để tự phát bù.
         return finish(
             if (posted) "LOCAL_POST_ACCEPTED" else "LOCAL_POST_SKIPPED"
         )

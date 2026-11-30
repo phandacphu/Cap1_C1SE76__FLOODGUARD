@@ -132,6 +132,5 @@ private fun citizenAreaVertices(
 
     if (vertices.distinct().size < 3) return null
 
-    // Giữ nguyên thứ tự và toàn bộ đỉnh hợp lệ.
     return vertices.toList()
 }

@@ -8,6 +8,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 
 class FloodWarningV2RepositoryTest {
     private val time = "2026-11-22T01:00:00.000Z"
@@ -63,7 +64,7 @@ class FloodWarningV2RepositoryTest {
             if (detailCode == 404) {
                 return Response.error(
                     404,
-                    okhttp3.ResponseBody.create(null, "")
+                    "".toResponseBody(null)
                 )
             }
             return Response.success(detail)

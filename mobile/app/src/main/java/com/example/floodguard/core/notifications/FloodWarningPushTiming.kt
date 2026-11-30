@@ -6,7 +6,6 @@ import com.example.floodguard.BuildConfig
 import java.time.Instant
 import org.json.JSONObject
 
-/** Correlation only: no account, token, binding, coordinates or bulletin text. */
 internal object FloodWarningPushTiming {
     fun log(
         stage: String,
@@ -17,7 +16,6 @@ internal object FloodWarningPushTiming {
         elapsedRealtimeMs: Long = SystemClock.elapsedRealtime()
     ) {
         if (!BuildConfig.DEBUG) return
-        // Diagnostic failures must never interrupt notification processing.
         runCatching {
             val event = JSONObject()
                 .put("at", at.toString())

@@ -99,11 +99,6 @@ class FloodWarningLocalNotifications(context: Context) {
             ?.importance != NotificationManager.IMPORTANCE_NONE
     }
 
-    /**
-     * Chỉ gọi sau preflight, claim receipt và kiểm tra lại phiên/binding.
-     * true chỉ có nghĩa đã gọi notify thành công, không chứng minh
-     * người dùng đã thấy hoặc điện thoại đã phát âm thanh.
-     */
     @SuppressLint("MissingPermission")
     fun postVerified(
         session: AuthenticatedSessionSnapshot,

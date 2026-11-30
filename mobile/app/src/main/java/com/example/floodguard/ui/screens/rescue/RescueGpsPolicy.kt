@@ -10,7 +10,6 @@ internal enum class RescueGpsPermission {
         get() = this == APPROXIMATE || this == PRECISE
 }
 
-/** Rationale is false both before the first request and after permanent denial. */
 internal fun rescueGpsPermission(
     hasFine: Boolean,
     hasCoarse: Boolean,

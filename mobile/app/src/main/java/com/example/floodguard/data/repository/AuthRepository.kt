@@ -64,7 +64,6 @@ class AuthRepository(
                     )
                 }
 
-                // Lấy thông tin người dùng từ API đăng nhập
                 val user = body.data?.user
 
                 val saved = sessionManager.saveAuthenticatedSession(

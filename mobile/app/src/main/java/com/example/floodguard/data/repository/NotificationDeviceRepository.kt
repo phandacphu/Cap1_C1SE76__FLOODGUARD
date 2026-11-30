@@ -8,14 +8,9 @@ import com.example.floodguard.data.remote.api.NotificationDeviceApi
 import com.example.floodguard.data.remote.api.NotificationDeviceRegistration
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import com.google.gson.GsonBuilder
 import kotlinx.coroutines.CancellationException
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.OkHttpClient
 import retrofit2.Response
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
 
 data class NotificationInstallationState(
     val installationId: String,
@@ -39,11 +34,6 @@ class NotificationDeviceApiException(
     val retryAfterMillis: Long? = null
 ) : Exception("Không thể cập nhật thiết bị (HTTP $httpStatus).")
 
-/*
- * Chỉ thực hiện request bằng snapshot đã nhận.
- * Coordinator sẽ kiểm tra generation trước/sau request,
- * xếp tuần tự thao tác và lưu body retry.
- */
 class NotificationDeviceRepository(
     private val api: NotificationDeviceApi
 ) {

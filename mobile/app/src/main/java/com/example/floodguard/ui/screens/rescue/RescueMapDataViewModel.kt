@@ -98,7 +98,6 @@ internal fun refreshRescueMapSources(
     refreshHistory: () -> Unit,
     refreshWarningsIfIdle: () -> Unit
 ) {
-    // Public map data is independent of protected warning access.
     refreshAreas()
     refreshHistory()
 
@@ -106,9 +105,7 @@ internal fun refreshRescueMapSources(
         refreshWarningsIfIdle()
     }
 }
-/** The existing repositories are supplied by the map's ViewModel initializer.
- * Initial requests run once per ViewModel; GPS/camera changes never trigger a refresh.
- */
+
 internal class RescueMapDataViewModel(
     private val loadFloodAreas: suspend () -> Result<List<FloodAreaDto>>,
     private val loadActiveWarnings: suspend () -> Result<List<RescueFloodWarningV2>>

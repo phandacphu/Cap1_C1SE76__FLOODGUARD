@@ -50,8 +50,6 @@ internal fun rememberRescueSosRoadOrdering(
     var retry by remember(repository) { mutableIntStateOf(0) }
     var fetch by remember(repository) { mutableStateOf(RoadSortFetch()) }
 
-    // A 30-second list refresh with unchanged SOS coordinates does NOT trigger another ORS call.
-    // Significant foreground GPS changes or an explicit retry may update the ordering.
     LaunchedEffect(key, retry, repository, filter) {
         if (key == null || fix == null || repository == null) return@LaunchedEffect
         fetch = RoadSortFetch(key = key, pending = true)
@@ -74,8 +72,7 @@ internal fun rememberRescueSosRoadOrdering(
 
     if (items.isEmpty()) return RescueSosRoadOrdering(items = items)
     if (fix == null || repository == null) {
-        // Display a previously successful sort ONLY for the same SOS coordinates and
-        // session GPS fix; never call Matrix with a stale location.
+
         val last = location?.state?.lastKnownFix
         val staleGpsKey = last?.let { "${(it.latitude * 1000).roundToInt()}:${(it.longitude * 1000).roundToInt()}" }
         val staleKey = if (last != null) "$staleGpsKey|$listKey" else null
@@ -99,9 +96,7 @@ internal fun rememberRescueSosRoadOrdering(
     val active = fetch.takeIf { it.key == key }
     val distances = active?.distances
     if (distances != null) {
-        // Kotlin's sortedWith is stable: equal/unknown road distances retain server order.
         val ordered = items.sortedWith(compareBy<RescueSos> { distances[it.id] ?: Int.MAX_VALUE })
-        // Success is evident from the per-SOS km figures. Avoid a 3-line status banner.
         return RescueSosRoadOrdering(items = ordered, distances = distances)
     }
     if (active?.error != null) {

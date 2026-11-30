@@ -11,6 +11,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 data class NotificationBindingSyncResult(
     val device: ConfirmedNotificationDevice,
@@ -26,17 +27,9 @@ class NotificationBindingCoordinator(
     private val repository: NotificationDeviceRepository
 ) {
     companion object {
-        // Dùng chung trong process, kể cả khi có nhiều instance.
         private val requestMutex = Mutex()
     }
 
-    /*
-     * Đầu vào phải được bộ quản lý phiên chốt cho phiên hiện tại.
-     * Không gọi trực tiếp từ callback Firebase chưa kiểm tra phiên.
-     *
-     * Nếu có body pending, chỉ hoàn tất đúng body đó.
-     * Không tự thay token/quyền hoặc expectedRevision trong lần retry.
-     */
     suspend fun synchronize(
         session: AuthenticatedSessionSnapshot,
         identity: NotificationInstallationIdentity,
@@ -62,7 +55,6 @@ class NotificationBindingCoordinator(
                 require(session.user.role in setOf("resident", "rescue"))
                 require(!session.user.id.isNullOrBlank())
 
-                // Kiểm tra đầu vào trước khi gọi mạng.
                 NotificationDeviceRegistration(
                     fcmToken = fcmToken,
                     notificationPermission = notificationPermission,
@@ -125,8 +117,6 @@ class NotificationBindingCoordinator(
                 }
 
                 if (!sessionManager.isCurrentSession(session)) {
-                    // Nếu đã nhận được binding của thao tác cũ,
-                    // thử hủy đúng binding đó bằng JWT đã chốt.
                     response.getOrNull()?.let { device ->
                         cleanupObsoleteBinding(session, identity, device)
                     }
@@ -162,8 +152,6 @@ class NotificationBindingCoordinator(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            // Giữ pending để đối chiếu/retry nguyên thao tác.
-            // Không tự GET revision mới rồi gửi lại sau lỗi.
             Result.failure(error)
         }
     }
@@ -177,8 +165,6 @@ class NotificationBindingCoordinator(
             val ended = bindingStore.endSession(session)
                 ?: throw ObsoleteNotificationSessionException()
 
-            // DataStore đã lưu việc vô hiệu hóa phiên.
-            // Post của worker phiên cũ không thể vượt kiểm tra phiên nữa.
             onLocalSessionEnded()
 
             val binding = ended.binding
@@ -206,7 +192,7 @@ class NotificationBindingCoordinator(
             }
 
             val remoteResult = withContext(NonCancellable) {
-                withTimeoutOrNull(10_000L) {
+                withTimeoutOrNull(10_000.milliseconds) {
                     repository.deleteBinding(
                         session = session,
                         identity = identity,

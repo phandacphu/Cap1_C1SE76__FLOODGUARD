@@ -31,10 +31,6 @@ data class FloodLocationV2Fix(
         "FloodLocationV2Fix(redacted)"
 }
 
-/*
- * Body được tạo từ dữ liệu bất biến.
- * Retry cùng object giữ nguyên sequence và thời điểm đo GPS.
- */
 class FloodLocationV2Upload private constructor(
     val sequence: Long,
     private val fix: FloodLocationV2Fix?,

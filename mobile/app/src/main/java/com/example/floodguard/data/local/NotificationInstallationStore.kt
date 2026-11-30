@@ -114,7 +114,6 @@ class NotificationInstallationStore(context: Context) {
         file: AtomicFile
     ): NotificationInstallationIdentity {
         val payload = file.openRead().use { input ->
-            // File này chỉ chứa một UUID và một secret.
             val bytes = input.readBytes()
             require(bytes.size in (1 + IV_SIZE + 16)..4096) {
                 "Kho installation không hợp lệ."

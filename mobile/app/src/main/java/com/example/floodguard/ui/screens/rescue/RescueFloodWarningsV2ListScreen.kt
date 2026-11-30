@@ -45,7 +45,7 @@ private val WarningFont = FontFamily(
 private val WarningDateFormatter =
     DateTimeFormatter.ofPattern(
         "dd/MM/yyyy · HH:mm",
-        Locale("vi", "VN")
+        Locale.forLanguageTag("vi-VN")
     ).withZone(ZoneId.of("Asia/Ho_Chi_Minh"))
 
 internal fun formatRescueWarningTime(time: Instant): String =
@@ -73,7 +73,6 @@ internal fun RescueFloodWarningsV2ListScreen(
         viewModel.onListEntered()
     }
 
-    // Do not call API on every keystroke or recomposition.
     LaunchedEffect(viewModel, searchInput) {
         delay(350)
         if (viewModel.listState.value.query != searchInput) {

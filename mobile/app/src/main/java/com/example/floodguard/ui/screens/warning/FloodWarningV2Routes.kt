@@ -17,6 +17,7 @@ import com.example.floodguard.data.repository.FloodWarningV2Repository
 import com.example.floodguard.ui.components.FloodGuardBottomBar
 import com.example.floodguard.ui.components.WarningBackground
 import com.example.floodguard.ui.navigation.AppRoutes
+import com.example.floodguard.ui.theme.StatusBarAppearance
 
 @Composable
 private fun warningV2Repository(
@@ -35,8 +36,10 @@ fun FloodWarningV2ListRoute(
     sessionManager: SessionManager,
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
-    onBottomNavigate: (String) -> Unit
+    onBottomNavigate: (String) -> Unit,
 ) {
+    StatusBarAppearance(darkIcons = false)
+
     val repository = warningV2Repository(sessionManager)
     val model: FloodWarningV2ViewModel = viewModel(key = "warning-v2-list") {
         FloodWarningV2ViewModel(repository)
@@ -75,6 +78,8 @@ fun FloodWarningV2DetailRoute(
     onMap: () -> Unit,
     onBottomNavigate: (String) -> Unit
 ) {
+    StatusBarAppearance(darkIcons = false)
+
     val repository = warningV2Repository(sessionManager)
     val model: FloodWarningV2ViewModel = viewModel(
         key = "warning-v2-detail:$warningId"
@@ -112,6 +117,8 @@ fun FloodWarningV2OverviewRoute(
     onOpen: (String) -> Unit,
     onViewAll: () -> Unit
 ) {
+    StatusBarAppearance(darkIcons = false)
+
     val context = LocalContext.current
 
     val runtime = remember(context.applicationContext) {

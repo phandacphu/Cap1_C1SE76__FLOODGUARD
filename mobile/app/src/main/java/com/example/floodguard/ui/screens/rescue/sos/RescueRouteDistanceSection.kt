@@ -28,7 +28,6 @@ import kotlinx.coroutines.CancellationException
 import java.io.IOException
 import java.util.Locale
 
-/** Read-only route estimate; does not change SOS status or GPS updates. */
 internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanceApi) {
     private data class Entry(val meters: Int, val storedAt: Long)
     private val cache = LinkedHashMap<String, Entry>()
@@ -42,7 +41,6 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
     private fun key(requestId: String, latitude: Double, longitude: Double, destination: SosPoint): String =
         "$requestId|$latitude|$longitude|${destination.latitude}|${destination.longitude}"
 
-    // Only previously returned road-route values are cached. Never substitute air distance.
     fun cached(requestId: String, latitude: Double, longitude: Double, destination: SosPoint): Int? {
         val entryKey = key(requestId, latitude, longitude, destination)
         val entry = cache[entryKey] ?: return null
@@ -53,7 +51,6 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
         return entry.meters
     }
 
-    /** One ORS Matrix request per chunk; never make one Directions call per list row. */
     suspend fun estimateListRoadDistances(
         origin: SosPoint,
         requestIds: List<String>,
@@ -61,7 +58,6 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
     ): Map<String, Int?> {
         require(origin.isValid() && requestIds.size == requestIds.distinct().size)
         val result = LinkedHashMap<String, Int?>()
-        // Stage entries until all chunks succeed; failed batches must not partly update the cache.
         val verifiedEntries = LinkedHashMap<String, Int>()
         for (chunk in requestIds.chunked(100)) {
             val response = api.estimateBatch(RescueRouteMatrixRequest(origin, chunk))
@@ -88,8 +84,6 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
                     (meters != null && meters < 0)) {
                     throw IllegalStateException("Backend trả kết quả Matrix không hợp lệ.")
                 }
-                // Never associate a road distance with a stale UI coordinate. The server
-                // resolves SOS positions from Firestore; the UI list may be older.
                 val authoritative = row?.destination?.takeIf { it.isValid() }
                 val displayed = visibleLocations[id]?.takeIf { it.isValid() }
                 val matchingLocation = authoritative != null && authoritative == displayed
@@ -112,7 +106,6 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
             RescueRouteDistanceRequest(requestId, SosPoint(latitude, longitude))
         )
         if (!response.isSuccessful) {
-            // HTTP 404 may mean this endpoint has not been deployed yet, not a missing road route.
             val errorCode = runCatching {
                 org.json.JSONObject(response.errorBody()?.string().orEmpty()).optString("code")
             }.getOrNull()
@@ -177,7 +170,6 @@ internal fun RescueRouteDistanceSection(
         validDestination?.latitude, validDestination?.longitude, repository, retryKey) {
         mutableStateOf(RouteDistanceState(meters = cachedMeters))
     }
-    // Not keyed by the SOS refresh timestamp: unchanged coordinates do not create extra provider calls.
     LaunchedEffect(requestId, fix?.latitude, fix?.longitude,
         validDestination?.latitude, validDestination?.longitude, repository, retryKey) {
         if (fix == null || validDestination == null) return@LaunchedEffect

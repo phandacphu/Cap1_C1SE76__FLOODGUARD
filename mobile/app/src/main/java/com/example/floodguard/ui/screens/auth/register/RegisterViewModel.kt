@@ -43,10 +43,6 @@ class RegisterViewModel(
     val uiState: StateFlow<RegisterUiState> =
         _uiState.asStateFlow()
 
-    // ============================
-    // FULL NAME
-    // ============================
-
     fun onFullNameChange(value: String) {
 
         _uiState.value =
@@ -57,28 +53,15 @@ class RegisterViewModel(
             )
     }
 
-    // ============================
-    // PHONE
-    // ============================
-
     fun onPhoneChange(value: String) {
+        val filteredPhone = value.filter { it.isDigit() }
 
-        val filteredPhone =
-            value
-                .filter { it.isDigit() }
-                .take(10)
-
-        _uiState.value =
-            _uiState.value.copy(
-                phone = filteredPhone,
-                phoneError = null,
-                generalError = null
-            )
+        _uiState.value = _uiState.value.copy(
+            phone = filteredPhone,
+            phoneError = null,
+            generalError = null
+        )
     }
-
-    // ============================
-    // EMAIL
-    // ============================
 
     fun onEmailChange(value: String) {
 
@@ -90,38 +73,22 @@ class RegisterViewModel(
             )
     }
 
-    // ============================
-    // PASSWORD
-    // ============================
-
     fun onPasswordChange(value: String) {
-
-        _uiState.value =
-            _uiState.value.copy(
-                password = value,
-                passwordError = null,
-                confirmPasswordError = null,
-                generalError = null
-            )
+        _uiState.value = _uiState.value.copy(
+            password = value.filterNot { it.isWhitespace() },
+            passwordError = null,
+            confirmPasswordError = null,
+            generalError = null
+        )
     }
-
-    // ============================
-    // CONFIRM PASSWORD
-    // ============================
 
     fun onConfirmPasswordChange(value: String) {
-
-        _uiState.value =
-            _uiState.value.copy(
-                confirmPassword = value,
-                confirmPasswordError = null,
-                generalError = null
-            )
+        _uiState.value = _uiState.value.copy(
+            confirmPassword = value.filterNot { it.isWhitespace() },
+            confirmPasswordError = null,
+            generalError = null
+        )
     }
-
-    // ============================
-    // PASSWORD VISIBILITY
-    // ============================
 
     fun togglePasswordVisibility() {
 
@@ -141,10 +108,6 @@ class RegisterViewModel(
             )
     }
 
-    // ============================
-    // GPS CHECKBOX
-    // ============================
-
     fun onGpsAcceptedChange(value: Boolean) {
 
         _uiState.value =
@@ -152,10 +115,6 @@ class RegisterViewModel(
                 gpsAccepted = value
             )
     }
-
-    // ============================
-    // VALIDATION
-    // ============================
 
     fun validateForm(): Boolean {
 
@@ -167,15 +126,12 @@ class RegisterViewModel(
         var passwordError: String? = null
         var confirmPasswordError: String? = null
 
-        // FULL NAME
 
         if (currentState.fullName.trim().isEmpty()) {
 
             fullNameError =
                 "Vui lòng nhập họ và tên"
         }
-
-        // PHONE
 
         if (currentState.phone.isBlank()) {
 
@@ -192,8 +148,6 @@ class RegisterViewModel(
                 "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0"
         }
 
-        // EMAIL
-
         if (currentState.email.trim().isEmpty()) {
 
             emailError =
@@ -209,9 +163,7 @@ class RegisterViewModel(
                 "Email không đúng định dạng"
         }
 
-        // PASSWORD
-
-        if (currentState.password.isEmpty()) {
+        if (currentState.password.isBlank()) {
 
             passwordError =
                 "Vui lòng nhập mật khẩu"
@@ -224,9 +176,7 @@ class RegisterViewModel(
                 "Mật khẩu phải có ít nhất 8 ký tự"
         }
 
-        // CONFIRM PASSWORD
-
-        if (currentState.confirmPassword.isEmpty()) {
+        if (currentState.confirmPassword.isBlank()) {
 
             confirmPasswordError =
                 "Vui lòng xác nhận mật khẩu"
@@ -239,8 +189,6 @@ class RegisterViewModel(
             confirmPasswordError =
                 "Mật khẩu xác nhận không khớp"
         }
-
-        // UPDATE UI STATE
 
         _uiState.value =
             currentState.copy(
@@ -258,11 +206,9 @@ class RegisterViewModel(
                 confirmPasswordError == null
     }
 
-    // ============================
-    // REGISTER API
-    // ============================
-
     fun register() {
+
+        if (_uiState.value.isLoading) return
 
         val valid = validateForm()
 
@@ -272,15 +218,13 @@ class RegisterViewModel(
 
         val currentState = _uiState.value
 
+        _uiState.value = currentState.copy(
+            isLoading = true,
+            registerSuccess = false,
+            generalError = null
+        )
+
         viewModelScope.launch {
-
-            _uiState.value =
-                currentState.copy(
-                    isLoading = true,
-                    registerSuccess = false,
-                    generalError = null
-                )
-
             val result =
                 authRepository.register(
                     fullName =
@@ -317,10 +261,6 @@ class RegisterViewModel(
         }
     }
 
-    // ============================
-    // RESET SUCCESS
-    // ============================
-
     fun resetSuccess() {
 
         _uiState.value =
@@ -328,10 +268,6 @@ class RegisterViewModel(
                 registerSuccess = false
             )
     }
-
-    // ============================
-    // CLEAR ERROR
-    // ============================
 
     fun clearError() {
 

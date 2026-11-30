@@ -63,7 +63,6 @@ data class RescueWarningV2MapState(
     val errorMessage: String? = null
 )
 
-/** Active warnings shown by the map use the same access epoch as list/detail/zones. */
 data class RescueWarningV2ActiveMapState(
     val warnings: List<RescueFloodWarningV2> = emptyList(),
     val isLoading: Boolean = false,
@@ -143,7 +142,6 @@ class RescueFloodWarningV2ViewModel(
         )
 
         overviewJob = viewModelScope.launch {
-            // Overview shows active count and the latest overall alert.
             val result = repository.getWarnings()
 
             if (handleAccessFailure(result)) return@launch
@@ -275,7 +273,6 @@ class RescueFloodWarningV2ViewModel(
 
         val previous = _detailState.value
 
-        // A recomposition of the same entry must not refetch.
         if (previous.id == id && previous.ownerKey == ownerKey) {
             return
         }
@@ -398,7 +395,6 @@ class RescueFloodWarningV2ViewModel(
         activeMapJob = viewModelScope.launch {
             val result = repository.getActiveWarnings()
 
-            // Handle 401/403 even from a response superseded by a newer refresh.
             if (handleAccessFailure(result)) return@launch
 
             if (
@@ -532,6 +528,5 @@ class RescueFloodWarningV2ViewModel(
         detailJob?.cancel()
         mapJob?.cancel()
         activeMapJob?.cancel()
-        super.onCleared()
     }
 }

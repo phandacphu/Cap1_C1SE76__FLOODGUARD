@@ -13,9 +13,6 @@ import android.content.BroadcastReceiver
 import android.content.IntentFilter
 import android.location.LocationManager
 import android.net.Uri
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
 import android.provider.Settings
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
@@ -35,19 +32,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apartment
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Sos
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -57,8 +49,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-
-import androidx.compose.material3.Switch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -73,7 +63,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -86,18 +75,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.core.app.ActivityCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.floodguard.ui.components.FloodGuardBottomBar
+import com.example.floodguard.ui.components.ResidentTopBar
 import com.example.floodguard.ui.navigation.AppRoutes
+import com.example.floodguard.ui.theme.StatusBarAppearance
 import com.example.floodguard.core.location.rememberResidentMapPosition
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.BitmapDescriptor
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.GoogleMap
@@ -122,29 +114,14 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-// =====================================================
-// COLORS
-// =====================================================
-
 private val MapBackground = Color(0xFF06111F)
-private val MapHeader = Color(0xFF081522)
 private val MapCard = Color(0xFF0B1726)
-private val MapBorder = Color(0xFF1D3547)
-
 private val MapText = Color(0xFFF4F7FA)
 private val MapSecondary = Color(0xFF8FA6B8)
-
-private val MapCyan = Color(0xFF00E5FF)
 private val MapGreen = Color(0xFF16C784)
 private val MapOrange = Color(0xFFFFA000)
-
 private val CitizenFloodColor = Color(0xFFE53935)
 private val CitizenLowLyingColor = Color(0xFFEF9A9A)
-
-// =====================================================
-// ROUTE
-// =====================================================
-
 private fun buildCitizenMapBounds(
     state: FloodMapUiState
 ): LatLngBounds? {
@@ -190,44 +167,6 @@ private fun buildCitizenMapBounds(
     }
 
     return if (hasCoordinates) builder.build() else null
-}
-
-private fun createHistoryPointIcon(
-    context: Context
-): BitmapDescriptor {
-    val density = context.resources.displayMetrics.density
-    val size = (18f * density).roundToInt()
-
-    val bitmap = Bitmap.createBitmap(
-        size,
-        size,
-        Bitmap.Config.ARGB_8888
-    )
-
-    val canvas = Canvas(bitmap)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-    val center = size / 2f
-
-    // Viền trắng
-    paint.color = android.graphics.Color.WHITE
-    canvas.drawCircle(
-        center,
-        center,
-        center - 1f,
-        paint
-    )
-
-    // Tâm đỏ
-    paint.color = android.graphics.Color.rgb(229, 57, 53)
-    canvas.drawCircle(
-        center,
-        center,
-        center - 2f * density,
-        paint
-    )
-
-    return BitmapDescriptorFactory.fromBitmap(bitmap)
 }
 
 @Composable
@@ -277,10 +216,6 @@ fun FloodMapRoute(
         )
 }
 
-// =====================================================
-// SCREEN
-// =====================================================
-
 @Composable
 fun FloodMapScreen(
     state: FloodMapUiState,
@@ -314,7 +249,7 @@ fun FloodMapScreen(
     onClearMapSelection: () -> Unit,
 ) {
 
-    val scrollState = rememberScrollState()
+    StatusBarAppearance(darkIcons = false)
 
     var isTouchingMap by remember {
         mutableStateOf(false)
@@ -322,7 +257,14 @@ fun FloodMapScreen(
 
     Scaffold(
         containerColor = MapBackground,
-
+        topBar = {
+            FloodMapHeader(
+                state = state,
+                onBack = onBack,
+                onNotificationClick = onNotificationClick,
+                onProfileClick = onProfileClick
+            )
+        },
         bottomBar = {
             FloodGuardBottomBar(
                 currentRoute = AppRoutes.MAP,
@@ -336,18 +278,7 @@ fun FloodMapScreen(
                 .fillMaxSize()
                 .background(MapBackground)
                 .padding(innerPadding)
-                .verticalScroll(
-                    state = scrollState,
-                    enabled = !isTouchingMap
-                )
         ) {
-
-            FloodMapHeader(
-                state = state,
-                onBack = onBack,
-                onNotificationClick = onNotificationClick,
-                onProfileClick = onProfileClick
-            )
 
             FloodGoogleMap(
                 state = state,
@@ -370,13 +301,9 @@ fun FloodMapScreen(
             Spacer(
                 modifier = Modifier.height(24.dp)
             )
-
-        } // Column chính
-    } // Scaffold
-} // FloodMapScreen
-// =====================================================
-// HEADER
-// =====================================================
+        }
+    }
+}
 
 @Composable
 private fun FloodMapHeader(
@@ -385,120 +312,11 @@ private fun FloodMapHeader(
     onNotificationClick: () -> Unit,
     onProfileClick: () -> Unit
 ) {
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MapHeader)
-            .statusBarsPadding()
-            .padding(
-                horizontal = 8.dp,
-                vertical = 8.dp
-            ),
-
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
-        IconButton(
-            onClick = onBack
-        ) {
-
-            Text(
-                text = "←",
-                color = MapText,
-                fontSize = 28.sp
-            )
-        }
-
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-
-            Text(
-                text = state.title,
-                color = MapText,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Medium
-            )
-        }
-
-        IconButton(
-            onClick = onProfileClick
-        ) {
-
-            Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = "Cá nhân",
-                tint = MapText
-            )
-        }
-    }
+    ResidentTopBar(
+        title = "Bản đồ ngập & vị trí",
+        onBack = onBack
+    )
 }
-
-// =====================================================
-// GPS INFO
-// =====================================================
-
-@Composable
-private fun FloodGpsInfo() {
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = 18.dp,
-                vertical = 10.dp
-            ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(Color(0xFF12354A)),
-            contentAlignment = Alignment.Center
-        ) {
-
-            Icon(
-                imageVector = Icons.Default.MyLocation,
-                contentDescription = null,
-                tint = MapCyan,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-
-        Spacer(
-            modifier = Modifier.width(10.dp)
-        )
-
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-
-            Text(
-                text = "Vị trí thiết bị",
-                color = MapText,
-                fontSize = 13.sp
-            )
-
-            Spacer(
-                modifier = Modifier.height(2.dp)
-            )
-
-            Text(
-                text = "FloodGuard sử dụng GPS để hiển thị vị trí của bạn trên bản đồ. Bạn vẫn có thể xem bản đồ khi không cấp quyền.",
-                color = MapSecondary,
-                fontSize = 10.sp
-            )
-        }
-    }
-}
-
-// =====================================================
-// LAYERS
-// =====================================================
-
 
 @Composable
 private fun FloodLayerRow(
@@ -546,9 +364,6 @@ private fun FloodLayerItem(
             )
     )
 }
-// =====================================================
-// GOOGLE MAP
-// =====================================================
 
 @SuppressLint("MissingPermission")
 @Composable
@@ -611,7 +426,6 @@ private fun FloodGoogleMap(
                 12f
             )
         }
-
 
     var isMapLoaded by remember {
         mutableStateOf(false)
@@ -679,17 +493,14 @@ private fun FloodGoogleMap(
         mutableStateOf("Đang kiểm tra quyền vị trí...")
     }
 
-    // CCF-65: Trạng thái xử lý lỗi GPS
     var isGpsTimedOut by remember {
         mutableStateOf(false)
     }
 
-    // Tăng giá trị để khởi động lại phiên theo dõi GPS khi người dùng thử lại
     var gpsRetryKey by remember {
         mutableIntStateOf(0)
     }
 
-    // Đánh dấu đã nhận được tọa độ trong phiên theo dõi hiện tại
     var hasReceivedGpsLocation by remember {
         mutableStateOf(false)
     }
@@ -743,12 +554,9 @@ private fun FloodGoogleMap(
 
                 hasRequestedLocationPermissionBefore = true
 
-                permissionPrefs.edit()
-                    .putBoolean(
-                        "has_requested_location_permission",
-                        true
-                    )
-                    .apply()
+                permissionPrefs.edit {
+                    putBoolean("has_requested_location_permission", true)
+                }
             }
 
             locationMessage =
@@ -767,7 +575,6 @@ private fun FloodGoogleMap(
                     }
                 }
         }
-
 
     LaunchedEffect(Unit) {
         if (
@@ -1100,7 +907,6 @@ private fun FloodGoogleMap(
         }
     }
 
-    // CCF-65: Timeout khi GPS không trả về tọa độ sau 15 giây
     LaunchedEffect(
         hasLocationPermission,
         isLocationServiceEnabled,
@@ -1345,7 +1151,6 @@ private fun FloodGoogleMap(
                     }
                 }
 
-                // Separate HIST IDs/geometry from ordinary Admin areas and radar.
                 state.historyAreas.forEach { area ->
                     key("historical-admin-area", area.id) {
                         val outer = remember(area.polygon) {
@@ -1537,9 +1342,7 @@ private fun FloodGoogleMap(
                                     val intent =
                                         Intent(
                                             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                            Uri.parse(
-                                                "package:${context.packageName}"
-                                            )
+                                            "package:${context.packageName}".toUri()
                                         )
 
                                     context.startActivity(intent)
@@ -1707,318 +1510,6 @@ private fun FloodGoogleMap(
     )
 }
 
-
-// =====================================================
-// AREA SUMMARY
-// =====================================================
-
-@Composable
-private fun FloodAreaSummary(
-    state: FloodMapUiState
-) {
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp)
-    ) {
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            Text(
-                text = "DỮ LIỆU NGẬP MINH HỌA",
-                color = MapSecondary,
-                fontSize = 9.sp
-            )
-
-            Text(
-                text = "  •  ${state.monitoredSubArea}",
-                color = MapSecondary,
-                fontSize = 9.sp,
-                modifier = Modifier.weight(1f)
-            )
-
-            Text(
-                text = state.alertLevel,
-                color = MapOrange,
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Bold,
-
-                modifier = Modifier
-                    .background(
-                        MapOrange.copy(alpha = 0.15f),
-                        RoundedCornerShape(6.dp)
-                    )
-                    .padding(
-                        horizontal = 8.dp,
-                        vertical = 5.dp
-                    )
-            )
-        }
-
-        Spacer(
-            modifier = Modifier.height(6.dp)
-        )
-
-        Text(
-            text = "Thông tin bên dưới chưa được lấy từ API thời gian thực",
-            color = MapSecondary,
-            fontSize = 9.sp
-        )
-
-        Spacer(
-            modifier = Modifier.height(6.dp)
-        )
-
-        Text(
-            text = state.monitoredArea
-                .lowercase()
-                .replaceFirstChar {
-                    it.uppercase()
-                },
-
-            color = MapText,
-            fontSize = 18.sp
-        )
-
-        Spacer(
-            modifier = Modifier.height(18.dp)
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-
-            FloodMetric(
-                modifier = Modifier.weight(1f),
-                title = "Mực ngập dự kiến",
-                value = state.expectedFloodDepth,
-                note = state.expectedFloodTrend,
-                valueColor = MapText,
-                noteColor = MapOrange
-            )
-
-            FloodMetric(
-                modifier = Modifier.weight(1f),
-                title = state.riverName,
-                value = state.riverLevel,
-                note = state.riverLevelNote,
-                valueColor = MapText,
-                noteColor = MapSecondary
-            )
-
-            FloodMetric(
-                modifier = Modifier.weight(1f),
-                title = "Trạm trú gần nhất",
-                value = state.nearestShelterDistance,
-                note = state.nearestShelterNote,
-                valueColor = MapGreen,
-                noteColor = MapSecondary
-            )
-        }
-    }
-}
-
-@Composable
-private fun FloodMetric(
-    modifier: Modifier,
-    title: String,
-    value: String,
-    note: String,
-    valueColor: Color,
-    noteColor: Color
-) {
-
-    Column(
-        modifier = modifier
-    ) {
-
-        Text(
-            text = title,
-            color = MapSecondary,
-            fontSize = 9.sp
-        )
-
-        Spacer(
-            modifier = Modifier.height(6.dp)
-        )
-
-        Text(
-            text = value,
-            color = valueColor,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(
-            modifier = Modifier.height(4.dp)
-        )
-
-        Text(
-            text = note,
-            color = noteColor,
-            fontSize = 9.sp
-        )
-    }
-}
-
-// =====================================================
-// SHELTER
-// =====================================================
-
-@Composable
-private fun FloodShelterCard(
-    state: FloodMapUiState
-) {
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp),
-
-        colors = CardDefaults.cardColors(
-            containerColor = Color.Transparent
-        )
-    ) {
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
-
-            verticalAlignment =
-                Alignment.Top
-        ) {
-
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(
-                        RoundedCornerShape(10.dp)
-                    )
-                    .background(
-                        MapGreen.copy(alpha = 0.15f)
-                    ),
-
-                contentAlignment =
-                    Alignment.Center
-            ) {
-
-                Icon(
-                    imageVector =
-                        Icons.Default.Apartment,
-
-                    contentDescription = null,
-
-                    tint = MapGreen
-                )
-            }
-
-            Spacer(
-                modifier = Modifier.width(10.dp)
-            )
-
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-
-                    Text(
-                        text = "Điểm sơ tán minh họa: ${state.shelterName}",
-                        color = MapText,
-                        fontSize = 14.sp,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    Text(
-                        text = state.shelterCapacity,
-                        color = MapGreen,
-                        fontSize = 10.sp
-                    )
-                }
-
-                Spacer(
-                    modifier = Modifier.height(4.dp)
-                )
-
-                Text(
-                    text = state.shelterDescription,
-                    color = MapSecondary,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp
-                )
-            }
-        }
-    }
-}
-
-// =====================================================
-// FLOOD SEVERITY LEGEND
-// =====================================================
-
-
-@Composable
-private fun FloodHistoryPointLegend(
-    text: String = "Điểm lịch sử"
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(12.dp)
-                .clip(CircleShape)
-                .background(Color(0xFFE53935))
-                .border(
-                    width = 1.dp,
-                    color = Color.White,
-                    shape = CircleShape
-                )
-        )
-
-        Spacer(modifier = Modifier.width(5.dp))
-
-        Text(
-            text = text,
-            color = MapSecondary,
-            fontSize = 10.sp
-        )
-    }
-}
-
-@Composable
-private fun FloodSeverityLegend(
-    color: Color,
-    text: String
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(10.dp)
-                .clip(CircleShape)
-                .background(color)
-        )
-
-        Spacer(
-            modifier = Modifier.width(5.dp)
-        )
-
-        Text(
-            text = text,
-            color = MapSecondary,
-            fontSize = 10.sp
-        )
-    }
-}
-
 private fun floodSeverityLabel(severity: String): String {
     return when (severity.trim().lowercase()) {
         "low" -> "Thấp"
@@ -2159,7 +1650,6 @@ private fun CitizenMapDataPanel(
             )
         }
 
-        // Chỉ hiện khi tải dữ liệu gặp lỗi.
         val errors = listOfNotNull(
             state.floodAreasError,
             state.floodAlertsError,
@@ -2174,61 +1664,6 @@ private fun CitizenMapDataPanel(
                 color = Color(0xFFEF9A9A),
                 fontSize = 12.sp
             )
-        }
-    }
-}
-
-@Composable
-private fun CitizenSourceStatus(
-    title: String,
-    count: Int,
-    loading: Boolean,
-    error: String?,
-    loadedAt: Long?,
-    onRetry: () -> Unit
-) {
-    val loadedText = remember(loadedAt) {
-        loadedAt?.let {
-            SimpleDateFormat(
-                "dd/MM/yyyy HH:mm:ss",
-                Locale.forLanguageTag("vi-VN")
-            ).format(Date(it))
-        }
-    }
-
-    Column(
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Text(
-            text = "$title: $count",
-            color = MapText,
-            fontSize = 13.sp
-        )
-
-        if (loading) {
-            Text(
-                text = "Đang tải; dữ liệu đã có vẫn được giữ hiển thị.",
-                color = MapSecondary,
-                fontSize = 12.sp
-            )
-        }
-
-        if (error != null) {
-            Text(
-                text = error,
-                color = Color(0xFFEF9A9A),
-                fontSize = 12.sp
-            )
-
-            OutlinedButton(
-                onClick = onRetry,
-                enabled = !loading,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MapText
-                )
-            ) {
-                Text("Thử lại")
-            }
         }
     }
 }
@@ -2359,8 +1794,6 @@ private fun CitizenMapSelectionDialog(
                             )
                         }
                     }
-
-
             }
         },
         confirmButton = {

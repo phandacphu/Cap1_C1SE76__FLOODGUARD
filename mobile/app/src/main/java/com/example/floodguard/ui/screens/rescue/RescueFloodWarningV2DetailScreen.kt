@@ -50,7 +50,6 @@ internal fun RescueFloodWarningV2DetailScreen(
     val sharedState by viewModel.detailState.collectAsStateWithLifecycle()
     val accessFailure by viewModel.accessFailure.collectAsStateWithLifecycle()
 
-    // Never show data belonging to another navigation entry.
     val state = when {
         accessFailure != null ->
             RescueWarningV2DetailState(

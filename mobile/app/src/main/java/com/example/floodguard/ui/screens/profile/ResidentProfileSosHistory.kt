@@ -53,19 +53,17 @@ fun ResidentProfileSosHistory(
                 fontWeight = FontWeight.Bold
             )
 
-            OutlinedButton(
-                onClick = onRefresh,
-                enabled = !state.isLoading,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = when {
-                        state.isLoading -> "Đang cập nhật…"
-                        state.error != null -> "Thử lại"
-                        else -> "Làm mới"
-                    },
-                    color = Color(0xFF20D7FF)
-                )
+            if (state.error != null) {
+                OutlinedButton(
+                    onClick = onRefresh,
+                    enabled = !state.isLoading,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Thử lại",
+                        color = Color(0xFF20D7FF)
+                    )
+                }
             }
 
             if (state.isLoading && state.requests.isEmpty()) {

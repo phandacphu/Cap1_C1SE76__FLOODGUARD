@@ -40,10 +40,8 @@ object FloodWarningPushRepositoryFactory {
         require(session.user.role in setOf("resident", "rescue"))
         require(!session.user.id.isNullOrBlank())
 
-        // Chụp JWT một lần; không đọc token tài khoản mới khi callback chạy.
         val authorization = session.authorization
 
-        // Client này không dùng AuthInterceptor đọc token hiện hành.
         val retrofit = if (baseUrl == null) {
             InstallationHttpClient.create()
         } else {

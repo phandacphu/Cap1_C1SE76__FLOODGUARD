@@ -5,13 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.core.net.toUri
 
 internal fun openEmergencyDialer(context: Context) {
     try {
         context.startActivity(
             Intent(
                 Intent.ACTION_DIAL,
-                Uri.parse("tel:114")
+                "tel:114".toUri()
             )
         )
     } catch (_: ActivityNotFoundException) {

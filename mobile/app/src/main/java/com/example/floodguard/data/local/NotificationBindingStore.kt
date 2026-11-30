@@ -8,7 +8,6 @@ import com.example.floodguard.data.remote.api.NotificationDeviceRegistration
 import com.example.floodguard.data.repository.ConfirmedNotificationDevice
 import com.example.floodguard.data.repository.NotificationDeviceApiException
 import com.google.gson.Gson
-import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 
 data class SavedNotificationBinding(
@@ -99,10 +98,6 @@ class NotificationBindingStore(
             )
         }
 
-    /*
-     * Phải lưu trước khi gửi PUT.
-     * Không ghi đè body chưa được xác nhận bằng token/quyền mới.
-     */
     suspend fun savePending(
         session: AuthenticatedSessionSnapshot,
         installationId: String,
@@ -133,10 +128,6 @@ class NotificationBindingStore(
         } ?: false
     }
 
-    /*
-     * Chỉ xác nhận đúng body đã lưu và đúng phiên hiện tại.
-     * Binding giữ nguyên thì sequence giữ nguyên.
-     */
     suspend fun confirm(
         session: AuthenticatedSessionSnapshot,
         installationId: String,
@@ -197,10 +188,6 @@ class NotificationBindingStore(
         } ?: false
     }
 
-    /*
-     * Dành cho mẫu GPS MỚI.
-     * Retry mẫu cũ phải dùng sequence/body đã chốt, không gọi lại hàm này.
-     */
     suspend fun nextLocationSequence(
         session: AuthenticatedSessionSnapshot,
         installationId: String,
@@ -265,7 +252,6 @@ class NotificationBindingStore(
             NotificationDeviceRegistration::class.java
         )
 
-        // Kiểm tra đủ sáu trường và không tự bù dữ liệu bị thiếu.
         require(registration.toJson() == json)
 
         return registration

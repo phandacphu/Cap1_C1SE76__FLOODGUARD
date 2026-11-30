@@ -3,7 +3,6 @@ package com.example.floodguard.ui.screens.profile
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.example.floodguard.BuildConfig
 
 @Composable
@@ -42,7 +42,7 @@ fun ProfileSettingsDialog(
     fun appSettingsIntent(): Intent {
         return Intent(
             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-            Uri.parse("package:${context.packageName}")
+            "package:${context.packageName}".toUri()
         )
     }
 
@@ -72,8 +72,9 @@ fun ProfileSettingsDialog(
                 when (action) {
                     "privacy" -> {
                         Text(
-                            "Vị trí được sử dụng cho bản đồ, tìm điểm " +
-                                    "tránh trú và hỗ trợ yêu cầu SOS."
+                            "Vị trí được sử dụng để nhận cảnh báo theo vị trí, " +
+                                    "hiển thị bản đồ, tìm điểm tránh trú " +
+                                    "và hỗ trợ yêu cầu SOS."
                         )
 
                         Text(
@@ -100,17 +101,12 @@ fun ProfileSettingsDialog(
 
                         OutlinedButton(
                             onClick = {
-                                val intent =
-                                    if (Build.VERSION.SDK_INT >= 26) {
-                                        Intent(
-                                            Settings.ACTION_APP_NOTIFICATION_SETTINGS
-                                        ).putExtra(
-                                            Settings.EXTRA_APP_PACKAGE,
-                                            context.packageName
-                                        )
-                                    } else {
-                                        appSettingsIntent()
-                                    }
+                                val intent = Intent(
+                                    Settings.ACTION_APP_NOTIFICATION_SETTINGS
+                                ).putExtra(
+                                    Settings.EXTRA_APP_PACKAGE,
+                                    context.packageName
+                                )
 
                                 openIntent(intent)
                             },
@@ -141,7 +137,9 @@ fun ProfileSettingsDialog(
 
                         Text(
                             "Khi ứng dụng chuyển sang SMS, hãy bấm Gửi " +
-                                    "trong ứng dụng tin nhắn để gửi yêu cầu cứu hộ."
+                                    "trong ứng dụng tin nhắn để gửi yêu cầu cứu hộ. " +
+                                    "Chỉ mở trình soạn SMS chưa có nghĩa là hệ thống " +
+                                    "đã nhận yêu cầu. Cước tin nhắn theo nhà mạng."
                         )
 
                         Text(
@@ -170,7 +168,7 @@ fun ProfileSettingsDialog(
                                 openIntent(
                                     Intent(
                                         Intent.ACTION_DIAL,
-                                        Uri.parse("tel:114")
+                                        "tel:114".toUri()
                                     )
                                 )
                             },
