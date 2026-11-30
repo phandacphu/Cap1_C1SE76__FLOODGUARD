@@ -20,7 +20,8 @@ internal sealed interface RescueMapLoadState<out T> {
 
 internal data class RescueMapDataUiState(
     val floodAreas: RescueMapLoadState<FloodAreaDto> = RescueMapLoadState.Loading,
-    val activeWarnings: RescueMapLoadState<RescueFloodWarningV2> = RescueMapLoadState.Loading
+    val activeWarnings: RescueMapLoadState<RescueFloodWarningV2> = RescueMapLoadState.Loading,
+    val floodAreasBackgroundError: String? = null
 ) {
     val isLoading: Boolean
         get() = floodAreas is RescueMapLoadState.Loading || activeWarnings is RescueMapLoadState.Loading
@@ -128,10 +129,49 @@ internal class RescueMapDataViewModel(
         retryActiveWarnings()
     }
 
+    fun isAreaRefreshRunning(): Boolean = areaJob?.isActive == true
+
+    fun refreshFloodAreasInBackground() {
+        if (areaJob?.isActive == true) return
+
+        val previous = _uiState.value.floodAreas
+        areaJob = viewModelScope.launch {
+            val result = loadLayer(
+                loadFloodAreas,
+                "Chưa cập nhật được vùng ngập."
+            )
+
+            _uiState.update { state ->
+                if (
+                    result is RescueMapLoadState.Error &&
+                    (
+                        previous is RescueMapLoadState.Data ||
+                            previous is RescueMapLoadState.Empty
+                    )
+                ) {
+                    state.copy(
+                        floodAreasBackgroundError =
+                            "Chưa cập nhật được vùng ngập; đang giữ dữ liệu lần tải trước."
+                    )
+                } else {
+                    state.copy(
+                        floodAreas = result,
+                        floodAreasBackgroundError = null
+                    )
+                }
+            }
+        }
+    }
+
     fun retryFloodAreas() {
         if (areaJob?.isActive == true) return
         areaJob = viewModelScope.launch {
-            _uiState.update { it.copy(floodAreas = RescueMapLoadState.Loading) }
+            _uiState.update {
+                it.copy(
+                    floodAreas = RescueMapLoadState.Loading,
+                    floodAreasBackgroundError = null
+                )
+            }
             val result = loadLayer(loadFloodAreas, "Không tải được vùng ngập. Kiểm tra kết nối rồi thử lại.")
             _uiState.update { it.copy(floodAreas = result) }
         }

@@ -1,5 +1,7 @@
 package com.example.floodguard.ui.screens.map
 
+import com.example.floodguard.core.refresh.AutomaticDataRefresh
+
 import android.Manifest
 import android.os.Looper
 import android.os.SystemClock
@@ -243,6 +245,12 @@ fun FloodMapRoute(
 ) {
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    AutomaticDataRefresh(
+        refreshKey = viewModel,
+        isBusy = viewModel::isAutomaticMapRefreshBusy,
+        onRefresh = viewModel::refreshVisibleMapData
+    )
 
     FloodMapScreen(
         state = state,

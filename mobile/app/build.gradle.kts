@@ -31,7 +31,19 @@ android {
     }
 
     buildTypes {
+        debug {
+            val localApi = providers.gradleProperty("floodguardLocalApi")
+                .map { it == "true" }
+                .getOrElse(false)
+
+            buildConfigField(
+                "boolean",
+                "USE_LOCAL_API",
+                localApi.toString()
+            )
+        }
         release {
+            buildConfigField("boolean", "USE_LOCAL_API", "false")
             optimization {
                 enable = false
             }

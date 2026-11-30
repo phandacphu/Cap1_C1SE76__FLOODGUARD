@@ -1,5 +1,7 @@
 package com.example.floodguard.ui.screens.sos
 
+import com.example.floodguard.core.refresh.MobileDataRefresh
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -53,7 +55,8 @@ private data class ResidentTrackingSession(
 class ResidentSosTracking internal constructor(
     val uploader: ResidentSosLocationUploader,
     val discoveryError: StateFlow<String?>,
-    private val wake: Channel<Unit>
+    private val wake: Channel<Unit>,
+    private val refreshIntervalMs: suspend () -> Long = { 30_000L }
 ) {
     private var activeListForbidden = false
 
@@ -130,7 +133,7 @@ class ResidentSosTracking internal constructor(
                 // Bỏ các tín hiệu refresh đã xếp hàng.
             }
         } else {
-            withTimeoutOrNull(30_000L) {
+            withTimeoutOrNull(refreshIntervalMs()) {
                 wake.receive()
             }
         }
@@ -180,7 +183,12 @@ fun rememberResidentSosTracking(
     val discoveryError = remember { MutableStateFlow<String?>(null) }
 
     val tracking = remember(uploader, wake, discoveryError) {
-        ResidentSosTracking(uploader, discoveryError, wake)
+        ResidentSosTracking(
+            uploader,
+            discoveryError,
+            wake,
+            refreshIntervalMs = MobileDataRefresh::intervalMs
+        )
     }
 
     val sessionFlow = remember(sessionManager) {
@@ -298,9 +306,7 @@ fun rememberResidentSosTracking(
                             }
                         }
 
-                        withTimeoutOrNull(30_000L) {
-                            wake.receive()
-                        }
+                        tracking.awaitNextCheck()
                     }
                 } finally {
                     if (!uploader.state.value.accessDenied) {

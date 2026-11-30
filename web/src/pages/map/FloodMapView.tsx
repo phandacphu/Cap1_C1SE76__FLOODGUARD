@@ -1,3 +1,4 @@
+import { useAutoDataRefresh } from "../../hooks/useAutoDataRefresh";
 import { RescuerLocationControl } from './RescuerLocationControl';
 import { createRescueWarningApi } from '../rescue/warnings/warningApi';
 import { useWarningResource } from '../rescue/warnings/useWarningResource';
@@ -60,6 +61,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
   const mapInstanceRef = useRef<L.Map | null>(null);
   const polygonLayerGroupRef = useRef<L.LayerGroup | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const initialAreaFitRef = useRef(false);
 
   const [floodAreas, setFloodAreas] = useState<FloodArea[]>([]);
   const [dataLoading, setDataLoading] = useState<boolean>(true);
@@ -67,6 +69,9 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
 
   const [selectedArea, setSelectedArea] = useState<FloodArea | null>(null);
   const [reloadTrigger, setReloadTrigger] = useState<number>(0);
+  const [autoAreaRound, setAutoAreaRound] = useState(0);
+  const areaRequestKey = `${reloadTrigger}:${autoAreaRound}`;
+  const [settledAreaKey, setSettledAreaKey] = useState("");
   const historyKeys: HistoricalLayerKey[] = isRescue && showHistory
     ? ['points', 'areas', 'buffers', 'radar'] : [];
   const historyLayers = useHistoricalLayers(historyKeys, String(reloadTrigger));
@@ -89,7 +94,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
 
     const loadFloodAreas = async () => {
       try {
-        const { value: data, fetchedAt } = await floodAreaService.getFloodAreasSnapshot(reloadTrigger > 0);
+        const { value: data, fetchedAt } = await floodAreaService.getFloodAreasSnapshot(reloadTrigger > 0 || autoAreaRound > 0);
         if (!ignore) {
           setFloodAreas(data);
           setDataError(null);
@@ -104,6 +109,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
       } finally {
         if (!ignore) {
           setDataLoading(false);
+          setSettledAreaKey(areaRequestKey);
         }
       }
     };
@@ -113,7 +119,16 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
     return () => {
       ignore = true;
     };
-  }, [reloadTrigger]);
+  }, [reloadTrigger, autoAreaRound, areaRequestKey]);
+
+  const autoRefreshAreas = useCallback(() => {
+    setAutoAreaRound(value => value + 1);
+  }, []);
+
+  useAutoDataRefresh(autoRefreshAreas, {
+    enabled: isAdmin || (isRescue && showRegions),
+    busy: dataLoading || settledAreaKey !== areaRequestKey,
+  });
 
   const handleRetry = useCallback(() => {
     setDataLoading(true);
@@ -179,6 +194,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
 
     polygonLayerGroupRef.current = L.layerGroup().addTo(map);
     mapInstanceRef.current = map;
+    initialAreaFitRef.current = false;
 
     const observer = new ResizeObserver(() => map.invalidateSize());
     observer.observe(mapContainerRef.current);
@@ -280,7 +296,8 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
       }
     });
 
-    if (!(isRescue && showHistory) && bounds.length > 0 && mapInstanceRef.current) {
+    if (!initialAreaFitRef.current && !(isRescue && showHistory) && bounds.length > 0 && mapInstanceRef.current) {
+      initialAreaFitRef.current = true;
       // Avoid letting a remote test polygon zoom the initial view out to the whole world.
       const first = filteredAreas[0];
       if (first) mapInstanceRef.current.fitBounds(first.geometry.points.map(p => [p.latitude, p.longitude] as [number, number]), { padding: [24, 24], maxZoom: 14 });

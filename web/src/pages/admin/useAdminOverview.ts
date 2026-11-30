@@ -1,8 +1,8 @@
+import { useAutoDataRefresh } from "../../hooks/useAutoDataRefresh";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAdminOverview, type AdminOverview } from "./adminApi";
 
-// Đã tăng thời gian refresh lên 5 phút (300_000 ms) để giảm quota Firestore
-const AUTO_REFRESH_MS = 300_000;
+
 
 interface State {
   overview: AdminOverview | null;
@@ -11,7 +11,7 @@ interface State {
 }
 
 /**
- * Loads the dashboard data, refreshes it every 5 minutes and on demand.
+ * Loads dashboard data using the shared refresh interval and on demand.
  * `onUnauthorized` runs when the token is rejected (401).
  */
 export function useAdminOverview(token: string | null, onUnauthorized: () => void) {
@@ -42,17 +42,14 @@ export function useAdminOverview(token: string | null, onUnauthorized: () => voi
     };
   }, [token, round]);
 
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      // Chỉ tăng round (kích hoạt fetch lại data) nếu tab đang mở
-      if (document.visibilityState === 'visible') {
-        setRound((r) => r + 1);
-      }
-    }, AUTO_REFRESH_MS);
-    return () => window.clearInterval(id);
-  }, []);
 
   const refresh = useCallback(() => setRound((r) => r + 1), []);
+
+  useAutoDataRefresh(refresh, {
+    enabled: Boolean(token),
+    busy: state.round !== round,
+    blocked: state.overview?.unauthorized === true,
+  });
 
   return {
     overview: state.overview,

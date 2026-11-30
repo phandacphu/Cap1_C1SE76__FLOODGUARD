@@ -128,6 +128,11 @@ class RescueFloodWarningV2ViewModel(
         refreshOverview()
     }
 
+    fun refreshOverviewIfIdle() {
+        if (overviewJob?.isActive == true) return
+        refreshOverview()
+    }
+
     fun refreshOverview() {
         if (isLocked()) return
 

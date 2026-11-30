@@ -1,4 +1,6 @@
 package com.example.floodguard.ui.screens.rescue
+
+import com.example.floodguard.core.refresh.AutomaticDataRefresh
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.Icons
 
@@ -73,6 +75,22 @@ internal fun RescueFloodWarningV2DetailScreen(
     LaunchedEffect(viewModel, id, ownerKey) {
         viewModel.openDetail(id, ownerKey)
     }
+
+    AutomaticDataRefresh(
+        refreshKey = listOf(viewModel, id, ownerKey),
+        enabled = accessFailure == null && !state.notFound,
+        isBusy = {
+            val current = viewModel.detailState.value
+            current.isLoading ||
+                current.id != id ||
+                current.ownerKey != ownerKey ||
+                current.notFound ||
+                viewModel.accessFailure.value != null
+        },
+        onRefresh = {
+            viewModel.refreshDetail(expectedOwner = ownerKey)
+        }
+    )
 
     DisposableEffect(viewModel, id, ownerKey) {
         onDispose {

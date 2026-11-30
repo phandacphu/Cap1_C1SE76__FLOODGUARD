@@ -1,5 +1,7 @@
 package com.example.floodguard.ui.screens.rescue
 
+import com.example.floodguard.core.refresh.AutomaticDataRefresh
+
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -158,6 +160,29 @@ internal fun RescueMapScreen(
     var focusHistoryPolygon by remember { mutableStateOf<List<LatLng>?>(null) }
     var focusMessage by remember { mutableStateOf<String?>(null) }
     var showFloodLayers by rememberSaveable(initiallyShowFloodLayers) { mutableStateOf(initiallyShowFloodLayers) }
+
+    AutomaticDataRefresh(
+        refreshKey = listOf(
+            dataViewModel,
+            historyViewModel,
+            warningViewModel,
+            accountKey
+        ),
+        isBusy = {
+            dataViewModel.isAreaRefreshRunning() ||
+                historyViewModel.layers.value.values.any { it.loading } ||
+                warningViewModel.activeMapState.value.isLoading
+        },
+        onRefresh = {
+            if (showFloodLayers) {
+                dataViewModel.refreshFloodAreasInBackground()
+                historyViewModel.refresh()
+            }
+            if (warningViewModel.accessFailure.value == null) {
+                warningViewModel.refreshActiveMapWarningsIfIdle()
+            }
+        }
+    )
     var mapSize by remember { mutableStateOf(IntSize.Zero) }
     var attempt by remember { mutableStateOf(0) }
     var mapLoaded by remember { mutableStateOf(false) }
@@ -329,6 +354,12 @@ internal fun RescueMapScreen(
                     }
                 }
             }
+            if (showFloodLayers) {
+                legacyState.floodAreasBackgroundError?.let { message ->
+                    MapLabel(message, Color(0xFFFFB4AB))
+                }
+            }
+
             val areaLoadFailed = dataState.floodAreas is RescueMapLoadState.Error
             val historyLoadFailed = historyLayers.values.any { it.error }
             if (showFloodLayers && (historyLoadFailed || layers.skippedCount > 0 || areaLoadFailed)) {

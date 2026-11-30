@@ -55,4 +55,14 @@ app.use("/api/admin/rescue-requests", adminSosMonitoringRoutes);
 app.use("/api/flood-warning-subscriptions", floodWarningSubscriptionRoutes);
 app.use("/api/admin/notification-logs", adminNotificationLogRoutes);
 app.use(require("./routes/flood-warning-v2-router").warningV2BodyErrorHandler);
+app.use(
+  "/api/data-refresh-settings",
+  require("./routes/data-refresh-settings.routes").createDataRefreshSettingsRouter({
+    service: require("./services/data-refresh-settings.service")
+      .createDataRefreshSettingsService({
+        db: require("./config/firebase").db,
+      }),
+  }),
+);
+
 module.exports = app;
