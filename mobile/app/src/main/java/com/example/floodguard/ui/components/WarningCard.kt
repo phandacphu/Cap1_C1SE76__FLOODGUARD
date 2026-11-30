@@ -57,7 +57,7 @@ import com.example.floodguard.domain.model.warningSeverityLabel
 import com.example.floodguard.domain.model.warningTimeStatusLabel
 import java.util.Locale
 
-// Shared presentation for the list and detail. All backgrounds are solid colors.
+
 val WarningBackground = Color(0xFF07101F)
 val WarningSurface = Color(0xFF0D1726)
 val WarningBorder = Color(0xFF263449)
@@ -94,8 +94,8 @@ fun WarningTopBar(
                 controller.isAppearanceLightStatusBars = false
             }
         }
-        // Apply after attachment, and again after the route resumes. The initial
-        // composition can occur before the view has an insets controller.
+
+
         val attachListener = object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(attachedView: View) {
                 attachedView.post(applyStatusBarStyle)
@@ -248,7 +248,7 @@ fun WarningCard(warning: Warning, onClick: () -> Unit) {
                 maxLines = 3, overflow = TextOverflow.Ellipsis
             )
             HorizontalDivider(color = WarningBorder)
-            // A separate line keeps long status labels readable at larger font sizes.
+
             Text(
                 warningTimeStatusLabel(warning.timeStatus),
                 color = if (warning.timeStatus == WarningTimeStatus.EFFECTIVE) {

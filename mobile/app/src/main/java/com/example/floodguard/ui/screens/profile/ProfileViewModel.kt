@@ -22,7 +22,7 @@ class ProfileViewModel(
     suspend () -> Result<List<RescueRequestDto>>
 ) : ViewModel() {
 
-    // Giữ tương thích với các nơi gọi/test cũ.
+
     constructor(repository: RescueRequestRepository) :
             this(loadRequests = repository::getRescueRequests)
 

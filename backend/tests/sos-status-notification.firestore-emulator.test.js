@@ -1,4 +1,4 @@
-// Explicit opt-in: this test must never use a service account or real Firebase.
+
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { randomUUID } = require("node:crypto");
@@ -110,7 +110,7 @@ test(
         { code: "SOS_NOT_ACTIVE" },
       );
     } finally {
-      // Delete only documents belonging to this unique test run.
+
       const related = [];
       if (requestId) {
         related.push(db.doc(`rescue_requests/${requestId}`));

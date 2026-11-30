@@ -17,7 +17,7 @@ export interface ActionResult {
 const messageOf = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
 const statusOf = (err: unknown) => (typeof err === "object" && err !== null && "status" in err ? Number((err as { status: unknown }).status) : undefined);
 
-/** Loads flood areas and runs create / update / delete (refetching after every change). */
+
 export function useFloodAreas() {
   const [round, setRound] = useState(0);
   const [state, setState] = useState<State>({ areas: null, error: null, key: "" });

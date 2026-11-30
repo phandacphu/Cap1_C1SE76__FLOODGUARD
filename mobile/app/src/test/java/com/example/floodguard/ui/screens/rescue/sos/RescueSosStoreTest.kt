@@ -342,7 +342,7 @@ class RescueSosStoreTest {
             )
             assertFalse(store.state.value.canComplete)
 
-            // Opening a rescued detail must not cancel either list.
+
             assertTrue(store.state.value.active.loading)
             assertTrue(store.state.value.rescued.loading)
 
@@ -360,8 +360,8 @@ class RescueSosStoreTest {
                 assertNull(store.state.value.rescued.data)
             }
 
-            // Simulate an old active response still containing A,
-            // and a rescued snapshot that does not contain A yet.
+
+
             activeGate.complete(listOf(item("A"), otherActive))
             rescuedGate.complete(listOf(otherRescued))
             advanceUntilIdle()
@@ -465,7 +465,7 @@ class RescueSosStoreTest {
         assertFalse(store.state.value.canComplete)
         assertEquals(2, historyCalls)
 
-        // The second history request is still holding an old snapshot.
+
         gate.complete(Unit)
         runCurrent()
 
@@ -477,8 +477,8 @@ class RescueSosStoreTest {
         assertFalse(store.state.value.history.loading)
         assertNull(store.state.value.history.error)
 
-        // Release the stale history after the fresh response.
-        // It must not overwrite the completion event.
+
+
         oldHistoryGate.complete(Unit)
         advanceUntilIdle()
 
@@ -823,7 +823,7 @@ class RescueSosStoreTest {
             assertEquals(if (withCache) 2 else 1, calls)
             assertEquals(0, source.completeCalls)
 
-            // A new authoritative list is not permanently blocked by 404.
+
             source.listAction = { listOf(item("A"), freshB) }
 
             store.refresh(SosFilter.ACTIVE)
@@ -930,7 +930,7 @@ class RescueSosStoreTest {
                 assertNull(store.state.value.rescued.error)
             }
 
-            // Cache must not invent membership in a new list.
+
             source.listAction = { listOf(other) }
 
             store.refresh(SosFilter.RESCUED)
@@ -941,7 +941,7 @@ class RescueSosStoreTest {
                 store.state.value.rescued.data
             )
 
-            // A real empty result must remain empty.
+
             source.listAction = { emptyList() }
 
             store.refresh(SosFilter.RESCUED)

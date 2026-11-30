@@ -14,7 +14,7 @@ enum class ResidentSosPhase(val label: String) {
     RESCUED("Đã cứu")
 }
 
-// Mô hình hiển thị của Mobile, không phải DTO hoặc mã trạng thái API.
+
 data class ResidentSosStatusDisplay(
     val id: String,
     val phase: ResidentSosPhase,

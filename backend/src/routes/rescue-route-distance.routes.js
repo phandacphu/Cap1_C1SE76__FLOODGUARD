@@ -28,7 +28,7 @@ const matrixController = createRescueRouteMatrixController({
   estimateBatch: routeMatrixService.estimateBatch,
 });
 
-// JWT and Rescue RBAC apply to both endpoints; Firebase is read-only here.
+
 const safeLocationMatrixController =
   createRescueSafeLocationMatrixController({
     findUser: getUserById,
@@ -44,7 +44,7 @@ router.post(
 );
 
 router.post("/batch", authenticateToken, authorizeRoles("rescue"), matrixController);
-// Read-only with respect to Firestore; ORS API key remains server-side.
+
 router.post("/", authenticateToken, authorizeRoles("rescue"), controller);
 
 module.exports = router;

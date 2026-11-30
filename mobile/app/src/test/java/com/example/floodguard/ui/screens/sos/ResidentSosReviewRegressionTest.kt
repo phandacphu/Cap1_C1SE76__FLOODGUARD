@@ -117,7 +117,7 @@ class ResidentSosReviewRegressionTest {
             assertNull(detailB.uiState.value.loadedAtMillis)
             assertNotNull(detailB.uiState.value.error)
 
-            // Đã phát tín hiệu cho host đọc lại danh sách hoạt động.
+
             assertTrue(wake.tryReceive().isSuccess)
             assertFalse(uploader.state.value.accessDenied)
             assertTrue(uploader.state.value.isRunning)
@@ -126,7 +126,7 @@ class ResidentSosReviewRegressionTest {
             advanceTimeBy(30_000L)
             runCurrent()
 
-            // A vẫn được kiểm tra quyền/trạng thái và gửi GPS tiếp.
+
             assertTrue(readsA > readsBefore)
             assertEquals(2, patches)
             assertEquals("A", uploader.state.value.sosId)
@@ -257,7 +257,7 @@ class ResidentSosReviewRegressionTest {
             runCurrent()
             assertTrue(detail.uiState.value.isLoading)
 
-            // Uploader biết SOS đã cứu trong khi request chi tiết còn chờ.
+
             uploader.acceptServerRequest(rescued)
             detail.refreshAfterCompletion()
             runCurrent()
@@ -265,7 +265,7 @@ class ResidentSosReviewRegressionTest {
             assertEquals(1, detailCalls)
             assertFalse(uploader.state.value.isRunning)
 
-            // Request cũ timeout; không bấm Làm mới thủ công.
+
             pending.complete(Result.failure(IOException("timeout")))
             runCurrent()
 
@@ -346,7 +346,7 @@ class ResidentSosReviewRegressionTest {
             assertFalse(uploader.state.value.isRunning)
             assertFalse(uploader.state.value.accessDenied)
 
-            // Nhiều tín hiệu refresh không được vượt thời gian chờ.
+
             repeat(20) {
                 tracking.refresh()
             }
@@ -363,7 +363,7 @@ class ResidentSosReviewRegressionTest {
             runCurrent()
             assertEquals(2, listCalls)
 
-            // Tổng cộng sáu lần bị 403, mỗi lần cách nhau 30 giây.
+
             repeat(4) {
                 repeat(20) {
                     tracking.refresh()
@@ -382,7 +382,7 @@ class ResidentSosReviewRegressionTest {
             assertEquals(1, patches)
             assertFalse(uploader.state.value.isRunning)
 
-            // Chỉ tiếp tục GPS sau khi đọc lại danh sách thành công.
+
             allowList = true
             advanceTimeBy(30_000L)
             runCurrent()
@@ -439,7 +439,7 @@ class ResidentSosReviewRegressionTest {
             assertTrue(detail.uiState.value.isLoading)
             assertEquals(1, detailCalls)
 
-            // Nhận thông báo hoàn tất khi request cũ vẫn đang chờ.
+
             detail.refreshAfterCompletion()
             runCurrent()
             assertEquals(1, detailCalls)

@@ -133,7 +133,7 @@ function normalizeLookupQuery(query) {
 function toClientLog(doc) {
   const stored = doc.data();
 
-  // Explicit field selection excludes any unrelated stored payload.
+
   const safe = normalizeNotificationDeliveryLog({
     notificationId: stored.notificationId,
     eventId: stored.eventId,

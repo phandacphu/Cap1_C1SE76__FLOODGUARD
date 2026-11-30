@@ -103,7 +103,7 @@ const db = {
         throw new Error("Simulated commit failure");
       }
 
-      // Validate every write before applying any write.
+
       for (const { type, ref } of writes) {
         assert.equal(
           records.has(ref.key),
@@ -116,7 +116,7 @@ const db = {
         baseMillis + commitCount * 1000,
       );
 
-      // Commit synchronously after conflict validation.
+
       for (const { type, ref, data } of writes) {
         const saved = { ...data };
 
@@ -314,7 +314,7 @@ async function runTests() {
 
   reset();
 
-  // Input timestamps cannot override server timestamps.
+
   const created = await createRescueAssignment(input({
     assignedAt: "client-time",
     updatedAt: "client-time",
@@ -351,7 +351,7 @@ async function runTests() {
 
   assert.equal(second.status, "assigned");
 
-  // Updating must preserve identity, time, and extra fields.
+
   save("rescue_assignments/request-1", {
     ...records.get("rescue_assignments/request-1"),
     extraAuditField: "preserve-me",
@@ -415,7 +415,7 @@ async function runTests() {
     save("users/staff-1", originalUser);
   }
 
-  // Reject corrupt links or missing original timestamps.
+
   const originalAssignment =
     records.get("rescue_assignments/request-1");
 
@@ -451,7 +451,7 @@ async function runTests() {
 
   save("rescue_requests/request-1", originalRequest);
 
-  // Database failures must leave assignment unchanged.
+
   const beforeFailure = [...records.entries()];
 
   failCommit = true;
@@ -485,7 +485,7 @@ async function runTests() {
   assert.equal(records.has("rescue_assignments/request-1"), false);
   failRead = false;
 
-  // Two competing creates: one winner, one rejected retry.
+
   reset();
 
   const results = await Promise.allSettled([
@@ -513,7 +513,7 @@ async function runTests() {
     winners[0].value.rescueStaffId,
   );
 
-  // A role change during the transaction must be rechecked.
+
   reset();
 
   beforeCommit = () => {

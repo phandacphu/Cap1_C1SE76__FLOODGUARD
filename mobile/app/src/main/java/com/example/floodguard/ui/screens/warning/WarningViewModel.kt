@@ -101,8 +101,8 @@ class WarningViewModel(
             val finalNames = finalAreasResult.getOrNull().orEmpty()
                 .associate { it.id to it.name.trim() }
 
-// Đọc trạng thái mới nhất để không ghi đè việc cập nhật
-// trạng thái thời gian trong lúc chờ tên vùng.
+
+
             val current = _uiState.value as? WarningUiState.Success
                 ?: return@launch
             val alertsById = loadedAlerts.associateBy { it.id }
@@ -126,7 +126,7 @@ class WarningViewModel(
         }
     }
 
-    /** Recalculate locally; this does not make a network request. */
+
     fun refreshTimeStatuses(): Long {
         val state = _uiState.value as? WarningUiState.Success ?: return 60_000L
         val now = Instant.now()

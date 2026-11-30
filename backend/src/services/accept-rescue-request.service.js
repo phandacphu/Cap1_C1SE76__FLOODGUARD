@@ -68,12 +68,12 @@ async function acceptRescueRequestWithHistory(requestId, rescueStaffId) {
     .collection(RESCUE_REQUESTS_COLLECTION)
     .doc(normalizedRequestId);
 
-  // One assignment document per SOS.
+
   const assignmentRef = db
     .collection(RESCUE_ASSIGNMENTS_COLLECTION)
     .doc(normalizedRequestId);
 
-  // Allocate once, outside the retryable transaction callback.
+
   const historyRef = db
     .collection(RESCUE_REQUEST_STATUS_HISTORY_COLLECTION)
     .doc();
@@ -162,7 +162,7 @@ async function acceptRescueRequestWithHistory(requestId, rescueStaffId) {
       },
     );
 
-    // All reads are completed before any writes.
+
     transaction.create(assignmentRef, {
       ...assignment,
       assignedAt: FieldValue.serverTimestamp(),
@@ -182,10 +182,10 @@ async function acceptRescueRequestWithHistory(requestId, rescueStaffId) {
     stageSosStatusNotification(transaction, preparedNotification);
   });
 
-  // Audit only after the transaction commits successfully.
-  // Keep this outside the callback so transaction retries
-  // do not create duplicate audit records.
-  // The logging service contains write failures and timeouts.
+
+
+
+
   await logAuditEvent({
     actor: {
       id: normalizedStaffId,

@@ -213,7 +213,7 @@ async function runTests() {
     assert.equal(result.status, 400);
     console.log("PASS 13: Unsupported query rejected");
 
-    // Unsubscribing must still work if the area was deleted.
+
     await areaRef.delete();
 
     result = await request({
@@ -250,7 +250,7 @@ async function runTests() {
       }
     } finally {
       try {
-        // Delete only documents belonging to this test run.
+
         await Promise.all(
           [...subscriptionRefs, ...userRefs, areaRef].map((ref) =>
             ref.delete(),

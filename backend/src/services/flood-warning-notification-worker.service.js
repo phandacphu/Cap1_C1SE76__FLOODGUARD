@@ -38,7 +38,7 @@ function isValidDocumentId(value) {
   );
 }
 
-// Called before any writes in the transaction.
+
 async function inspectEvent(transaction, eventDoc) {
   const event = eventDoc.data();
 
@@ -187,8 +187,8 @@ async function processFloodWarningEventBatch(eventId, batchSize = 20) {
         continue;
       }
 
-      // This service rechecks the current alert, account and subscription
-      // atomically with creating the notification.
+
+
       const result = await createFloodWarningNotificationForRecipient(
         eventId,
         recipientId,
@@ -262,8 +262,8 @@ async function processFloodWarningEventBatch(eventId, batchSize = 20) {
 
     return { ...summary, ...checkpoint };
   } catch {
-    // Keep the cursor unchanged so this page can be retried.
-    // Notifications already created on the page remain idempotent.
+
+
     await db.runTransaction(async (transaction) => {
       const eventDoc = await transaction.get(eventRef);
 

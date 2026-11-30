@@ -4,7 +4,7 @@ const { hash } = require("./flood-warning-v2-contract");
 
 let topology;
 function topologyTools() {
-  // JSTS is ESM; dynamic import also works with the Windows CommonJS backend.
+
   if (!topology) topology = Promise.all([
     import("jsts/org/locationtech/jts/io/GeoJSONReader.js"),
     import("jsts/org/locationtech/jts/operation/valid/IsValidOp.js"),
@@ -44,7 +44,7 @@ function shape(input) {
       if (new Set(ring.slice(0, -1).map((p) => JSON.stringify(p))).size < 3) throw new Error("Too few distinct vertices");
       for (let i = 1; i < ring.length; i++) {
         if (samePoint(ring[i - 1], ring[i])) throw new Error("Repeated adjacent vertex");
-        // GeoJSON shapes crossing the dateline need splitting before this regional engine.
+
         if (Math.abs(ring[i][0] - ring[i - 1][0]) > 180) throw new Error("Unsplit dateline geometry");
       }
       return ring;
@@ -72,7 +72,7 @@ function createGeometryNormalizer({ cacheSize = 512 } = {}) {
         if (!new Valid(parsed).isValid() || parsed.isEmpty() || parsed.getArea() <= 0) throw new Error("Invalid polygon topology");
         return freeze({ geometry, geometryStatus: "valid", reason: null });
       } catch {
-        // Invalid data is a coverage issue. Never invent a repaired outline.
+
         return freeze({ geometry: null, geometryStatus: "invalid", reason: "invalid_geometry" });
       }
     })();
@@ -94,7 +94,7 @@ function relationToGeometry(location, geometry) {
       { units: "meters", method: "geodesic" }));
   }
   if (!Number.isFinite(distance) || distance < 0) throw new Error("Invalid boundary distance");
-  // Sub-micrometre numerical tolerance only, not a wider product radius.
+
   const near = distance <= 500 || Math.abs(distance - 500) <= 1e-7;
   return { relation: near ? "near" : "far", distanceToBoundaryM: near && distance > 500 ? 500 : distance };
 }

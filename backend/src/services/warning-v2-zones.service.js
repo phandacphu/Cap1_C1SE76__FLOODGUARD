@@ -42,7 +42,7 @@ function createWarningZonesService({ db, loadLayer = getFloodHistoryGeoJSON, clo
     }));
   }
   async function historicalAreas() {
-    // Both pieces are needed: using points without overrides could revive a soft-deleted HIST.
+
     const [layer, snapshot] = await Promise.all([loadLayer("points"), db.collection("historical_flood_area_overrides").get()]);
     const originals = featureCollection(layer), overrides = new Map(snapshot.docs.map((s) => [s.id, s.data()]));
     const datasetVersion = hash(layer);
@@ -61,7 +61,7 @@ function createWarningZonesService({ db, loadLayer = getFloodHistoryGeoJSON, clo
     const byId = new Map();
     for (const original of originals) {
       const sourceId = hash(original.geometry ?? null), p = original.properties || {};
-      // Repeated identical radar geometry has one canonical ID and one pin/shape.
+
       if (!byId.has(sourceId)) byId.set(sourceId, await feature({ zoneId: `radar:${sourceId}`, group: "low_lying",
         name: label(p.name), sourceKind: "radar", sourceId, source: label(p.source ?? p.source_url),
         recordedAt: iso(p.recordedAt), dataUpdatedAt: iso(p.updatedAt), datasetVersion }, original.geometry));

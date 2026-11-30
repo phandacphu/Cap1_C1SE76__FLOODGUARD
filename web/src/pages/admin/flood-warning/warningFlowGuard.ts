@@ -1,4 +1,4 @@
-/** Tracks read generations and authorization across overlapping V2 operations. */
+
 export class WarningFlowGuard {
   private epoch = 0;
   private listVersion = 0;
@@ -18,7 +18,7 @@ export class WarningFlowGuard {
   get isLocked() { return this.locked; }
 }
 
-/** 5xx includes successful writes followed by an invalid 2xx response envelope. */
+
 export function patchNeedsReconciliation(status: number, code?: string): boolean {
   return status === 0 || status === 429 || status >= 500 || (status === 409 && code !== "ALERT_REVISION_CONFLICT");
 }

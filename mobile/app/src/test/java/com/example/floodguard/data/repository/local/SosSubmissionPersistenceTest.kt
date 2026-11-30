@@ -421,7 +421,7 @@ class SosSubmissionPersistenceTest {
 
         assertNull(sessions.getSosLastLocation(key))
 
-        // Tọa độ 0,0 thật vẫn hợp lệ; thiếu tọa độ dùng null.
+
         assertTrue(SosCachedLocation(0.0, 0.0).isValid())
 
         sessions.saveSosLastLocation(

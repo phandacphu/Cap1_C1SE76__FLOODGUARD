@@ -35,7 +35,7 @@ test('late 401/403 after newer successful refresh invalidates both list and deta
   assert.equal(guard.validList(secondList), true);
   assert.equal(guard.validList(firstList), false);
   const detail = guard.beginDetail();
-  guard.lock(); // stale request authorization failure still locks session
+  guard.lock();
   assert.equal(guard.validList(secondList), false);
   assert.equal(guard.validDetail(detail), false);
 });
@@ -50,7 +50,7 @@ test('refresh invalidates an old active detail and accepts only the later read o
   assert.equal(guard.validList(freshList), true);
   assert.equal(guard.validDetail(freshDetail), true);
   assert.equal(guard.validDetail(freshDetail) && guard.validList(freshList), true);
-  guard.invalidateDetail(); // selecting another ID / closing detail
+  guard.invalidateDetail();
   assert.equal(guard.validDetail(freshDetail), false);
 });
 
@@ -64,10 +64,10 @@ test('PATCH 500, malformed success 502 and timeout require GET reconciliation be
   const failedReconcile = deferred();
   failedReconcile.reject(new Error('GET failed'));
   return failedReconcile.promise.catch(() => {
-    assert.equal(blocked, true); // retain draft, no repeat PATCH
+    assert.equal(blocked, true);
     assert.deepEqual(draft, { title: 'Edited', content: 'New body' });
     const fresh = { ...old, revision: 2, ...draft };
-    blocked = false; // only a successful detail read permits a new explicit edit
+    blocked = false;
     assert.equal(fresh.revision, 2);
     assert.equal(blocked, false);
   });

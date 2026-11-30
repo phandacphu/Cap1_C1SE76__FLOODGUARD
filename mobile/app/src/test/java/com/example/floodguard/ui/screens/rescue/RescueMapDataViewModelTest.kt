@@ -434,7 +434,7 @@ class RescueMapDataViewModelTest {
             refreshAreas = { areaCalls++ },
             refreshHistory = { historyCalls++ },
             refreshWarningsIfIdle = {
-                // Simulates an active request that is coalesced.
+
                 warningCalls++
             }
         )

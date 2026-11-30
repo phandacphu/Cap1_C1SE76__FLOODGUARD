@@ -3,9 +3,9 @@ const { FieldValue } = require("firebase-admin/firestore");
 
 const USERS_COLLECTION = "users";
 
-/**
- * Normalize a Vietnamese phone number to +84 format
- */
+
+
+
 function normalizePhone(phone) {
   if (typeof phone !== "string") {
     throw new Error("Invalid phone number format");
@@ -60,9 +60,9 @@ async function getUserByPhone(phone) {
   return null;
 }
 
-/**
- * Create a new user document in Firestore
- */
+
+
+
 async function createUser(userData) {
   const userRef = db.collection(USERS_COLLECTION).doc();
 
@@ -87,9 +87,9 @@ phone: userData.phone ? normalizePhone(userData.phone) : null,
   };
 }
 
-/**
- * Get user by Firestore document ID
- */
+
+
+
 async function getUserById(userId) {
   const userDoc = await db.collection(USERS_COLLECTION).doc(userId).get();
 
@@ -103,9 +103,9 @@ async function getUserById(userId) {
   };
 }
 
-/**
- * Get user by email
- */
+
+
+
 async function getUserByEmail(email) {
   const snapshot = await db
     .collection(USERS_COLLECTION)

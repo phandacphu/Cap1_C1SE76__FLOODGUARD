@@ -39,7 +39,7 @@ function toIsoString(value) {
   return value.toDate().toISOString();
 }
 
-// Explicitly select public fields; never spread stored user data.
+
 function toClientAdminUser(userDoc) {
   const user = userDoc.data();
 
@@ -241,7 +241,7 @@ async function updateUserForAdmin(actorId, userId, body) {
     },
   );
 
-  // Log only committed changes, outside the retryable transaction.
+
   if (changedFields.length > 0) {
     await logAuditEvent({
       actor: {

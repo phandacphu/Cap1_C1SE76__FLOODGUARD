@@ -17,7 +17,7 @@ export function SosMonitoringScreen() {
   const { token } = useAuth();
   const [draft, setDraft] = useState<SosFilters>({ ...DEFAULT_FILTERS });
   const [filters, setFilters] = useState<SosFilters>({ ...DEFAULT_FILTERS });
-  // Search is deliberately client-side over ALL rows returned by the selected API filters.
+
   const apiFilters = useMemo<SosFilters>(() => ({
     condition: filters.condition, from: filters.from, to: filters.to,
     sort: "newest", search: "",

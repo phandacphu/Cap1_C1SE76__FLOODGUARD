@@ -62,9 +62,9 @@ import com.example.floodguard.ui.navigation.AppRoutes
 import com.example.floodguard.ui.components.FloodGuardBottomBar
 
 
-// =====================================================
-// COLORS
-// =====================================================
+
+
+
 
 private val HomeBackground = Color(0xFF06111D)
 
@@ -91,9 +91,9 @@ private val RedColor = Color(0xFFFF4D4D)
 private val DarkRed = Color(0xFF271416)
 
 
-// =====================================================
-// HOME SCREEN
-// =====================================================
+
+
+
 
 @Composable
 fun HomeScreen(
@@ -166,9 +166,9 @@ fun HomeScreen(
 }
 
 
-// =====================================================
-// HEADER
-// =====================================================
+
+
+
 
 @Composable
 private fun HomeHeader(
@@ -217,9 +217,9 @@ private fun HomeHeader(
 }
 
 
-// =====================================================
-// LOCATION CARD
-// =====================================================
+
+
+
 
 @Composable
 private fun CurrentLocationCard(
@@ -391,9 +391,9 @@ private fun CurrentLocationCard(
 }
 
 
-// =====================================================
-// SOS CARD
-// =====================================================
+
+
+
 
 @Composable
 private fun EmergencySosCard(
@@ -665,9 +665,9 @@ private fun EmergencySosCard(
 }
 
 
-// =====================================================
-// FLOOD WARNING CARD
-// =====================================================
+
+
+
 
 @Composable
 private fun FloodWarningCard(
@@ -832,9 +832,9 @@ private fun FloodWarningCard(
 }
 
 
-// =====================================================
-// SECTION TITLE
-// =====================================================
+
+
+
 
 @Composable
 private fun SectionTitle(
@@ -873,9 +873,9 @@ private fun SectionTitle(
 }
 
 
-// =====================================================
-// HYDRO CARD
-// =====================================================
+
+
+
 
 @Composable
 private fun HydroCard(
@@ -1026,9 +1026,9 @@ private fun HydroCard(
 }
 
 
-// =====================================================
-// SAFE SHELTER
-// =====================================================
+
+
+
 
 @Composable
 private fun SafeShelterCard(
@@ -1153,7 +1153,7 @@ private fun SafeShelterCard(
             )
 
 
-            // MAP PREVIEW
+
 
             Box(
                 modifier = Modifier
@@ -1310,9 +1310,9 @@ private fun SafeShelterCard(
 }
 
 
-// =====================================================
-// SHELTER INFO
-// =====================================================
+
+
+
 
 @Composable
 private fun ShelterInfoBox(
@@ -1359,9 +1359,9 @@ private fun ShelterInfoBox(
 }
 
 
-// =====================================================
-// REGIONAL SUMMARY
-// =====================================================
+
+
+
 
 @Composable
 private fun RegionalSummaryCard(
@@ -1479,9 +1479,9 @@ private fun RegionalSummaryCard(
 }
 
 
-// =====================================================
-// REGION ROW
-// =====================================================
+
+
+
 
 @Composable
 private fun RegionalRow(

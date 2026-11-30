@@ -43,7 +43,7 @@ test("real Emulator fan-out cursors, per-user dedupe, GPS races and deactivate c
     await api.update(admin, alert.id, { expectedRevision: 1, title: "TEST ONLY - Edited before fan-out" });
     await worker().processGeneralEvent(c.hash([alert.id, "general"]), 2);
     assert.ok((await db.collection(W.events).doc(c.hash([alert.id, "general"])).get()).data().fanout.cursor);
-    await generalPass(alert.id); // New factory each batch proves persisted cursor recovery.
+    await generalPass(alert.id);
     for (const resident of residents) assert.equal((await job(alert.id, "general", resident)).status, "pending");
     assert.equal(await job(alert.id, "general", admin), undefined); assert.equal(await job(alert.id, "general", other), undefined);
     assert.equal(await job(alert.id, "general", disabled), undefined);
@@ -91,7 +91,7 @@ test("real Emulator fan-out cursors, per-user dedupe, GPS races and deactivate c
     await worker().processDevice(first.installationId);
     assert.equal((await db.collection(W.deliveries).where("alertId", "==", alert.id).get()).size, 5);
   } finally {
-    // Only the random test alerts, actors, and installations owned by this test are cleaned.
+
     for (const id of alertIds) {
       for (const collection of [W.deliveries, W.ledger]) {
         for (const doc of (await db.collection(collection).where("alertId", "==", id).get()).docs) await doc.ref.delete();

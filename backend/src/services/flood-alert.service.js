@@ -117,7 +117,7 @@ async function createFloodAlert(alertData) {
     .collection(FLOOD_AREAS_COLLECTION)
     .doc(normalizedData.areaId);
 
-  // Allocate once, outside the retryable transaction callback.
+
   const alertRef = db
     .collection(FLOOD_ALERTS_COLLECTION)
     .doc();
@@ -172,7 +172,7 @@ async function setFloodAlertById(alertId, alertData) {
     const existingAlert =
       await transaction.get(alertRef);
 
-    // All reads are completed before writing.
+
     transaction.set(alertRef, {
       ...normalizedData,
       createdAt: existingAlert.exists

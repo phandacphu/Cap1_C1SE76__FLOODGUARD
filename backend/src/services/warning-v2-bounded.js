@@ -9,7 +9,7 @@ async function runBounded(items, handler, concurrency = 4) {
       await handler(items[index], index);
     }
   });
-  // Drain successful siblings before advancing a cursor, stopping or replaying.
+
   const results = await Promise.allSettled(runners);
   const failed = results.find((result) => result.status === "rejected");
   if (failed) throw failed.reason;

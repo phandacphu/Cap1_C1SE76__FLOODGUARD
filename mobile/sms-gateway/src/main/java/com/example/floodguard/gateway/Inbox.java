@@ -25,7 +25,7 @@ final class Inbox extends SQLiteOpenHelper {
         values.put("id", UUID.randomUUID().toString()); values.put("fingerprint", fp.toString());
         values.put("sender", sender); values.put("received", Instant.now().toString());
         values.put("body", body); values.put("state", "pending");
-        // Only a duplicate fingerprint may be ignored; disk/other DB errors must surface.
+
         getWritableDatabase().insertWithOnConflict("inbox", null, values, SQLiteDatabase.CONFLICT_IGNORE);
     }
     List<JSONObject> pending() throws Exception {

@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 
-// Mock Firestore in memory. No real Firebase connection.
+
 const store = new Map();
 let failNextCreate = false;
 
@@ -66,7 +66,7 @@ const mockDb = {
           throw new Error("MOCK_FIRESTORE_UNAVAILABLE");
         }
 
-        // Validate every write before changing either collection.
+
         const seen = new Set();
 
         for (const { ref } of writes) {
@@ -90,7 +90,7 @@ const mockDb = {
   },
 };
 
-// Replace Firebase config before loading the service.
+
 const firebasePath = require.resolve("../src/config/firebase");
 
 require.cache[firebasePath] = {
@@ -117,7 +117,7 @@ const sample = {
 };
 
 async function runTests() {
-  // TEST 1: Create a notification.
+
   const first = await triggerNotification(sample);
 
   assert.equal(first.created, true);
@@ -128,7 +128,7 @@ async function runTests() {
 
   console.log("PASS 1: Create notification");
 
-  // TEST 2: Same event and recipient must not duplicate.
+
   const second = await triggerNotification(sample);
 
   assert.equal(second.created, false);
@@ -137,7 +137,7 @@ async function runTests() {
 
   console.log("PASS 2: Duplicate event is idempotent");
 
-  // TEST 3: A different recipient gets a separate notification.
+
   const anotherRecipient = await triggerNotification({
     ...sample,
     recipientId: "resident_002",
@@ -149,7 +149,7 @@ async function runTests() {
 
   console.log("PASS 3: Different recipient");
 
-  // TEST 4: Concurrent duplicate triggers.
+
   const concurrentInput = {
     ...sample,
     eventId: "sos:456:assisted",
@@ -166,7 +166,7 @@ async function runTests() {
 
   console.log("PASS 4: Concurrent duplicate triggers");
 
-  // TEST 5: Same event key with different payload is a conflict.
+
   await assert.rejects(
     triggerNotification({
       ...sample,
@@ -179,7 +179,7 @@ async function runTests() {
 
   console.log("PASS 5: Conflicting event data");
 
-  // TEST 6: Firestore write errors must propagate.
+
   failNextCreate = true;
 
   await assert.rejects(
@@ -194,7 +194,7 @@ async function runTests() {
 
   console.log("PASS 6: Firestore failure handling");
 
-  // TEST 7: Each created notification has exactly one queued log.
+
   assert.equal(logStore.size, store.size);
 
   for (const [notificationId, notification] of store) {
@@ -219,7 +219,7 @@ async function runTests() {
 
   console.log("PASS 7: One safe queued log per notification");
 
-  // TEST 8: Log conflict must not leave a notification without its log.
+
   const {
     buildNotificationDeliveryLogId,
   } = require("../src/services/notification-delivery-log.service");

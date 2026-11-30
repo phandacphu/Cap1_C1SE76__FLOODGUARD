@@ -39,7 +39,7 @@ export function RescueWarningProvider({
     (signal: AbortSignal) => source.active(signal),
     [source],
   );
-  // The summary is unfiltered, separate from list search/status. Leaving these screens aborts it.
+
   const needsSummary = pathname === "/rescue/dashboard";
   const list = useWarningResource(needsSummary ? identity : "", load);
   return (

@@ -28,8 +28,8 @@ function unknown(providerResponseCode) {
 function classifyNotificationDeliveryError(error) {
   const source = error && typeof error === "object" ? error : {};
 
-  // Internal provider adapter contract.
-  // This means an invalid notification destination token, not a JWT.
+
+
   if (source.code === "INVALID_DEVICE_TOKEN") {
     return permanent("PROVIDER_INVALID_TOKEN");
   }
@@ -60,9 +60,9 @@ function classifyNotificationDeliveryError(error) {
     return permanent("PROVIDER_REJECTED");
   }
 
-  // Preserve the existing provider contract:
-  // an ordinary rejection means the send failed.
-  // Adapters must explicitly identify ambiguous network outcomes above.
+
+
+
   return transient("NOTIFICATION_TRANSPORT_SEND_FAILED");
 }
 

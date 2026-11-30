@@ -93,7 +93,7 @@ internal fun RescueSafeLocationsMap(
     var mapLoaded by remember { mutableStateOf(false) }
     var timedOut by remember { mutableStateOf(false) }
     var initialBoundsApplied by remember { mutableStateOf(false) }
-    // Await a NEW successful GPS request, not the previously saved location.
+
     var awaitingGpsResultFromId by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(mapLoaded) {
@@ -105,8 +105,8 @@ internal fun RescueSafeLocationsMap(
         }
     }
 
-    // Fit once when the map first receives locations.
-    // Data refresh must not reset the user's camera position.
+
+
     LaunchedEffect(mapLoaded, points.isNotEmpty()) {
         if (
             mapLoaded &&
@@ -121,8 +121,8 @@ internal fun RescueSafeLocationsMap(
         }
     }
 
-    // The Rescue GPS controller changes this ID on a successful new fix.
-    // A cached position A must not consume the request to center on new fix B.
+
+
     LaunchedEffect(
         mapLoaded,
         userPosition,
@@ -153,14 +153,14 @@ internal fun RescueSafeLocationsMap(
                 try {
                     awaitPointerEventScope {
                         while (true) {
-                            // Observe before the page handles a drag, without consuming
-                            // events needed by Google Maps, markers or overlay buttons.
+
+
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             currentOnMapTouchChanged(event.changes.any { it.pressed })
                         }
                     }
                 } finally {
-                    // Release the page on cancellation or when the map leaves composition.
+
                     currentOnMapTouchChanged(false)
                 }
             }
@@ -175,7 +175,7 @@ internal fun RescueSafeLocationsMap(
                 mapLoaded = true
             }
         ) {
-            // Blue marker: Rescue's permitted GPS position.
+
             userPosition?.let { position ->
                 Marker(
                     state = rememberUpdatedMarkerState(
@@ -189,7 +189,7 @@ internal fun RescueSafeLocationsMap(
                 )
             }
 
-            // Green markers: Backend v2 safe locations.
+
             locations.forEach { location ->
                 key(location.id) {
                     Marker(
@@ -222,12 +222,12 @@ internal fun RescueSafeLocationsMap(
             Button(
                 onClick = {
                     initialBoundsApplied = true
-                    // Remember the last successful request. Only a NEW ID
-                    // can complete this centering request.
+
+
                     awaitingGpsResultFromId = gpsCenterRequestId
 
-                    // Immediate feedback at cached location A (if available).
-                    // The effect above will subsequently center on fresh B.
+
+
                     if (mapLoaded && userPosition != null) {
                         scope.launch {
                             camera.animate(
@@ -258,9 +258,9 @@ internal fun RescueSafeLocationsMap(
                 onClick = {
                     if (mapLoaded && allPoints.isNotEmpty()) {
                         initialBoundsApplied = true
-                        // Show All overrides any pending My Location centering.
+
                         awaitingGpsResultFromId = null
-                        // Clear search so all pins and the search field agree.
+
                         onShowAll()
                         scope.launch {
                             camera.animate(

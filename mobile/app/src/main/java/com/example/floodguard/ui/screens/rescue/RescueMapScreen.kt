@@ -102,9 +102,9 @@ internal fun RescueMapScreen(
     ) {
         val areas = FloodAreaRepository(ApiClient.floodAreaApi)
         RescueMapDataViewModel(
-            // Legacy flood areas are fallback reference geometry only when V2 fails.
+
             loadFloodAreas = { areas.getFloodAreas() },
-            // The shared, account-scoped V2 ViewModel owns protected warning data.
+
             loadActiveWarnings = { Result.success(emptyList()) }
         )
     }
@@ -120,13 +120,13 @@ internal fun RescueMapScreen(
         activeWarnings = warningPresentation.loadState
     )
 
-    // Both navigation entries load the same V2 source on the existing Rescue map.
+
     LaunchedEffect(warningViewModel) {
         warningViewModel.onMapEntered(includeZones = false)
     }
     val historyViewModel: RescueHistoryViewModel = viewModel()
     val historyLayers by historyViewModel.layers.collectAsStateWithLifecycle()
-    // Coordinates are prepared once by the ViewModel, not during UI recomposition.
+
     val historyPoints = historyLayers["points"]?.points.orEmpty()
     val layers = remember(dataState.floodAreas) {
         val items = when (val state = dataState.floodAreas) {
@@ -140,8 +140,8 @@ internal fun RescueMapScreen(
             area.id to area.vertices.map { LatLng(it.latitude, it.longitude) }
         }
     }
-    // One Rescue flood map for both the tab and the warning detail.
-    // Warning V2 does not replace its historical and flood layers.
+
+
     val refreshMapData: () -> Unit = {
         refreshRescueMapSources(
             accessBlocked = accessFailure != null,
@@ -189,8 +189,8 @@ internal fun RescueMapScreen(
     var timedOut by remember { mutableStateOf(false) }
     var handledCenterRequest by rememberSaveable { mutableLongStateOf(0L) }
 
-    // Maps Compose saves this state through configuration/process recreation.
-    // Do not put it inside the information-card or retry branches.
+
+
     val camera = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(16.0544, 108.2022), 12f)
     }
@@ -282,7 +282,7 @@ internal fun RescueMapScreen(
         if (mapLoaded && fix != null &&
             location.state.centerRequestId != handledCenterRequest
         ) {
-            // Center once for each acquired fix, including the automatic login request.
+
             handledCenterRequest = location.state.centerRequestId
             camera.animate(CameraUpdateFactory.newLatLngZoom(
                 LatLng(fix.latitude, fix.longitude),
@@ -451,13 +451,13 @@ internal fun RescueMapScreen(
                             ),
                             onMapLoaded = { mapLoaded = true }
                         ) {
-                            // Keep map nodes alive when hiding the flood layers.
-                            // Changing visible updates the existing SDK objects.
+
+
                             val historyMarkerIcon = remember {
                                 BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED)
                             }
-                            // Historical polygons drawn by Web Admin.
-                                // Reference only, never a current flood alert.
+
+
                                 historyLayers["areas"]?.polygons.orEmpty()
                                     .forEachIndexed { index, polygon ->
                                         key("historical-admin-area", polygon.id ?: index, index) {
@@ -494,8 +494,8 @@ internal fun RescueMapScreen(
                                         }
                                     }
                                 }
-                            // The old Rescue reference markers and their detail sheets stay
-                            // available on both entry paths, independently of V2 polygons.
+
+
                             historyPoints.forEachIndexed { index, point ->
                                 key("history-point", point.id ?: index) {
                                     Marker(
@@ -583,7 +583,7 @@ internal fun RescueMapScreen(
                                 Surface(color = MapSurface, shape = MaterialTheme.shapes.small) {
                                     Column(modifier = Modifier.padding(8.dp)) {
 
-                                        // Exactly the old Rescue map legend and polygon layers.
+
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Box(
                                                 modifier = Modifier.size(14.dp)

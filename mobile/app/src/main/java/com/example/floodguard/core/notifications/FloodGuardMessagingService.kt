@@ -19,8 +19,8 @@ class FloodGuardMessagingService : FirebaseMessagingService() {
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun onNewToken(token: String) {
-        // SDK giữ token. Worker đọc lại token hiện tại khi thực thi.
-        // Không ghi token vào log hoặc dữ liệu WorkManager.
+
+
         enqueueForCurrent { session, binding ->
             NotificationDeviceTokenWorker.enqueue(
                 applicationContext,
@@ -67,10 +67,10 @@ class FloodGuardMessagingService : FirebaseMessagingService() {
         }
     }
 
-    /**
-     * Chỉ đọc trạng thái local và đưa tác vụ vào WorkManager.
-     * Không gọi Backend trong callback FCM.
-     */
+
+
+
+
     private fun enqueueForCurrent(
         push: FloodWarningV2Push? = null,
         accepts: (SavedNotificationBinding) -> Boolean = { true },

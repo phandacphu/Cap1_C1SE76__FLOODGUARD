@@ -99,7 +99,7 @@ private fun StatusFixture() {
                 null
             },
             onRefresh = {
-                // Chỉ đổi dữ liệu mẫu; không gửi request.
+
                 if (scenario != 3) scenario = 0
             },
             modifier = Modifier

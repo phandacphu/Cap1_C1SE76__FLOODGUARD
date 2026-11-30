@@ -32,7 +32,7 @@ function gpsBody(body, now = Date.now()) {
     location: { latitude: p.latitude, longitude: p.longitude }, capturedAt: canonical, accuracyM: body.accuracyM };
 }
 
-// Pure engine used by the device-bound upload/read API. It does not store GPS or send push itself.
+
 function evaluatePosition({ sample = null, zones, activeAlertIds = [], now = Date.now(), installationId = null, bindingId = null }) {
   const captured = sample?.capturedAt ? Date.parse(sample.capturedAt) : NaN;
   const coverage = { ...zones.coverage, unassessableZones: [...zones.coverage.unassessableZones] };

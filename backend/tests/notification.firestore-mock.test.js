@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 
-// Firestore giả lập bằng bộ nhớ RAM.
+
 const store = new Map();
 const logStore = new Map();
 let nextId = 0;
@@ -75,7 +75,7 @@ const mockDb = {
       },
 
       async commit() {
-        // Kiểm tra toàn bộ trước khi ghi để mô phỏng batch nguyên tử.
+
         const seen = new Set();
 
         for (const { ref } of writes) {
@@ -122,7 +122,7 @@ const mockDb = {
   },
 };
 
-// Chặn Firebase thật trước khi tải Notification Service.
+
 const firebasePath = require.resolve("../src/config/firebase");
 
 require.cache[firebasePath] = {
@@ -151,7 +151,7 @@ async function runTests() {
     },
   };
 
-  // TEST 1: Tạo Notification
+
   const created = await createNotification(sample);
 
   assert.ok(created.id);
@@ -162,7 +162,7 @@ async function runTests() {
 
   console.log("PASS 1: Tao Notification");
 
-  // TEST 2: Đọc Notification theo ID
+
   const found = await getNotificationById(created.id, "user_001");
 
   assert.equal(found.id, created.id);
@@ -170,14 +170,14 @@ async function runTests() {
 
   console.log("PASS 2: Doc Notification theo ID");
 
-  // TEST 3: Không tìm thấy Notification
+
   const missing = await getNotificationById("missing_id", "user_001");
 
   assert.equal(missing, null);
 
   console.log("PASS 3: Khong tim thay Notification");
 
-  // TEST 4: Chỉ lấy Notification của đúng người nhận
+
   await createNotification({
     ...sample,
     recipientId: "user_002",
@@ -190,7 +190,7 @@ async function runTests() {
 
   console.log("PASS 4: Loc dung nguoi nhan");
 
-  // TEST 5: Người khác không được đánh dấu đã đọc
+
   await assert.rejects(
     () => markNotificationAsRead(created.id, "user_002"),
     /Not allowed/,
@@ -198,7 +198,7 @@ async function runTests() {
 
   console.log("PASS 5: Chan nguoi nhan khac");
 
-  // TEST 6: Đánh dấu đã đọc
+
   const read = await markNotificationAsRead(created.id, "user_001");
 
   assert.notEqual(read.readAt, null);
@@ -206,7 +206,7 @@ async function runTests() {
 
   console.log("PASS 6: Danh dau da doc");
 
-  // TEST 7: Đánh dấu lại không ghi đè thời gian
+
   const originalReadAt = read.readAt;
 
   const again = await markNotificationAsRead(created.id, "user_001");
@@ -216,14 +216,14 @@ async function runTests() {
 
   console.log("PASS 7: Khong ghi de readAt");
 
-  // TEST 8: Không đánh dấu document không tồn tại
+
   const missingRead = await markNotificationAsRead("missing_id", "user_001");
 
   assert.equal(missingRead, null);
 
   console.log("PASS 8: Xu ly Notification khong ton tai");
 
-  // TEST 9: Tu choi Firestore Document ID khong hop le
+
   const invalidIds = [".", "..", "users/123", "__invalid__", "a".repeat(1501)];
 
   for (const invalidId of invalidIds) {
@@ -250,7 +250,7 @@ async function runTests() {
 
   console.log("PASS 9: Chan ID khong hop le khi doc va cap nhat");
 
-  // TEST 10: Chan doc Notification cua nguoi khac
+
   await assert.rejects(
     () => getNotificationById(created.id, "user_002"),
     /Not allowed to read this notification/,

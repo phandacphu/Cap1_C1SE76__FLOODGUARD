@@ -15,7 +15,7 @@ object FcmTokenReader {
         val configured = FirebaseApp.getApps(context.applicationContext)
             .any { it.name == FirebaseApp.DEFAULT_APP_NAME }
 
-        // Chưa có google-services.json: giữ được luồng app hiện tại.
+
         if (!configured) return null
 
         val token = try {
@@ -28,7 +28,7 @@ object FcmTokenReader {
             throw IOException("Không lấy được token FCM.")
         }
 
-        // Khi đã cấu hình, lỗi lấy token không được biến thành PUT token=null.
+
         if (token.isNullOrBlank()) {
             throw IOException("Chưa lấy được token FCM.")
         }

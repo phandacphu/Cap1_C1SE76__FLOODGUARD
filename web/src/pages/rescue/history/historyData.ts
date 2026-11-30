@@ -10,7 +10,7 @@ export interface HistoryFilters {
   userId: string | null;
 }
 
-/** Completion dates are filtered locally: API from/to mean creation dates. */
+
 export function filterHistory(items: DirectSosRequest[], filters: HistoryFilters): DirectSosRequest[] {
   if (filters.from && filters.to && filters.from > filters.to) return [];
   const start = filters.from ? Date.parse(dateBoundary(filters.from, false)!) : null;
@@ -28,7 +28,7 @@ export function filterHistory(items: DirectSosRequest[], filters: HistoryFilters
   }).sort((a, b) => {
     const left = a.completedAt ? Date.parse(a.completedAt) : NaN;
     const right = b.completedAt ? Date.parse(b.completedAt) : NaN;
-    // Missing completion metadata must remain visible, after dated records.
+
     if (!Number.isFinite(left)) return Number.isFinite(right) ? 1 : a.id.localeCompare(b.id);
     if (!Number.isFinite(right)) return -1;
     const delta = filters.sort === 'oldest' ? left - right : right - left;

@@ -70,7 +70,7 @@ internal suspend fun observeFloodWarningV2Updates(
     refresh: () -> Unit
 ) {
     sessions.collectLatest { session ->
-        // Vô hiệu hóa cả các response còn đang đến của phiên trước.
+
         model.clearAccount()
 
         if (
@@ -79,8 +79,8 @@ internal suspend fun observeFloodWarningV2Updates(
             !session.user.id.isNullOrBlank()
         ) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                // StateFlow phát revision hiện tại khi resume:
-                // tín hiệu đến lúc pause cũng được đối chiếu lại.
+
+
                 revisions.collect {
                     refresh()
                 }

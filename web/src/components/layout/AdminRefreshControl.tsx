@@ -99,7 +99,7 @@ function RefreshControlSession({ token }: { token: string }) {
       }
     } catch (failure) {
       if (!controller.signal.aborted) {
-        // A failed/uncertain mutation must be reconciled by GET.
+
         setSettings(null);
         setError(
           failure instanceof Error

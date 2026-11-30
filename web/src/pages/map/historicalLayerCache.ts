@@ -23,7 +23,7 @@ export function getHistoricalLayer(key: HistoricalLayerKey, force = false): Prom
   return request;
 }
 
-// Disabled layers are never fetched, even during forced or automatic refresh.
+
 export async function getEnabledHistoricalLayers(keys: HistoricalLayerKey[], force = false) {
   return Promise.all(keys.map(async key => {
     try { return { key, snapshot: await getHistoricalLayer(key, force), error: null }; }

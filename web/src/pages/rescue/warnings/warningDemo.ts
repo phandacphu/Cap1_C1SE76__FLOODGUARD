@@ -8,8 +8,8 @@ import {
 } from "./warningData";
 import type { RescueWarningSource } from "./warningData";
 
-// Explicit DEV-only fixture source, never an automatic fallback after HTTP failure.
-// The factory also permits deterministic failure/empty/race tests without adding product controls.
+
+
 export function createRescueWarningDemo(delay = 250): RescueWarningSource {
   async function wait(signal: AbortSignal) {
     signal.throwIfAborted();

@@ -96,7 +96,7 @@ class NotificationDeviceRuntime private constructor(context: Context) {
     private var started = false
     private var cachedIdentity: NotificationInstallationIdentity? = null
 
-    // Các biến dưới đây chỉ được thao tác trên Main dispatcher.
+
     private val inProgress = mutableSetOf<Long>()
     private val refreshRequested = mutableSetOf<Long>()
     private val loggingOut = mutableSetOf<Long>()
@@ -112,7 +112,7 @@ class NotificationDeviceRuntime private constructor(context: Context) {
 
         scope.launch {
             try {
-                // Khởi tạo registration một lần cho phiên cũ nếu cần.
+
                 sessionManager.getSessionSnapshot()
 
                 sessionManager.authenticatedSessionFlow.collect { session ->
@@ -480,7 +480,7 @@ class NotificationDeviceRuntime private constructor(context: Context) {
                         "logout_remote=${outcome.remoteStatus.name}"
                     )
 
-                    // Không để callback logout cũ điều hướng phiên mới.
+
                     if (sessionManager.isLoggedIn()) {
                         Result.failure<Unit>(
                             ObsoleteNotificationSessionException()

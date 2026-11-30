@@ -118,7 +118,7 @@ class FloodLocationV2CoordinatorTest {
             ).isSuccess
         )
 
-        // Đây là hai trạng thái mới, không phải retry mẫu đầu.
+
         assertEquals(listOf(1L, 2L), api.sequences)
         assertEquals(2L, store.getConfirmed(session)?.sequence)
     }
@@ -161,7 +161,7 @@ class FloodLocationV2CoordinatorTest {
             store.getConfirmed(requireNotNull(accountB))?.sequence
         )
 
-        // Gọi tiếp bằng snapshot A cũng không được gửi HTTP.
+
         assertTrue(
             coordinator.uploadUnavailable(
                 accountA,

@@ -16,8 +16,8 @@ data class FloodAreaDto(
     val description: String? = null,
     val geometry: FloodGeometryDto = FloodGeometryDto(),
 
-    // Tương thích các caller cũ.
-    // Bản đồ người dân sẽ không dùng hai trường này.
+
+
     val severity: String = "",
     val status: String = "",
 

@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 
-// Chỉ chứa thông tin an toàn để hiển thị.
-// Không chứa credential, JWT hoặc nội dung SMS.
+
+
 data class SosSmsCredentialState(
     val isPreparing: Boolean = false,
     val ready: Boolean = false,
@@ -83,7 +83,7 @@ class SosSmsCredentialCoordinator(
 
             val result = repository.smsCredential()
 
-            // Request có thể hoàn tất sau khi người dùng đổi tài khoản.
+
             if (!isCurrentSession()) {
                 _state.value = SosSmsCredentialState(
                     message = "Tài khoản đã thay đổi. " +

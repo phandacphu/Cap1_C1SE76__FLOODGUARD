@@ -112,16 +112,17 @@ async function requestSettings(
         }),
       );
 
-      // Synchronize other tabs without persisting settings in localStorage.
-      // A notification failure must not turn a committed update into an error.
+
+
       try {
         if (typeof BroadcastChannel !== "undefined") {
           const channel = new BroadcastChannel("floodguard-data-refresh");
           channel.postMessage(settings);
           channel.close();
         }
+      // eslint-disable-next-line no-empty
       } catch {
-        // Other tabs can still discover the setting through GET.
+
       }
     }
 

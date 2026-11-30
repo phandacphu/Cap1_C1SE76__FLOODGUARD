@@ -31,8 +31,8 @@ export function useWarningResource<T>(
     error: null,
     updatedAt: null,
   });
-  // Reset on scope changes during render, so a screen/account revisited before a response
-  // cannot reuse an earlier success as if it were a fresh authorization/read.
+
+
   if (state.identity !== identity) {
     setState({
       identity,

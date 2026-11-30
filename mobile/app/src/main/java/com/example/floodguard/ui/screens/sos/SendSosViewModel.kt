@@ -313,8 +313,8 @@ class SendSosViewModel(
         }
     }
 
-    // GPS callbacks can arrive after submission starts; ignore them rather than changing
-    // the submitted request's location while the HTTP call is in flight.
+
+
     fun startLocationLoading() {
         _uiState.update { current ->
             if (!canEdit(current)) return@update current
@@ -566,7 +566,7 @@ class SendSosViewModel(
                 smsCredential = credential
             )
         } else {
-            // Hỗ trợ unit test không sử dụng Android DataStore.
+
             SosSubmissionCodec.newSubmission(
                 request,
                 form.locationTimestampMillis,
@@ -637,7 +637,7 @@ class SendSosViewModel(
     ) {
         if (!canAct(_uiState.value)) return
 
-        // Khóa ngay để chặn bấm liên tiếp.
+
         _uiState.update {
             it.copy(
                 isSubmitting = true,
@@ -727,7 +727,7 @@ class SendSosViewModel(
             val saved = prepareSubmission(form)
             val originalPhase = saved.phase
 
-            // Lưu trạng thái trước khi bắt đầu gọi luồng gửi.
+
             val attempted = changePhase(
                 saved,
                 SosSubmissionPhase.UNCERTAIN
@@ -825,7 +825,7 @@ class SendSosViewModel(
 
             requireCurrentSubmission(saved)
 
-            // Lưu trước khi chuyển sang ứng dụng SMS.
+
             changePhase(
                 saved,
                 SosSubmissionPhase.SMS_OPENED

@@ -11,10 +11,10 @@ import {
 } from '../api/authApi'
 import logo from '../assets/floodguard-logo.png'
 
-/**
- * CCF-38: UI khớp Figma frame "Đăng nhập - FLOODGUARD".
- * CCF-39: gọi POST /api/auth/login (xem src/api/authApi.ts), lưu phiên bằng AuthContext của nhóm.
- */
+
+
+
+
 
 const ICON = {
   fill: 'none',
@@ -62,7 +62,7 @@ export function Login() {
   const { user, isAuthenticated, login } = useAuth()
   const navigate = useNavigate()
 
-  // --- STATE ---
+
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(true)
@@ -71,10 +71,10 @@ export function Login() {
   const [slow, setSlow] = useState(false)
   const [error, setError] = useState('')
 
-  // Đã đăng nhập: chuyển thẳng tới dashboard đúng role.
+
   if (isAuthenticated && user) return <Navigate to={homePathForRole(user.role)} replace />
 
-  // --- HANDLER ---
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (loading) return
@@ -86,12 +86,12 @@ export function Login() {
     }
 
     setLoading(true)
-    // Máy chủ demo (Render free) có thể cần ~1 phút để khởi động lại.
+
     const slowTimer = window.setTimeout(() => setSlow(true), 6000)
     try {
       const result = await loginRequest(identifier.trim(), password)
 
-      // Web chỉ dành cho Admin và Rescue Staff: không lưu phiên của tài khoản khác.
+
       if (!isWebRole(result.user.role)) {
         setError(FORBIDDEN_MESSAGE)
         return
@@ -110,9 +110,9 @@ export function Login() {
 
   return (
     <div className="grid min-h-screen bg-bg text-text lg:grid-cols-2">
-      {/* ================= LEFT: BRANDING ================= */}
+      {                                                        }
       <section className="relative hidden flex-col justify-center gap-6 overflow-hidden p-12 lg:flex xl:px-24">
-        {/* Nét cong trang trí */}
+        {                          }
         <svg
           aria-hidden
           className="pointer-events-none absolute inset-0 h-full w-full"
@@ -126,7 +126,7 @@ export function Login() {
         </svg>
 
         <div className="relative z-10 flex max-w-xl flex-col gap-6">
-          {/* Status bar (2 dòng) */}
+          {                          }
           <div className="space-y-1.5 rounded-lg bg-card px-4 py-3 font-mono text-[11px] tracking-widest">
             <p className="flex items-center gap-2 text-safe">
               <span className="h-2 w-2 rounded-full bg-safe" />
@@ -139,7 +139,7 @@ export function Login() {
             </p>
           </div>
 
-          {/* Logo + brand */}
+          {                  }
           <div className="flex items-center gap-4">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-water/30 bg-card shadow-[0_0_20px_rgba(34,211,238,0.25)]">
               <img src={logo} alt="FloodGuard" className="h-11 w-11 object-contain" />
@@ -156,7 +156,7 @@ export function Login() {
             Nền tảng điều phối chỉ huy tác chiến, định vị điểm ngập lụt và hỗ trợ lực lượng cứu nạn khẩn cấp thời gian thực trên toàn lưu vực.
           </p>
 
-          {/* Feature cards */}
+          {                   }
           <div className="mt-2 space-y-3">
             <p className="font-mono text-[11px] tracking-widest text-muted">CHỨC NĂNG CHỈ HUY TRỌNG YẾU</p>
             <div className="grid grid-cols-3 gap-3">
@@ -180,7 +180,7 @@ export function Login() {
             </div>
           </div>
 
-          {/* Bottom chips */}
+          {                  }
           <div className="mt-4 flex flex-wrap items-center gap-4 font-mono text-[11px] tracking-widest">
             <span className="flex items-center gap-2 rounded-md bg-water/10 px-3 py-1.5 text-water">
               <svg {...ICON} className="h-3.5 w-3.5">
@@ -197,14 +197,14 @@ export function Login() {
         </div>
       </section>
 
-      {/* ================= RIGHT: FORM ================= */}
+      {                                                     }
       <section className="flex flex-col items-center justify-center gap-6 bg-card/40 p-8">
         <form
           onSubmit={handleSubmit}
           className="w-full max-w-md space-y-5 rounded-2xl bg-card p-10 shadow-2xl"
           noValidate
         >
-          {/* Header */}
+          {            }
           <div className="space-y-3">
             <span className="inline-flex items-center gap-2 rounded bg-bg/60 px-2.5 py-1.5 font-mono text-[11px] tracking-widest text-water">
               <svg {...ICON} className="h-3.5 w-3.5">
@@ -219,7 +219,7 @@ export function Login() {
             </p>
           </div>
 
-          {/* Error */}
+          {           }
           {error && (
             <div
               role="alert"
@@ -243,7 +243,7 @@ export function Login() {
             </div>
           )}
 
-          {/* Email hoặc số điện thoại */}
+          {                                       }
           <label className="block space-y-2">
             <span className="text-sm font-medium">Email hoặc số điện thoại</span>
             <div className="relative">
@@ -264,7 +264,7 @@ export function Login() {
             </div>
           </label>
 
-          {/* Password */}
+          {              }
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label htmlFor="password" className="text-sm font-medium">
@@ -312,7 +312,7 @@ export function Login() {
             </div>
           </div>
 
-          {/* Remember (checkbox tô cyan) */}
+          {                                  }
           <label className="flex cursor-pointer items-center gap-3 text-sm text-muted transition-colors hover:text-text">
             <input
               type="checkbox"
@@ -328,7 +328,7 @@ export function Login() {
             Ghi nhớ phiên làm việc trên thiết bị này
           </label>
 
-          {/* Submit */}
+          {            }
           <button
             type="submit"
             disabled={loading}
@@ -353,7 +353,7 @@ export function Login() {
             </p>
           )}
 
-          {/* Footer */}
+          {            }
           <div className="space-y-3 pt-2">
             <p className="flex items-center gap-2 text-sm text-muted">
               <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-water" fill="currentColor">

@@ -51,7 +51,7 @@ function authFailure(error: unknown): error is ApiError {
   return error instanceof ApiError && (error.status === 401 || error.status === 403);
 }
 
-// No response, timeout, server error, malformed or unconfirmed 2xx response: the write may have happened.
+
 function unconfirmedWrite(error: unknown): boolean {
   return !(error instanceof ApiError && [400, 401, 403, 404, 409, 422].includes(error.status));
 }
@@ -87,7 +87,7 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
   const listEpoch = useRef(0);
   const detailEpoch = useRef(0);
 
-  // Lock synchronously, so a late successful list/detail/verification cannot restore protected data.
+
   const lockAccess = useCallback((error: ApiError) => {
     if (authRef.current) return;
     authRef.current = error;
@@ -116,14 +116,14 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
 
   const applyList = useCallback((locations: SafeLocation[]) => {
     if (authRef.current) return;
-    // Known missing/soft-deleted IDs must not be revived by stale list responses.
+
     locations = locations.filter((item) => !missingIdsRef.current.has(item.id));
     loadedRef.current = locations;
     setLoad({ kind: "ready", locations, error: null });
     setSelectedId((id) => id && locations.some((item) => item.id === id) ? id : null);
   }, []);
 
-  // If a specific ID is confirmed missing, immediately remove that row/marker before the reload.
+
   const missingLocation = useCallback((id: string) => {
     if (authRef.current) return;
     missingIdsRef.current.add(id);
@@ -194,7 +194,7 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
   function chooseLocation(id: string) {
     if (authRef.current) return;
     if (selectedId === id) {
-      // Keep the successful detail. Retry explicitly when the previous detail failed.
+
       if (detailState.id === id && detailState.kind === "error") {
         setDetailState({ id, kind: "loading", item: null, error: null });
         setDetailRetry((retry) => retry + 1);
@@ -222,10 +222,10 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
     setEditor(location);
   }
 
-  /** Read-only reconciliation; never auto-reissue a POST, PATCH or DELETE. */
+
   async function compareWrite(attempt: Review) {
     if (authRef.current) return;
-    // A reconciliation read must not overwrite a newer manual list refresh.
+
     const epoch = ++listEpoch.current;
     const stillCurrent = () => {
       if (authRef.current) return false;
@@ -258,8 +258,8 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
         try {
           actual = await source.get(id);
         } catch (error) {
-          // An auth failure belongs to this mounted session even if a later read
-          // already superseded this reconciliation. Never discard 401/403 as stale.
+
+
           if (authFailure(error)) { lockAccess(error); return; }
           if (!stillCurrent()) return;
           if (error instanceof ApiError && error.status === 404) missing = true;
@@ -268,7 +268,7 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
         if (!stillCurrent()) return;
         if (missing) {
           missingIdsRef.current.add(id);
-          // The ID is gone, regardless of whether the previous write caused it.
+
           const current = loadedRef.current;
           if (current) {
             loadedRef.current = current.filter((row) => row.id !== id);
@@ -288,8 +288,8 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
         setReview({ ...checking, status: "checked", notice });
       }
     } catch (error) {
-      // Authorization failures have priority over listEpoch. A stale successful
-      // response cannot write data, but a 401/403 must still lock this session.
+
+
       if (authFailure(error)) { lockAccess(error); return; }
       if (!stillCurrent()) return;
       setReview({ ...checking, status: "error", notice: `Chưa thể cập nhật/đối chiếu: ${describeError(error)}. Không gửi lại thao tác ghi.` });
@@ -321,7 +321,7 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
       setLoad({ kind: "ready", locations, error: null });
       setDetailState({ id: saved.id, kind: "loading", item: null, error: null });
       setSelectedId(saved.id);
-      // Editing a selected ID does not change selectedId; explicitly reload its detail.
+
       setDetailRetry((retry) => retry + 1);
       setEditor(undefined);
       setMessage({ tone: "success", text: source.demo
@@ -372,12 +372,12 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
       if (authRef.current) return;
       if (authFailure(error)) { lockAccess(error); return; }
       if (error instanceof ApiError && error.status === 404) {
-        missingLocation(id); // A missing record is not a confirmed successful DELETE.
+        missingLocation(id);
         return;
       }
       if (unconfirmedWrite(error)) {
         reviewRef.current = true;
-        setPendingDelete(null); // No button to send the same DELETE again while unconfirmed.
+        setPendingDelete(null);
         setMessage({ tone: "warn", text: "Chưa xác nhận kết quả DELETE. Đang đọc lại theo ID, không gửi lại thao tác." });
         await compareWrite({ kind: "delete", id, fields: null, previousIds,
           status: "checking", notice: "Đang đối chiếu xóa mềm…" });

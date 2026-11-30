@@ -179,7 +179,7 @@ async function runTests() {
 
     const timeoutItem = await createSample();
 
-    // Uses the real transport timeout: approximately 10 seconds.
+
     const timeoutResult = await deliverNotification(timeoutItem.id, {
       send() {
         return new Promise(() => {});

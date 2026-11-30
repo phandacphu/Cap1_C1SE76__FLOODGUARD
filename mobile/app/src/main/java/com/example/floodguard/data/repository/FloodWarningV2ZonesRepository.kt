@@ -94,11 +94,11 @@ class FloodWarningV2ZonesRepository(
     }
 }
 
-/*
- * Chỉ đọc hình học đã được Backend chuẩn hóa.
- * Không tạo polygon từ Point, buffer hoặc tự suy luận nhóm vùng.
- * Kiểm tra topology thuộc Backend; client kiểm tra cấu trúc để vẽ.
- */
+
+
+
+
+
 internal fun parseWarningV2Zones(
     root: JsonObject
 ): WarningZoneCollection {

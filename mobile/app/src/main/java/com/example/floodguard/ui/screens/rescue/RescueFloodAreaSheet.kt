@@ -76,7 +76,7 @@ internal fun RescueFloodAreaSheet(
             if (selectedAreaId != null) {
                 TextButton(onClick = { onSelect(null) }) { LayerLabel("Danh sách vùng", LayerCyan) }
             }
-            // Reset scroll only when changing the selected area, never on GPS updates.
+
             key(selectedAreaId) {
                 LazyColumn(
                     modifier = Modifier.weight(1f),

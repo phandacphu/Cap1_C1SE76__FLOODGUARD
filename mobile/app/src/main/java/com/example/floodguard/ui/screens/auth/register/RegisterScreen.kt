@@ -68,9 +68,9 @@ import androidx.compose.runtime.LaunchedEffect
 import com.example.floodguard.ui.screens.auth.openEmergencyDialer
 
 
-// =====================================================
-// COLORS
-// =====================================================
+
+
+
 
 private val FloodBackground =
     Color(0xFF061728)
@@ -97,9 +97,9 @@ private val FloodError =
     Color(0xFFFF8A80)
 
 
-// =====================================================
-// REGISTER SCREEN
-// =====================================================
+
+
+
 
 @Composable
 fun RegisterScreen(
@@ -147,9 +147,9 @@ fun RegisterScreen(
                     Modifier.height(16.dp)
             )
 
-            // ============================
-            // HEADER
-            // ============================
+
+
+
 
             RegisterHeader(
                 onBackClick = onBackClick
@@ -160,9 +160,9 @@ fun RegisterScreen(
                     Modifier.height(24.dp)
             )
 
-            // ============================
-            // FLOODGUARD BRAND
-            // ============================
+
+
+
 
             FloodGuardBrand()
 
@@ -171,9 +171,9 @@ fun RegisterScreen(
                     Modifier.height(28.dp)
             )
 
-            // ============================
-            // REGISTER CARD
-            // ============================
+
+
+
 
             RegisterCard(
 
@@ -195,9 +195,9 @@ fun RegisterScreen(
                     Modifier.height(16.dp)
             )
 
-            // ============================
-            // DEVELOPMENT INFORMATION
-            // ============================
+
+
+
 
             DevelopmentInformationCard()
 
@@ -206,9 +206,9 @@ fun RegisterScreen(
                     Modifier.height(14.dp)
             )
 
-            // ============================
-            // EMERGENCY
-            // ============================
+
+
+
 
             EmergencyCard()
 
@@ -217,9 +217,9 @@ fun RegisterScreen(
                     Modifier.height(24.dp)
             )
 
-            // ============================
-            // FOOTER
-            // ============================
+
+
+
 
             Spacer(
                 modifier =
@@ -230,9 +230,9 @@ fun RegisterScreen(
 }
 
 
-// =====================================================
-// HEADER
-// =====================================================
+
+
+
 
 @Composable
 private fun RegisterHeader(
@@ -251,7 +251,7 @@ private fun RegisterHeader(
             Arrangement.SpaceBetween
     ) {
 
-        // BACK
+
 
         Surface(
 
@@ -291,7 +291,7 @@ private fun RegisterHeader(
         }
 
 
-        // FLOODGUARD BADGE
+
 
         Surface(
 
@@ -350,9 +350,9 @@ private fun RegisterHeader(
 }
 
 
-// =====================================================
-// BRAND
-// =====================================================
+
+
+
 
 @Composable
 private fun FloodGuardBrand() {
@@ -427,9 +427,9 @@ private fun FloodGuardBrand() {
 }
 
 
-// =====================================================
-// REGISTER CARD
-// =====================================================
+
+
+
 
 @Composable
 private fun RegisterCard(
@@ -461,9 +461,9 @@ private fun RegisterCard(
                 Modifier.padding(20.dp)
         ) {
 
-            // ============================
-            // TITLE
-            // ============================
+
+
+
 
             Row(
 
@@ -510,9 +510,9 @@ private fun RegisterCard(
             )
 
 
-            // ============================
-            // FULL NAME
-            // ============================
+
+
+
 
             RegisterTextField(
 
@@ -542,9 +542,9 @@ private fun RegisterCard(
             )
 
 
-            // ============================
-            // PHONE
-            // ============================
+
+
+
 
             RegisterTextField(
 
@@ -577,9 +577,9 @@ private fun RegisterCard(
             )
 
 
-            // ============================
-            // EMAIL
-            // ============================
+
+
+
 
             RegisterTextField(
 
@@ -612,9 +612,9 @@ private fun RegisterCard(
             )
 
 
-            // ============================
-            // PASSWORD
-            // ============================
+
+
+
 
             RegisterPasswordField(
 
@@ -644,9 +644,9 @@ private fun RegisterCard(
             )
 
 
-            // ============================
-            // CONFIRM PASSWORD
-            // ============================
+
+
+
 
             RegisterPasswordField(
 
@@ -676,9 +676,9 @@ private fun RegisterCard(
             )
 
 
-            // ============================
-            // GENERAL ERROR
-            // ============================
+
+
+
 
             state.generalError?.let {
 
@@ -706,9 +706,9 @@ private fun RegisterCard(
             )
 
 
-            // ============================
-            // REGISTER BUTTON
-            // ============================
+
+
+
 
             Button(
 
@@ -793,9 +793,9 @@ private fun RegisterCard(
             )
 
 
-            // ============================
-            // LOGIN
-            // ============================
+
+
+
 
             Row(
 
@@ -853,9 +853,9 @@ private fun RegisterCard(
 }
 
 
-// =====================================================
-// NORMAL TEXT FIELD
-// =====================================================
+
+
+
 
 @Composable
 private fun RegisterTextField(
@@ -1003,9 +1003,9 @@ private fun RegisterTextField(
 }
 
 
-// =====================================================
-// PASSWORD FIELD
-// =====================================================
+
+
+
 
 @Composable
 private fun RegisterPasswordField(
@@ -1177,9 +1177,9 @@ private fun RegisterPasswordField(
 }
 
 
-// =====================================================
-// GPS AGREEMENT
-// =====================================================
+
+
+
 
 @Composable
 private fun GpsAgreement(
@@ -1248,9 +1248,9 @@ private fun GpsAgreement(
 }
 
 
-// =====================================================
-// DEVELOPMENT CARD
-// =====================================================
+
+
+
 
 @Composable
 private fun DevelopmentInformationCard() {
@@ -1333,9 +1333,9 @@ private fun DevelopmentInformationCard() {
 }
 
 
-// =====================================================
-// EMERGENCY
-// =====================================================
+
+
+
 
 @Composable
 private fun EmergencyCard() {

@@ -7,7 +7,7 @@ import {
 } from "./warningData";
 import type { RescueWarningSource, WarningFilters } from "./warningData";
 
-/** Read-only V2 adapter. JWT belongs to this source instance, never a later localStorage session. */
+
 export function createRescueWarningApi(
   token: string | null,
   baseUrl = API_URL,

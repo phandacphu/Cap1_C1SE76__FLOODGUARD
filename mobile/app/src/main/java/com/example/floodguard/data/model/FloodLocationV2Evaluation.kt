@@ -50,10 +50,10 @@ data class FloodLocationV2Evaluation(
     val matches: List<FloodLocationV2Match>,
     val activeAlertIds: List<String>
 ) {
-    /*
-     * Chỉ vô hiệu kết quả đã hết điều kiện.
-     * Không tự tính inside/near/far từ tọa độ.
-     */
+
+
+
+
     fun forDisplayAt(now: Instant): FloodLocationV2Evaluation {
         if (activeAlertIds.isEmpty()) {
             return asUnknown("no_active_alert")
@@ -69,7 +69,7 @@ data class FloodLocationV2Evaluation(
             return asUnknown("invalid_location_time")
         }
 
-        // Mốc đúng 60 giây vẫn thuộc giới hạn cho phép.
+
         if (now.isAfter(validUntil)) {
             return asUnknown("stale_location")
         }

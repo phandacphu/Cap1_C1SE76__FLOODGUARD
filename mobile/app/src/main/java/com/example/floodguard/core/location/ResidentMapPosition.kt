@@ -101,7 +101,7 @@ internal class ResidentMapPositionMemory {
             return false
         }
 
-        // Không cho mẫu cũ ghi đè mẫu mới hơn từ màn hình khác.
+
         if (
             current.fix?.let {
                 fix.elapsedNanos <= it.elapsedNanos
@@ -272,8 +272,8 @@ internal fun rememberResidentMapPosition(): ResidentMapPositionUi {
     val ready = owner != null && saved.owner == owner
     val fix = saved.fix.takeIf { ready && permission }
 
-    // Khi chưa có mẫu trong RAM, thử đọc vị trí cuối của điện thoại.
-    // Giữ nguyên timestamp; không coi mẫu cũ là vị trí mới.
+
+
     LaunchedEffect(owner, permission, ready) {
         if (owner == null || !permission || !ready || fix != null) {
             return@LaunchedEffect
@@ -297,7 +297,7 @@ internal fun rememberResidentMapPosition(): ResidentMapPositionUi {
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            // Chưa có mẫu thì giữ trạng thái chưa xác định.
+
         }
     }
 

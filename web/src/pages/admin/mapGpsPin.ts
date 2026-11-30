@@ -1,6 +1,6 @@
 import L from "leaflet";
 
-/** A map pin whose tip, rather than its center, indicates the actual coordinates. */
+
 export function mapGpsPin(color: "red" | "green", selected = false): L.DivIcon {
   const width = selected ? 34 : 28;
   const height = selected ? 44 : 36;

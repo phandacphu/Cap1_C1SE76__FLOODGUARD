@@ -1,4 +1,4 @@
-// Run: node --test tests/floodAreaService.test.cjs (from web/).
+
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const ts = require('typescript');

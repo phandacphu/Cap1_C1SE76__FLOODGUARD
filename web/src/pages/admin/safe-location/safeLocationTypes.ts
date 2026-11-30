@@ -17,7 +17,7 @@ export interface Coordinates {
   longitude: number;
 }
 
-/** API catalogue v2: no capacity, status, activation or reservation fields. */
+
 export interface SafeLocationFields {
   name: string;
   address: string;
@@ -26,7 +26,7 @@ export interface SafeLocationFields {
   description: string | null;
 }
 
-/** Legacy records may contain missing/invalid fields; keep them visible for Admin review. */
+
 export interface SafeLocation {
   id: string;
   name: string;

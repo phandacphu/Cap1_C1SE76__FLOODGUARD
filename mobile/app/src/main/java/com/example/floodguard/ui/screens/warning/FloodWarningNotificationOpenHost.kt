@@ -60,7 +60,7 @@ fun FloodWarningNotificationOpenHost(
                     return@repeatOnLifecycle
                 }
 
-                // Chờ graph và giao diện đúng vai trò sẵn sàng.
+
                 if (!ready) return@repeatOnLifecycle
 
                 val currentSession = session
@@ -73,7 +73,7 @@ fun FloodWarningNotificationOpenHost(
 
                 currentCoroutineContext().ensureActive()
 
-                // Không xóa request mới đến trong lúc chờ DataStore.
+
                 if (FloodWarningOpenInbox.consume(entry)) {
                     currentOnOpen(entry.request.alertId)
                 }

@@ -102,7 +102,7 @@ fun SendSosScreen(
                 uiState.pendingClientRequestId == null
 
 
-    // CCF-81: Theo dõi vòng đời màn SOS
+
     val lifecycleOwner = LocalLifecycleOwner.current
 
     var isScreenActive by remember {
@@ -134,7 +134,7 @@ fun SendSosScreen(
         }
     }
 
-    // CCF-81: GPS cho SOS Form
+
     val fusedLocationClient = remember(context) {
         LocationServices.getFusedLocationProviderClient(context)
     }
@@ -383,7 +383,7 @@ fun SendSosScreen(
                         isError = uiState.validationErrors.exactPeopleCount != null,
                         modifier = Modifier.fillMaxWidth(),
 
-                        // Màu chữ giống phần Ghi chú
+
                         textStyle = androidx.compose.ui.text.TextStyle(
                             color = SosText,
                             fontSize = 14.sp

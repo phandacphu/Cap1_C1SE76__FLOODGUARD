@@ -8,7 +8,7 @@ export const SEVERITY_LABEL: Record<Severity, string> = {
   low: "Thấp",
 };
 
-/** Severity weights apply to warnings, never to map area categories. */
+
 export const SEVERITY_WEIGHT: Record<Severity, number> = {
   critical: 4,
   high: 3,
@@ -45,13 +45,13 @@ export function countSince(requests: RescueRequest[], hours: number, now: Date):
 }
 
 export interface HourlyPoint {
-  /** Hour of day (0-23) shown on the x axis. */
+
   hour: number;
   created: number;
   assisted: number;
 }
 
-/** 24 hourly buckets ending at the current hour (oldest first). */
+
 export function hourlySeries(requests: RescueRequest[], now: Date): HourlyPoint[] {
   const hourMs = 3_600_000;
   const currentHourStart = Math.floor(now.getTime() / hourMs) * hourMs;
@@ -95,7 +95,7 @@ export interface RiskArea {
   alertCount: number;
 }
 
-/** Linked active warning counts only; this does not calculate flood risk. */
+
 export function rankRiskAreas(areas: FloodArea[], alerts: FloodAlert[], limit = 5): RiskArea[] {
   return areas.map((area) => ({
     id: area.id,

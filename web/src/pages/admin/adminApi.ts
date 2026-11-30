@@ -7,20 +7,20 @@ import type { FloodWarning } from "./flood-warning/floodWarningTypes";
 import { fetchAdminSafeLocations } from "./safe-location/safeLocationApi";
 import type { SafeLocation } from "./safe-location/safeLocationTypes";
 
-/** A section of the dashboard that either loaded from the API or did not. */
+
 export type Section<T> = { ok: true; data: T } | { ok: false; status: number };
 
 export interface AdminOverview {
   alerts: Section<FloodWarning[]>;
   areas: Section<FloodArea[]>;
   safeLocations: Section<SafeLocation[]>;
-  /** Admin-only endpoint (CCF-116). */
+
   sos: Section<SosSummary>;
-  /** Admin-only endpoint (CCF-113). */
+
   users: Section<AdminUser[]>;
-  /** Round-trip time of GET /health in ms, or null when the API is unreachable. */
+
   apiLatencyMs: number | null;
-  /** True when any request came back 401 (expired or invalid token). */
+
   unauthorized: boolean;
   updatedAt: Date;
 }

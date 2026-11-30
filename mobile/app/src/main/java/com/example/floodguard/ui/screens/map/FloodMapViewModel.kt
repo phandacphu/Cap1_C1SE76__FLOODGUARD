@@ -176,7 +176,7 @@ class FloodMapViewModel(
                 isLoadingFloodAlerts = true,
                 floodAlertsError = null,
 
-                // Không ghép bản tin V2 vào areaId/severity của V1.
+
                 floodAlerts = emptyList(),
                 selectedFloodAlertId = null,
                 floodWarningV2Alerts =

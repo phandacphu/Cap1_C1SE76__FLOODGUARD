@@ -3,9 +3,9 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 
-// Optional browser QA. Install Playwright separately or point PLAYWRIGHT_MODULE at an existing installation.
-// Starts isolated dev servers and a production preview; run the production build first.
-// All API responses below are HTTP fixtures, not live integration results or real accounts.
+
+
+
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 const webRoot = fileURLToPath(new URL("../", import.meta.url));
 const servers = [
@@ -16,7 +16,7 @@ const servers = [
 try {
   await Promise.all([5174, 5175, 5176].map(async port => {
     for (let attempt = 0; attempt < 100; attempt++) {
-      try { if ((await fetch(`http://127.0.0.1:${port}/`)).ok) return; } catch { /* wait for startup */ }
+      try { if ((await fetch(`http://127.0.0.1:${port}/`)).ok) return; } catch {                        }
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     throw new Error(`Vite did not start on ${port}`);
@@ -33,7 +33,7 @@ const item = (id = "API-SOS-01") => ({ id, residentId: "API-RESIDENT-01", state:
   createdAt: "2026-11-07T01:00:00Z", updatedAt: "2026-11-07T02:00:00Z" });
 
 async function open(port = 5175, path = "/admin/sos", overrides = {}, session = "ADMIN") {
-  // The QA container's outbound proxy uses a private CA. This applies only to this isolated fixture browser.
+
   const context = await browser.newContext({ viewport: { width: 1600, height: 1050 }, timezoneId: "Asia/Ho_Chi_Minh", ignoreHTTPSErrors: true });
   if (session) await context.addInitScript(role => {
     localStorage.setItem("floodguard_token", "synthetic-ui-fixture-not-a-backend-token");

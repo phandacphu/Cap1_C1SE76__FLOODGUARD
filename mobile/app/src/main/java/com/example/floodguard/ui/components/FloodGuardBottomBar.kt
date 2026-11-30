@@ -81,9 +81,9 @@ fun FloodGuardBottomBar(
             }
         )
 
-        // =========================
-        // SOS CENTER
-        // =========================
+
+
+
 
         Column(
             modifier = Modifier.clickable {

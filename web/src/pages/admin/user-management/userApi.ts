@@ -1,32 +1,32 @@
-// File: web/src/pages/admin/user-management/userApi.ts
-// CCF-123: Admin User Management API (GET /admin/users, PATCH /admin/users/:userId).
+
+
 
 import { API_URL } from "../../../api/authApi";
 
-/** Roles used by the Backend (lowercase). The Web's own ADMIN / RESCUE_STAFF format is never sent. */
+
 export type UserRole = "resident" | "rescue" | "admin";
 export const USER_ROLES: UserRole[] = ["resident", "rescue", "admin"];
 
-/** Account as returned by the Backend. Every field except `id` may be missing or null. */
+
 export interface User {
   id: string;
   fullName: string | null;
   email: string | null;
   phone: string | null;
-  /** Normally a UserRole; kept as a string so an unexpected value never crashes the UI. */
+
   role: string | null;
   isActive: boolean;
   createdAt: string | null;
   updatedAt: string | null;
 }
 
-/** Only these two fields may be sent in PATCH. */
+
 export interface UserPatch {
   role?: UserRole;
   isActive?: boolean;
 }
 
-/** API failure. status 0 = no response (offline / server asleep); -1 = response had the wrong shape. */
+
 export class UserApiError extends Error {
   status: number;
 
@@ -39,7 +39,7 @@ export class UserApiError extends Error {
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
 
-/** Turns one raw API item into a User, or null when it has no usable id. */
+
 export function normalizeUser(raw: unknown): User | null {
   if (typeof raw !== "object" || raw === null) return null;
   const r = raw as Record<string, unknown>;
@@ -58,7 +58,7 @@ export function normalizeUser(raw: unknown): User | null {
   };
 }
 
-const TIMEOUT_MS = 70_000; // Render free plan can take ~1 minute to wake up.
+const TIMEOUT_MS = 70_000;
 
 async function call(
   method: "GET" | "PATCH",
@@ -96,7 +96,7 @@ async function call(
   return json;
 }
 
-/** GET /admin/users. A 200 without `data.users` is an API-shape error, never "no users". */
+
 export async function fetchUsers(token: string): Promise<User[]> {
   const json = await call("GET", "/admin/users", token);
   const list = json?.data?.users;
@@ -106,7 +106,7 @@ export async function fetchUsers(token: string): Promise<User[]> {
   return list.map(normalizeUser).filter((u): u is User => u !== null);
 }
 
-/** GET /admin/users/:userId; never substitute a different account on a mismatched response. */
+
 export async function fetchUserDetail(token: string, id: string): Promise<User> {
   const json = await call("GET", `/admin/users/${encodeURIComponent(id)}`, token);
   const user = normalizeUser(json?.data?.user);
@@ -114,7 +114,7 @@ export async function fetchUserDetail(token: string, id: string): Promise<User> 
   return user;
 }
 
-/** PATCH /admin/users/:userId. Returns the updated user from `data.user`. */
+
 export async function patchUser(token: string, id: string, patch: UserPatch): Promise<User> {
   const json = await call("PATCH", `/admin/users/${encodeURIComponent(id)}`, token, patch);
   const user = normalizeUser(json?.data?.user);
@@ -122,7 +122,7 @@ export async function patchUser(token: string, id: string, patch: UserPatch): Pr
   return user;
 }
 
-/** Vietnamese message for a failed call (the Backend's own message is appended when it has one). */
+
 export function describeUserError(err: unknown, fallback: string): string {
   if (!(err instanceof UserApiError)) return err instanceof Error ? err.message : fallback;
   const detail = err.message ? ` (${err.message})` : "";

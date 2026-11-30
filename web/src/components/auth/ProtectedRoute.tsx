@@ -20,16 +20,16 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, ch
     );
   }
 
-  // 1. Chưa đăng nhập -> Chuyển hướng về trang /login[cite: 1]
+
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // 2. Không đúng quyền hạn -> Chuyển sang /unauthorized[cite: 1]
+
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return <Navigate to="/unauthorized" replace />;
   }
 
-  // 3. Đúng quyền -> Cho phép truy cập[cite: 1]
+
   return children ? <>{children}</> : <Outlet />;
 };

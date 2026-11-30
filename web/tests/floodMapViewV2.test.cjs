@@ -9,9 +9,9 @@ const area = {id:'AREA-1',name:'TEST AREA',areaType:'flood',source:null,descript
 const later = () => {let resolve; const promise=new Promise(r=>resolve=r); return {promise,resolve};};
 const tick = () => new Promise(r=>setImmediate(r));
 
-// Mount the actual exported map wrapper and its actual child component/hooks.
-// Only browser/Leaflet surfaces and the existing historical hook are replaced;
-// warning HTTP adapter, parser, resource hook and area service are real modules.
+
+
+
 function mount(fetchActive, embedded = true, role = 'RESCUE_STAFF') {
  let session={token:'TOKEN-A',user:{id:'RESCUE-A',role}}, slots=[], cursor=0, effects=[], tree, key;
  const calls=[],maps=[],popups=[];

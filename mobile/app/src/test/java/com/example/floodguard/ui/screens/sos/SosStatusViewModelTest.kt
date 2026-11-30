@@ -162,7 +162,7 @@ class SosStatusViewModelTest {
 
             vm.refresh()
 
-            // Dữ liệu vẫn còn trong lúc đang tải lại.
+
             assertTrue(vm.uiState.value.isLoading)
             assertEquals(original, vm.uiState.value.request)
 

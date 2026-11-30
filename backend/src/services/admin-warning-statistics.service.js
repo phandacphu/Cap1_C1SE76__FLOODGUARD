@@ -91,7 +91,7 @@ function normalizeStatisticsQuery(query = {}) {
 
   const keys = Object.keys(query);
 
-  // CCF-161: Support status and severity in addition to date range.
+
   if (keys.some((key) => !["from", "to", "status", "severity"].includes(key))) {
     throw invalidQuery("Only from, to, status and severity are supported");
   }
@@ -103,7 +103,7 @@ function normalizeStatisticsQuery(query = {}) {
     throw invalidQuery("from must not be later than to");
   }
 
-  // CCF-161: Validate status and severity filters.
+
   const { status, severity } = query;
 
   if (
@@ -126,7 +126,7 @@ function normalizeStatisticsQuery(query = {}) {
 async function getWarningSummaryStatisticsForAdmin(actorId, query = {}) {
   const { from, to, status, severity } = normalizeStatisticsQuery(query);
 
-  // Reuse the existing Admin authorization and Firestore read.
+
   const alerts = await listFloodAlertsForAdmin(actorId);
 
   const summary = {
@@ -144,7 +144,7 @@ async function getWarningSummaryStatisticsForAdmin(actorId, query = {}) {
   };
 
   for (const alert of alerts) {
-    // CCF-161: Apply status and severity filters.
+
     if (status !== undefined && alert.status !== status) {
       continue;
     }
@@ -153,7 +153,7 @@ async function getWarningSummaryStatisticsForAdmin(actorId, query = {}) {
       continue;
     }
 
-    // Keep the existing inclusive date-range filtering.
+
     if (from !== null || to !== null) {
       const createdAt = alert.createdAt ? Date.parse(alert.createdAt) : NaN;
 
@@ -170,7 +170,7 @@ async function getWarningSummaryStatisticsForAdmin(actorId, query = {}) {
       }
     }
 
-    // Count only warnings matching all supplied filters.
+
     summary.total++;
 
     if (SEVERITIES.includes(alert.severity)) {

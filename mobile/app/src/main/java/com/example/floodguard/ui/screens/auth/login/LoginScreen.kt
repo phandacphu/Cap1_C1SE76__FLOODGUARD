@@ -31,9 +31,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.floodguard.ui.screens.auth.openEmergencyDialer
 
 
-// =====================================================
-// FLOODGUARD COLORS
-// =====================================================
+
+
+
 
 private val FloodBackground = Color(0xFF031525)
 
@@ -61,9 +61,9 @@ private val EmergencyText = Color(0xFFFFB5B5)
 
 
 
-// =====================================================
-// LOGIN SCREEN
-// =====================================================
+
+
+
 
 @Composable
 fun LoginScreen(
@@ -106,9 +106,9 @@ fun LoginScreen(
                 )
         ) {
 
-            // =================================================
-            // HEADER
-            // =================================================
+
+
+
 
             Spacer(
                 modifier = Modifier.height(18.dp)
@@ -148,13 +148,13 @@ fun LoginScreen(
                 SystemChip()
             }
 
-            // =================================================
-            // AREA
-            // =================================================
 
-            // =================================================
-            // LOGO
-            // =================================================
+
+
+
+
+
+
 
             Spacer(
                 modifier = Modifier.height(24.dp)
@@ -170,9 +170,9 @@ fun LoginScreen(
                 modifier = Modifier.height(19.dp)
             )
 
-            // =================================================
-            // TITLE
-            // =================================================
+
+
+
 
             Text(
                 text = "CẢNH BÁO LŨ & CỨU HỘ",
@@ -196,9 +196,9 @@ fun LoginScreen(
                 )
             )
 
-            // =================================================
-            // LOGIN CARD
-            // =================================================
+
+
+
 
             Spacer(
                 modifier = Modifier.height(22.dp)
@@ -227,9 +227,9 @@ fun LoginScreen(
                 }
             )
 
-            // =================================================
-            // REGISTER
-            // =================================================
+
+
+
 
             Spacer(
                 modifier = Modifier.height(30.dp)
@@ -240,13 +240,13 @@ fun LoginScreen(
                     onRegisterClick
             )
 
-            // =================================================
-            // DEVELOPMENT INFORMATION
-            // =================================================
 
-            // =================================================
-            // CALL 114
-            // =================================================
+
+
+
+
+
+
 
             Spacer(
                 modifier = Modifier.height(17.dp)
@@ -265,9 +265,9 @@ fun LoginScreen(
                 )
             )
 
-            // =================================================
-            // FOOTER
-            // =================================================
+
+
+
 
             Spacer(
                 modifier = Modifier.height(30.dp)
@@ -281,9 +281,9 @@ fun LoginScreen(
 }
 
 
-// =====================================================
-// HEADER SYSTEM CHIP
-// =====================================================
+
+
+
 
 @Composable
 private fun SystemChip() {
@@ -312,9 +312,9 @@ private fun SystemChip() {
 }
 
 
-// =====================================================
-// AREA CHIP
-// =====================================================
+
+
+
 
 @Composable
 private fun AreaChip() {
@@ -357,9 +357,9 @@ private fun AreaChip() {
 }
 
 
-// =====================================================
-// LOGO
-// =====================================================
+
+
+
 
 @Composable
 private fun FloodGuardLogo(
@@ -391,9 +391,9 @@ private fun FloodGuardLogo(
 }
 
 
-// =====================================================
-// STATUS CHIP
-// =====================================================
+
+
+
 
 @Composable
 private fun SystemStatusChip(
@@ -450,9 +450,9 @@ private fun SystemStatusChip(
 }
 
 
-// =====================================================
-// LOGIN CARD
-// =====================================================
+
+
+
 
 @Composable
 private fun LoginCard(
@@ -509,9 +509,9 @@ private fun LoginCard(
                     20.sp
             )
 
-            // =================================================
-            // EMAIL
-            // =================================================
+
+
+
 
             Spacer(
                 modifier =
@@ -572,9 +572,9 @@ private fun LoginCard(
                 )
             }
 
-            // =================================================
-            // PASSWORD
-            // =================================================
+
+
+
 
             Spacer(
                 modifier =
@@ -702,18 +702,18 @@ private fun LoginCard(
                 )
             }
 
-            // =================================================
-            // REMEMBER + FORGOT PASSWORD
-            // =================================================
+
+
+
 
             Spacer(
                 modifier =
                     Modifier.height(7.dp)
             )
 
-            // =================================================
-            // LOGIN BUTTON
-            // =================================================
+
+
+
 
             Spacer(
                 modifier =
@@ -732,9 +732,9 @@ private fun LoginCard(
 }
 
 
-// =====================================================
-// LABEL
-// =====================================================
+
+
+
 
 @Composable
 private fun InputLabel(
@@ -757,9 +757,9 @@ private fun InputLabel(
 }
 
 
-// =====================================================
-// ERROR TEXT
-// =====================================================
+
+
+
 
 @Composable
 private fun ErrorText(
@@ -781,9 +781,9 @@ private fun ErrorText(
 }
 
 
-// =====================================================
-// TEXT FIELD COLORS
-// =====================================================
+
+
+
 
 @Composable
 private fun floodTextFieldColors() =
@@ -824,9 +824,9 @@ private fun floodTextFieldColors() =
     )
 
 
-// =====================================================
-// LOGIN BUTTON
-// =====================================================
+
+
+
 
 @Composable
 private fun LoginButton(
@@ -885,9 +885,9 @@ private fun LoginButton(
 }
 
 
-// =====================================================
-// REGISTER SECTION
-// =====================================================
+
+
+
 
 @Composable
 private fun RegisterSection(
@@ -932,9 +932,9 @@ private fun RegisterSection(
 }
 
 
-// =====================================================
-// DEVELOPMENT CARD
-// =====================================================
+
+
+
 
 @Composable
 private fun DevelopmentCard() {
@@ -1018,9 +1018,9 @@ private fun DevelopmentCard() {
 }
 
 
-// =====================================================
-// EMERGENCY 114
-// =====================================================
+
+
+
 
 @Composable
 private fun Emergency114Button(

@@ -89,7 +89,7 @@ internal fun RescueFloodWarningsV2ListScreen(
         onRefresh = viewModel::refreshList
     )
 
-    // Do not call API on every keystroke or recomposition.
+
     LaunchedEffect(viewModel, searchInput) {
         delay(350)
         if (viewModel.listState.value.query != searchInput) {

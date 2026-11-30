@@ -39,11 +39,11 @@ class NotificationDeviceApiException(
     val retryAfterMillis: Long? = null
 ) : Exception("Không thể cập nhật thiết bị (HTTP $httpStatus).")
 
-/*
- * Chỉ thực hiện request bằng snapshot đã nhận.
- * Coordinator sẽ kiểm tra generation trước/sau request,
- * xếp tuần tự thao tác và lưu body retry.
- */
+
+
+
+
+
 class NotificationDeviceRepository(
     private val api: NotificationDeviceApi
 ) {

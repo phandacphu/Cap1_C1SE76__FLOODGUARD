@@ -6,10 +6,10 @@ const AUDIT_WRITE_TIMEOUT_MS = 5000;
 
 function warnAuditFailure(code) {
   try {
-    // Never print log input, credentials or raw error details.
+
     console.warn(`[Audit] ${code}`);
   } catch {
-    // A console failure must not break the business operation.
+
   }
 }
 

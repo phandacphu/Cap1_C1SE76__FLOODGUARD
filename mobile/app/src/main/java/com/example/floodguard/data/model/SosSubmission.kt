@@ -14,8 +14,8 @@ enum class SosSubmissionPhase {
     REJECTED
 }
 
-// Giữ thông tin của một lần cầu cứu.
-// Không dùng data class để tránh toString làm lộ mã SMS.
+
+
 class SosSubmission(
     val request: CreateSosRequest,
     val capturedAtMillis: Long?,
@@ -65,8 +65,8 @@ object SosSubmissionCodec {
         "above_two_meters"
     )
 
-    // Chỉ gọi khi người dùng bắt đầu một yêu cầu mới.
-    // Retry, khôi phục màn hình và chuyển SMS dùng bản đã lưu.
+
+
     fun newSubmission(
         request: CreateSosRequest,
         capturedAtMillis: Long?,

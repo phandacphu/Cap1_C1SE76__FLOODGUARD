@@ -28,7 +28,7 @@ export default function AdminReportsUiScreen() {
     let cancelled = false;
     const allowed = () => !cancelled && current === generation.current;
     if (!token || locked) return;
-    // A new date range invalidates the previous SOS statistics; refresh errors retain the previous range only when unchanged.
+
     const sosRequest = fetchSosReport(token, range);
     const warningRequest = fetchWarningReport(token);
     const areaRequest = Promise.all([fetchFloodAreaReport(), fetchManagedAreaReport(token)])

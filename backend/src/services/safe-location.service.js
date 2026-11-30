@@ -35,7 +35,7 @@ async function getSafeLocations(query = {}) {
       );
     } catch (error) {
       if (error.code !== "INVALID_SAFE_LOCATION_DATA") throw error;
-      // Invalid legacy coordinates/records cannot become navigable public pins.
+
     }
   }
   return locations.sort(
@@ -63,13 +63,13 @@ async function getSafeLocationDetail(id, query = {}) {
   );
 }
 
-// Alias for existing callers; v2 never truncates by radius or type.
+
 async function getNearbySafeLocations(query = {}) {
   normalizeSafeLocationQuery(query, true);
   return getSafeLocations(query);
 }
 
-// Trusted fixtures only. Live writes must use the Admin API.
+
 async function createSafeLocation(input) {
   const data = normalizeSafeLocationData(input);
   const ref = db.collection(SAFE_LOCATIONS_COLLECTION).doc();
@@ -129,7 +129,7 @@ function normalizeOptionalString(value, fieldName) {
   return value.trim() || null;
 }
 
-// Legacy service helpers remain storage-only. The v2 API never exposes services.
+
 function normalizeSafeLocationServiceData(serviceData) {
   if (
     !serviceData ||

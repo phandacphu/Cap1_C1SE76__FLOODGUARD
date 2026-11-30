@@ -33,7 +33,7 @@ private fun JsonObject?.historyText(key: String): String? {
     return value.asString.trim().takeIf { it.isNotEmpty() }
 }
 
-/** Reject malformed geometry rather than drawing a misleading boundary. */
+
 internal fun parseRescueHistoryLayer(json: JsonObject, layer: String): RescueHistoryGeometry {
     require(json.get("type")?.asString == "FeatureCollection")
     val features = json.get("features")

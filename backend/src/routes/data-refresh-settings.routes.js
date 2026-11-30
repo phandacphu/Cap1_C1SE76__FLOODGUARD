@@ -30,7 +30,7 @@ function createDataRefreshSettingsRouter({ service }) {
     next();
   });
 
-  // This endpoint exposes only mode, interval and revision.
+
   router.get("/", async (req, res) => {
     try {
       const refreshSettings = await service.read();

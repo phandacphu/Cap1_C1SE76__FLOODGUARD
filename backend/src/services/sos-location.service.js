@@ -14,8 +14,8 @@ const {
   timestampMillis,
 } = require("./sos-contract");
 
-// Allow modest device clock skew; old offline samples cannot overwrite a
-// later capture. No route/GPS track is stored, only initial + latest position.
+
+
 const MAX_FUTURE_SKEW_MS = 120000;
 
 async function updateSosLocation(requestId, residentId, input) {
@@ -64,8 +64,8 @@ async function updateSosLocation(requestId, residentId, input) {
       );
     if (!ACTIVE_SOS_STATUSES.includes(request.status))
       throw sosError("SOS_NOT_ACTIVE", "SOS is no longer active", 409);
-    // First update must be captured after submission. Once device capture
-    // time exists, order by it rather than network arrival time.
+
+
     const previous = timestampMillis(
       request.locationCapturedAt ?? request.createdAt,
     );
