@@ -87,7 +87,7 @@ async function authorizeAdmin(actorId) {
 }
 
 function normalizeClientTimestamp(value, fieldName) {
-  // Require an explicit UTC timestamp from the client.
+
   const match =
     typeof value === "string"
       ? /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?Z$/.exec(value)
@@ -105,8 +105,8 @@ function normalizeClientTimestamp(value, fieldName) {
 
   const date = new Date(canonical);
 
-  // Reject dates that JavaScript would normalize,
-  // such as February 30 or hour 24.
+
+
   if (Number.isNaN(date.getTime()) || date.toISOString() !== canonical) {
     throw alertError(
       "INVALID_ADMIN_ALERT_DATA",
@@ -164,8 +164,8 @@ function normalizeAlertInput(data) {
   try {
     const normalized = normalizeFloodAlertData(data);
 
-    // Validate IDs even when they came from stored data
-    // while constructing a partial update.
+
+
     normalized.areaId = normalizeDocumentId(normalized.areaId);
 
     return normalized;
@@ -270,7 +270,7 @@ async function createFloodAlertForAdmin(actorId, body) {
 
   const areaRef = db.collection(FLOOD_AREAS_COLLECTION).doc(data.areaId);
 
-  // Allocate once, outside the retryable callback.
+
   const alertRef = db.collection(FLOOD_ALERTS_COLLECTION).doc();
 
   const notificationRevision = randomUUID();
@@ -282,7 +282,7 @@ async function createFloodAlertForAdmin(actorId, body) {
     const areaDoc = await transaction.get(areaRef);
     ensureAreaExists(areaDoc);
 
-    // All reads are completed before writing.
+
     transaction.create(alertRef, {
       ...data,
       notificationRevision,
@@ -346,8 +346,8 @@ async function updateFloodAlertForAdmin(actorId, alertId, body) {
       }
     }
 
-    // Validate the entire result, including the
-    // relationship between startAt and endAt.
+
+
     const normalized = normalizeAlertInput(merged);
 
     const areaRef = db
@@ -379,7 +379,7 @@ async function updateFloodAlertForAdmin(actorId, alertId, body) {
       return [];
     }
 
-    // Preserve createdAt and unrelated stored fields.
+
     transaction.update(alertRef, {
       ...changes,
       notificationRevision,

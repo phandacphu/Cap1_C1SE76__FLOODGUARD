@@ -15,7 +15,7 @@ data class SafeLocationUiState(
     val selectedFilter: SafeLocationFilter = SafeLocationFilter.ALL,
     val errorMessage: String? = null,
 
-    // Thông tin GPS
+
     val currentAddress: String = "Chưa xác định vị trí",
     val latitude: Double? = null,
     val longitude: Double? = null,

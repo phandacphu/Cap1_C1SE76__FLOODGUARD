@@ -13,7 +13,7 @@ import { useRescueDetail } from './useRescueDetail';
 export function RescueSosDetail() {
   const { id } = useParams<{ id: string }>();
   const { token } = useAuth();
-  // Reset completion/note state on navigation and authentication changes.
+
   return <SosDetail key={JSON.stringify([id, token])} id={id} />;
 }
 

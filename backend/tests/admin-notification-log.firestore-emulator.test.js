@@ -112,7 +112,7 @@ async function runTests() {
 
     await batch.commit();
 
-    // Verify explicit response field selection even with extra stored fields.
+
     await logRefs[0].update({
       accessToken: "SECRET_TOKEN_DO_NOT_RETURN",
       payload: { body: "PRIVATE_PAYLOAD_DO_NOT_RETURN" },
@@ -307,7 +307,7 @@ async function runTests() {
     }
     pass("Invalid filters, repeated parameters and pagination rejected");
 
-    // Simulate database failure after normal admin authorization.
+
     const originalCollection = db.collection;
 
     db.collection = function (name) {

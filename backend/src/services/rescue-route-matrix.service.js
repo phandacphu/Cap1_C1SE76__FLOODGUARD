@@ -10,7 +10,7 @@ function serviceError(code, statusCode, message) {
   return Object.assign(new Error(message), { code, statusCode });
 }
 
-/** One driving-road matrix for a Rescue origin and at most 100 SOS locations. No Firestore writes. */
+
 function createRescueRouteMatrixService({
   fetchImplementation = (...args) => globalThis.fetch(...args),
   apiKeyProvider = () => process.env.ORS_API_KEY,
@@ -46,7 +46,7 @@ function createRescueRouteMatrixService({
     if (typeof apiKey !== "string" || !apiKey.trim()) {
       throw serviceError("ROUTES_NOT_CONFIGURED", 503, "Route distance is not configured");
     }
-    // Coalesce jitter at the origin without reusing a distance for a moved SOS.
+
     const key = JSON.stringify([rescueId, from.latitude.toFixed(3), from.longitude.toFixed(3),
       rows.map((row) => [row.requestId, row.destination.latitude, row.destination.longitude])]);
     const hit = cache.get(key);

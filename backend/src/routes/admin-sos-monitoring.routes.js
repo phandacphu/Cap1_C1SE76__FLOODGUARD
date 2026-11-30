@@ -16,7 +16,7 @@ router.use(authenticateToken, authorizeRoles("admin"));
 
 router.get("/", listAdminSosRequests);
 
-// CCF-158: Keep /summary before /:requestId.
+
 router.get("/summary", getAdminSosSummaryStatistics);
 
 router.get("/:requestId", getAdminSosRequestDetail);

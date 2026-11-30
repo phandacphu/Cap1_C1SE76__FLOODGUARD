@@ -12,7 +12,7 @@ interface Props {
   urgency: UrgencyLevel;
 }
 
-/** Urgency pill (Khẩn cấp / Cao / Trung bình / Thấp). */
+
 export function SosPriorityBadge({ urgency }: Props) {
   return (
     <span

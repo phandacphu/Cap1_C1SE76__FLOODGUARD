@@ -55,9 +55,9 @@ fun ProfileScreen(
             .background(Navy)
     ) {
 
-        // =====================================
-        // HEADER
-        // =====================================
+
+
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -95,9 +95,9 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
 
-            // =====================================
-            // THẺ TÀI KHOẢN
-            // =====================================
+
+
+
             ProfileCard {
                 Row(
                     verticalAlignment = Alignment.CenterVertically
@@ -134,9 +134,9 @@ fun ProfileScreen(
                 }
             }
 
-            // =====================================
-            // THÔNG TIN ĐỊNH DANH
-            // =====================================
+
+
+
             ProfileHeading("THÔNG TIN ĐỊNH DANH")
 
             ProfileCard {
@@ -145,9 +145,9 @@ fun ProfileScreen(
                 ProfileInfo("Số điện thoại", phone)
             }
 
-            // =====================================
-            // LỊCH SỬ YÊU CẦU SOS
-            // =====================================
+
+
+
             ProfileHeading("THÔNG TIN CỨU HỘ & NHẬT KÝ")
 
             ResidentProfileSosHistory(
@@ -182,9 +182,9 @@ fun ProfileScreen(
                 )
             }
 
-            // =====================================
-            // ĐĂNG XUẤT
-            // =====================================
+
+
+
             Button(
                 onClick = onLogoutClick,
                 modifier = Modifier.fillMaxWidth(),
@@ -218,9 +218,9 @@ fun ProfileScreen(
     }
 }
 
-// =====================================
-// PROFILE CARD
-// =====================================
+
+
+
 @Composable
 private fun ProfileCard(
     content: @Composable ColumnScope.() -> Unit
@@ -237,9 +237,9 @@ private fun ProfileCard(
     )
 }
 
-// =====================================
-// PROFILE HEADING
-// =====================================
+
+
+
 @Composable
 private fun ProfileHeading(
     title: String
@@ -252,9 +252,9 @@ private fun ProfileHeading(
     )
 }
 
-// =====================================
-// PROFILE INFO
-// =====================================
+
+
+
 @Composable
 private fun ProfileInfo(
     label: String,
@@ -277,9 +277,9 @@ private fun ProfileInfo(
     }
 }
 
-// =====================================
-// PROFILE MENU
-// =====================================
+
+
+
 @Composable
 private fun ProfileMenu(
     title: String,
@@ -310,9 +310,9 @@ private fun ProfileMenu(
     }
 }
 
-// =====================================
-// PROFILE SWITCH
-// =====================================
+
+
+
 @Composable
 private fun ProfileSwitch(
     title: String,

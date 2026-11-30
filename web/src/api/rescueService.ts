@@ -98,7 +98,7 @@ export const rescueService = {
     try {
       item = parseDirectSos(data.rescueRequest);
     } catch {
-      // HTTP 200 may follow a committed write even when its body is unusable.
+
       throw new RescueApiError('Phản hồi xác nhận không hợp lệ. Cần đọc lại SOS.', 502);
     }
     if (item.id !== id || item.state !== 'rescued' || item.status !== 'assisted') {
@@ -114,7 +114,7 @@ export interface CompletionResult {
   message: string;
 }
 
-/** Never repeat a write after an uncertain response or a concurrent completion. */
+
 export async function confirmRescued(id: string, note: string): Promise<CompletionResult> {
   try {
     const item = await rescueService.completeRequest(id, note);

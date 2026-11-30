@@ -13,7 +13,7 @@ export interface CombinedAreaSummary { total: number; flood: number; lowLying: n
 export interface SafeLocationSummary { total: number; byType: Record<SafeLocationType | "unclassified", number> }
 const days: Record<ReportRange, number> = { "7d": 7, "30d": 30, "90d": 90 };
 
-/** Inclusive window in Vietnam time; to = current instant, from = start of VN calendar day. */
+
 export function reportWindow(range: ReportRange, now = new Date()): { from: string; to: string } {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit",
@@ -45,7 +45,7 @@ export async function fetchWarningReport(token: string): Promise<WarningSummary>
   return parseWarningSummary(await apiGet<unknown>("/admin/flood-alerts/summary", token));
 }
 
-/** Counts GeoJSON features, not independent polygons or confirmed flood extents. */
+
 export async function fetchFloodAreaReport(): Promise<FloodAreaSummary> {
   const [history, radar] = await Promise.all([fetchHistoricalAreas(), fetchHistoricalRadar()]);
   const historicalFlood = history.features.length;
@@ -67,12 +67,12 @@ export function parseManagedAreaSummary(value: unknown): ManagedAreaSummary {
   return { total: summary.total, flood: counts.flood, lowLying: counts.low_lying, unclassified: counts.unclassified };
 }
 
-/** Admin-managed areas across all dates, separate from public history and radar map layers. */
+
 export async function fetchManagedAreaReport(token: string): Promise<ManagedAreaSummary> {
   return parseManagedAreaSummary(await apiGet<unknown>("/admin/flood-areas/summary", token));
 }
 
-/** Counts records from independent sources. Unclassified Admin areas are excluded. */
+
 export function combineAreaReports(history: FloodAreaSummary, managed: ManagedAreaSummary): CombinedAreaSummary {
   const flood = history.historicalFlood + managed.flood;
   const lowLying = history.radarCandidates + managed.lowLying;

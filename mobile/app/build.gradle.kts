@@ -67,9 +67,9 @@ dependencies {
         )
     )
 
-    // =========================
-    // COMPOSE
-    // =========================
+
+
+
 
     implementation(
         libs.androidx.activity.compose
@@ -92,9 +92,9 @@ dependencies {
     )
 
 
-    // =========================
-    // ANDROID CORE
-    // =========================
+
+
+
 
     implementation(
         libs.androidx.core.ktx
@@ -105,45 +105,45 @@ dependencies {
     )
 
 
-    // =========================
-    // MATERIAL ICONS
-    // =========================
+
+
+
 
     implementation(
         "androidx.compose.material:material-icons-extended"
     )
 
 
-    // =========================
-    // VIEWMODEL
-    // =========================
+
+
+
 
     implementation(
         "androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0"
     )
 
 
-    // =========================
-    // LIFECYCLE COMPOSE
-    // =========================
+
+
+
 
     implementation(
         "androidx.lifecycle:lifecycle-runtime-compose:2.11.0"
     )
 
 
-    // =========================
-    // NAVIGATION
-    // =========================
+
+
+
 
     implementation(
         "androidx.navigation:navigation-compose:2.9.5"
     )
 
 
-    // =========================
-    // RETROFIT - CALL API
-    // =========================
+
+
+
 
     implementation(
         "com.squareup.retrofit2:retrofit:2.11.0"
@@ -154,9 +154,9 @@ dependencies {
     )
 
 
-    // =========================
-    // OKHTTP
-    // =========================
+
+
+
 
     implementation(
         "com.squareup.okhttp3:okhttp:4.12.0"
@@ -167,16 +167,16 @@ dependencies {
     )
 
 
-    // =========================
-    // DATASTORE - SAVE TOKEN
-    // =========================
+
+
+
 
     implementation(
         "androidx.datastore:datastore-preferences:1.1.7"
     )
-    // =========================
-    // GOOGLE MAPS
-    // =========================
+
+
+
 
     implementation(
         libs.maps.compose
@@ -185,9 +185,9 @@ dependencies {
         libs.play.services.location
     )
 
-    // =========================
-    // COROUTINES - GOOGLE PLAY SERVICES
-    // =========================
+
+
+
 
     implementation(
         "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2"
@@ -200,9 +200,9 @@ dependencies {
     implementation("androidx.work:work-runtime:2.12.0")
 
 
-    // =========================
-    // TEST
-    // =========================
+
+
+
 
     testImplementation(
         libs.junit

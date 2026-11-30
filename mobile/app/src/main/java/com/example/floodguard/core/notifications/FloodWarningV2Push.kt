@@ -67,7 +67,7 @@ class FloodWarningV2Push private constructor(
                 require(title.toByteArray(Charsets.UTF_8).size <= 600)
                 require(body.toByteArray(Charsets.UTF_8).size <= 2000)
 
-                // Control chỉ dùng hủy/đồng bộ, có thể không có nội dung hiển thị.
+
                 if (kind != FloodWarningV2PushKind.DEACTIVATED) {
                     require(title.isNotBlank())
                     require(body.isNotBlank())
@@ -92,7 +92,7 @@ class FloodWarningV2Push private constructor(
                     )
                 )
             } catch (_: Exception) {
-                // Không đưa payload hoặc thông tin thiết bị vào lỗi/log.
+
                 Result.failure(
                     IllegalArgumentException(
                         "Payload FCM V2 không hợp lệ."

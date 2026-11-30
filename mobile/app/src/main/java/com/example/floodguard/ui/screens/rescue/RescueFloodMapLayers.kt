@@ -54,9 +54,9 @@ internal data class RescueFloodMapLayers(
     val legacyFormatCount: Int = 0
 )
 
-/** Validate before LatLng construction: the SDK normalizes out-of-range values.
- * Never silently delete a bad vertex and draw a different boundary.
- */
+
+
+
 internal fun buildRescueFloodMapLayers(items: List<FloodAreaDto?>): RescueFloodMapLayers {
     val ids = mutableSetOf<String>()
     var unclassifiedCount = 0
@@ -68,8 +68,8 @@ internal fun buildRescueFloodMapLayers(items: List<FloodAreaDto?>): RescueFloodM
         val areaType = RescueAreaType.from(area.areaType)
         if (areaType == null) {
             unclassifiedCount++
-            // Inspect obsolete fields only to explain a server contract mismatch.
-            // Never use them to choose an area category or its color.
+
+
             if (area.areaType == null &&
                 (!area.status.isNullOrBlank() || !area.severity.isNullOrBlank())) {
                 legacyFormatCount++
@@ -112,7 +112,7 @@ internal fun buildRescueFloodMapLayers(items: List<FloodAreaDto?>): RescueFloodM
     )
 }
 
-/** Only associate an alert with its referenced area; never infer from proximity. */
+
 internal fun rescueWarningsForArea(
     warnings: List<FloodAlertDto>,
     areaId: String

@@ -22,13 +22,13 @@ const adminSosMonitoringRoutes = require("./routes/admin-sos-monitoring.routes")
 const floodWarningSubscriptionRoutes = require("./routes/flood-warning-subscription.routes");
 const adminNotificationLogRoutes = require("./routes/admin-notification-log.routes");
 
-// Middleware
+
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
 
-// Health check
+
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,

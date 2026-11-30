@@ -18,7 +18,7 @@ export const ZONE_LABELS: Record<ZoneGroup, string> = {
   historical_flood: "Ngập lịch sử",
   low_lying: "Vùng trũng",
 };
-// Preserve existing agreed colors; dashed historical outlines distinguish it from low-lying red.
+
 export const ZONE_COLORS: Record<ZoneGroup, string> = {
   current_flood: AREA_TYPE_COLOR.flood,
   historical_flood: AREA_TYPE_COLOR.low_lying,
@@ -229,7 +229,7 @@ export interface RescueWarningSource {
   zones(signal: AbortSignal): Promise<ZoneBundle>;
 }
 
-/** Shared metadata for the existing map popup and the accessible region details. */
+
 export function zoneMetadataRows(
   z: ZoneProperties,
 ): { label: string; value: string }[] {

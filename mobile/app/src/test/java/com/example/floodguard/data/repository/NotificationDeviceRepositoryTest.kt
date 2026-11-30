@@ -25,7 +25,7 @@ class NotificationDeviceRepositoryTest {
     private val bindingId = UUID.randomUUID().toString()
     private val registrationId = UUID.randomUUID().toString()
 
-    // Chỉ dùng với MockWebServer, không gửi tới Backend thật.
+
     private val identity = NotificationInstallationIdentity(
         installationId,
         "A".repeat(64)

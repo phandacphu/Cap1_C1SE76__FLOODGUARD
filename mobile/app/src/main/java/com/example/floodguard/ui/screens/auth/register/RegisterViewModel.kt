@@ -43,9 +43,9 @@ class RegisterViewModel(
     val uiState: StateFlow<RegisterUiState> =
         _uiState.asStateFlow()
 
-    // ============================
-    // FULL NAME
-    // ============================
+
+
+
 
     fun onFullNameChange(value: String) {
 
@@ -57,9 +57,9 @@ class RegisterViewModel(
             )
     }
 
-    // ============================
-    // PHONE
-    // ============================
+
+
+
 
     fun onPhoneChange(value: String) {
 
@@ -76,9 +76,9 @@ class RegisterViewModel(
             )
     }
 
-    // ============================
-    // EMAIL
-    // ============================
+
+
+
 
     fun onEmailChange(value: String) {
 
@@ -90,9 +90,9 @@ class RegisterViewModel(
             )
     }
 
-    // ============================
-    // PASSWORD
-    // ============================
+
+
+
 
     fun onPasswordChange(value: String) {
 
@@ -105,9 +105,9 @@ class RegisterViewModel(
             )
     }
 
-    // ============================
-    // CONFIRM PASSWORD
-    // ============================
+
+
+
 
     fun onConfirmPasswordChange(value: String) {
 
@@ -119,9 +119,9 @@ class RegisterViewModel(
             )
     }
 
-    // ============================
-    // PASSWORD VISIBILITY
-    // ============================
+
+
+
 
     fun togglePasswordVisibility() {
 
@@ -141,9 +141,9 @@ class RegisterViewModel(
             )
     }
 
-    // ============================
-    // GPS CHECKBOX
-    // ============================
+
+
+
 
     fun onGpsAcceptedChange(value: Boolean) {
 
@@ -153,9 +153,9 @@ class RegisterViewModel(
             )
     }
 
-    // ============================
-    // VALIDATION
-    // ============================
+
+
+
 
     fun validateForm(): Boolean {
 
@@ -167,7 +167,7 @@ class RegisterViewModel(
         var passwordError: String? = null
         var confirmPasswordError: String? = null
 
-        // FULL NAME
+
 
         if (currentState.fullName.trim().isEmpty()) {
 
@@ -175,7 +175,7 @@ class RegisterViewModel(
                 "Vui lòng nhập họ và tên"
         }
 
-        // PHONE
+
 
         if (currentState.phone.isBlank()) {
 
@@ -192,7 +192,7 @@ class RegisterViewModel(
                 "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0"
         }
 
-        // EMAIL
+
 
         if (currentState.email.trim().isEmpty()) {
 
@@ -209,7 +209,7 @@ class RegisterViewModel(
                 "Email không đúng định dạng"
         }
 
-        // PASSWORD
+
 
         if (currentState.password.isEmpty()) {
 
@@ -224,7 +224,7 @@ class RegisterViewModel(
                 "Mật khẩu phải có ít nhất 8 ký tự"
         }
 
-        // CONFIRM PASSWORD
+
 
         if (currentState.confirmPassword.isEmpty()) {
 
@@ -240,7 +240,7 @@ class RegisterViewModel(
                 "Mật khẩu xác nhận không khớp"
         }
 
-        // UPDATE UI STATE
+
 
         _uiState.value =
             currentState.copy(
@@ -258,9 +258,9 @@ class RegisterViewModel(
                 confirmPasswordError == null
     }
 
-    // ============================
-    // REGISTER API
-    // ============================
+
+
+
 
     fun register() {
 
@@ -317,9 +317,9 @@ class RegisterViewModel(
         }
     }
 
-    // ============================
-    // RESET SUCCESS
-    // ============================
+
+
+
 
     fun resetSuccess() {
 
@@ -329,9 +329,9 @@ class RegisterViewModel(
             )
     }
 
-    // ============================
-    // CLEAR ERROR
-    // ============================
+
+
+
 
     fun clearError() {
 

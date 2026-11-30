@@ -44,8 +44,8 @@ internal class DataRefreshPolicy(
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            // Keep the last confirmed interval.
-            // Before any successful read, use normal/30 seconds.
+
+
         }
 
         nextCheckAt = clock() + currentInterval

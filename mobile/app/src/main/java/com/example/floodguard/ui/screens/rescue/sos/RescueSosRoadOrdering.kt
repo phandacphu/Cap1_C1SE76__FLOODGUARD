@@ -13,7 +13,7 @@ import com.example.floodguard.ui.screens.rescue.RescueMapLocationController
 import kotlinx.coroutines.CancellationException
 import kotlin.math.roundToInt
 
-/** Distances are road distances from ORS Matrix, never straight-line estimates. */
+
 internal data class RescueSosRoadOrdering(
     val items: List<RescueSos>,
     val distances: Map<String, Int?>? = null,
@@ -51,8 +51,8 @@ internal fun rememberRescueSosRoadOrdering(
     var fetch by remember(repository) { mutableStateOf(RoadSortFetch()) }
     val lastRoadAttemptRetry = remember(repository) { intArrayOf(-1) }
 
-    // Calculate once per screen session, then only on explicit retry.
-    // Coordinate changes invalidate displayed results without calling ORS.
+
+
     LaunchedEffect(key, retry, repository, filter) {
         if (key == null || fix == null || repository == null) return@LaunchedEffect
         if (lastRoadAttemptRetry[0] == retry) return@LaunchedEffect
@@ -77,8 +77,8 @@ internal fun rememberRescueSosRoadOrdering(
 
     if (items.isEmpty()) return RescueSosRoadOrdering(items = items)
     if (fix == null || repository == null) {
-        // Display a previously successful sort ONLY for the same SOS coordinates and
-        // session GPS fix; never call Matrix with a stale location.
+
+
         val last = location?.state?.lastKnownFix
         val staleGpsKey = last?.let { "${(it.latitude * 1000).roundToInt()}:${(it.longitude * 1000).roundToInt()}" }
         val staleKey = if (last != null) "$staleGpsKey|$listKey" else null
@@ -102,9 +102,9 @@ internal fun rememberRescueSosRoadOrdering(
     val active = fetch.takeIf { it.key == key }
     val distances = active?.distances
     if (distances != null) {
-        // Kotlin's sortedWith is stable: equal/unknown road distances retain server order.
+
         val ordered = items.sortedWith(compareBy<RescueSos> { distances[it.id] ?: Int.MAX_VALUE })
-        // Success is evident from the per-SOS km figures. Avoid a 3-line status banner.
+
         return RescueSosRoadOrdering(items = ordered, distances = distances)
     }
     if (active?.error != null) {

@@ -146,9 +146,9 @@ async function getRescueAssignmentByRequestId(requestId) {
   return getRescueAssignmentById(requestId);
 }
 
-// Internal data helper.
-// The public accept API uses its own transaction to also
-// update the SOS and create status history.
+
+
+
 async function createRescueAssignment(assignmentData) {
   const data =
     normalizeRescueAssignmentData(assignmentData);
@@ -205,9 +205,9 @@ async function createRescueAssignment(assignmentData) {
   return getRescueAssignmentById(data.requestId);
 }
 
-// Internal data helper, not an authorization boundary.
-// Callers must authorize the acting user before calling it.
-// Reassignment is deliberately not supported here.
+
+
+
 async function setRescueAssignmentById(
   assignmentId,
   assignmentData,
@@ -285,8 +285,8 @@ async function setRescueAssignmentById(
     const staffDoc = await transaction.get(staffRef);
     ensureActiveRescueStaff(staffDoc);
 
-    // Preserve recipient, request ID, original assignedAt,
-    // and any additional fields already stored.
+
+
     transaction.update(assignmentRef, {
       status: data.status,
       note: data.note,

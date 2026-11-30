@@ -46,12 +46,12 @@ function getRetryDelayMs(failureCount) {
 }
 
 async function deliverNotification(notificationId, provider = null) {
-  // 1. Validate notification ID.
+
   if (!isValidNotificationId(notificationId)) {
     throw new Error("Invalid notification ID");
   }
 
-  // 2. Never send without an explicitly configured provider.
+
   if (provider === null) {
     return {
       attempted: false,
@@ -71,7 +71,7 @@ async function deliverNotification(notificationId, provider = null) {
   const leaseId = randomUUID();
   const nowMs = Date.now();
 
-  // 3. Claim notification atomically using Firestore Transaction.
+
   const claim = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(notificationRef);
 
@@ -84,7 +84,7 @@ async function deliverNotification(notificationId, provider = null) {
 
     const data = snapshot.data();
 
-    // A sent notification must not be sent again.
+
     if (data.deliveryStatus === "sent") {
       return {
         claimed: false,
@@ -92,7 +92,7 @@ async function deliverNotification(notificationId, provider = null) {
       };
     }
 
-    // Never resend if the previous outcome is unknown.
+
     if (
       data.deliveryOutcomeUnknown === true ||
       data.deliveryRequiresReconciliation === true
@@ -103,7 +103,7 @@ async function deliverNotification(notificationId, provider = null) {
       };
     }
 
-    // Only pending and failed notifications may be delivered.
+
     if (data.deliveryStatus !== "pending" && data.deliveryStatus !== "failed") {
       return {
         claimed: false,
@@ -116,8 +116,8 @@ async function deliverNotification(notificationId, provider = null) {
         ? data.retryCount
         : 0;
 
-    // Stop after reaching the maximum attempts.
-    // Also mark older exhausted notifications as final failures.
+
+
     if (failureCount >= MAX_DELIVERY_ATTEMPTS) {
       if (data.deliveryFinalFailure !== true) {
         transaction.update(notificationRef, {
@@ -145,7 +145,7 @@ async function deliverNotification(notificationId, provider = null) {
       };
     }
 
-    // Prevent concurrent workers from delivering the same item.
+
     if (data.deliveryLeaseUntil?.toMillis?.() > nowMs) {
       return {
         claimed: false,
@@ -153,8 +153,8 @@ async function deliverNotification(notificationId, provider = null) {
       };
     }
 
-    // An expired lease does not prove the previous send failed.
-    // The process may have stopped after provider acceptance.
+
+
     if (data.deliveryLeaseId) {
       stageNotificationDeliveryLog(
         transaction,
@@ -188,7 +188,7 @@ async function deliverNotification(notificationId, provider = null) {
       };
     }
 
-    // Failed notification must wait until its scheduled retry time.
+
     if (data.nextRetryAt?.toMillis?.() > nowMs) {
       return {
         claimed: false,
@@ -196,7 +196,7 @@ async function deliverNotification(notificationId, provider = null) {
       };
     }
 
-    // Claim the notification for this worker.
+
     transaction.update(notificationRef, {
       deliveryLeaseId: leaseId,
       deliveryLeaseUntil: Timestamp.fromMillis(nowMs + DELIVERY_LEASE_MS),
@@ -213,7 +213,7 @@ async function deliverNotification(notificationId, provider = null) {
     };
   });
 
-  // 4. Return immediately when the notification cannot be claimed.
+
   if (!claim.claimed) {
     return {
       attempted: false,
@@ -222,13 +222,13 @@ async function deliverNotification(notificationId, provider = null) {
     };
   }
 
-  // 5. Send outside the Firestore Transaction.
+
   const sendResult = await sendNotificationViaTransport(
     claim.notification,
     provider,
   );
 
-  // 6. Persist the outcome only if this worker still owns the lease.
+
   const savedOutcome = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(notificationRef);
 
@@ -245,7 +245,7 @@ async function deliverNotification(notificationId, provider = null) {
     };
 
     if (sendResult.accepted) {
-      // CASE A: Provider confirmed acceptance.
+
       changes.deliveryStatus = "sent";
       changes.deliveryOutcomeUnknown = false;
       changes.deliveryRequiresReconciliation = false;
@@ -256,8 +256,8 @@ async function deliverNotification(notificationId, provider = null) {
       changes.lastDeliveryCode = "PROVIDER_ACCEPTED";
       changes.nextRetryAt = null;
     } else if (sendResult.outcomeUnknown === true) {
-      // CASE B: Provider may have accepted the notification.
-      // Stop automatic retries and require reconciliation.
+
+
       changes.deliveryStatus = "failed";
       changes.deliveryOutcomeUnknown = true;
       changes.deliveryRequiresReconciliation = true;
@@ -267,7 +267,7 @@ async function deliverNotification(notificationId, provider = null) {
       changes.retryCount = claim.failureCount + 1;
       changes.nextRetryAt = null;
     } else if (sendResult.attempted) {
-      // CASE C: A definite failure.
+
       const failureCount = claim.failureCount + 1;
       const permanent = sendResult.failureType === "permanent";
       const exhausted = failureCount >= MAX_DELIVERY_ATTEMPTS;
@@ -334,7 +334,7 @@ async function deliverNotification(notificationId, provider = null) {
     };
   });
 
-  // 7. Return both transport and persistence results.
+
   return {
     ...sendResult,
     ...savedOutcome,

@@ -18,7 +18,7 @@ function Camera({command,items,user}:{command:MapCommand|null;items:SafeLocation
     const positions=items.map(item=>[item.location.latitude,item.location.longitude] as [number,number]);
     if(user)positions.push([user.latitude,user.longitude]);
     if(positions.length)map.fitBounds(latLngBounds(positions),{padding:[35,35],maxZoom:15});
-    // Snapshot camera only on an explicit user command, never a data/GPS update.
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[command,map]);
   return null;

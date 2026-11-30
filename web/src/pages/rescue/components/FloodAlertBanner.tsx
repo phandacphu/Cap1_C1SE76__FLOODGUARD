@@ -4,7 +4,7 @@ import { WarningFeedback } from "../warnings/WarningFeedback";
 import { filterWarnings } from "../warnings/warningData";
 import "../warnings/rescueWarnings.css";
 
-/** Global V2 bulletins share the full published scope; never select by severity/area. */
+
 export function FloodAlertBanner() {
   const { list, source } = useWarnings();
   const active = filterWarnings(list.data ?? [], "active", "");

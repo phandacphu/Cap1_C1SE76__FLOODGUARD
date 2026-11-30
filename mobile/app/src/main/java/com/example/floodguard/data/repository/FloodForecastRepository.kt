@@ -82,8 +82,8 @@ class FloodForecastRepository(
                 )
             }
 
-            // dataAvailable=false vẫn là phản hồi hợp lệ.
-            // Giữ nguyên dữ liệu thời tiết và các giá trị null.
+
+
             Result.success(data)
 
         } catch (error: CancellationException) {

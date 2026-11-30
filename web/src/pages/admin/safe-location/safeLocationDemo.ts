@@ -16,11 +16,11 @@ const sample: SafeLocation[] = [
   },
 ];
 
-/**
- * Session-scoped, isolated source; NEVER touches the API or Firebase.
- * A tombstone is retained internally so delete mimics soft deletion, not hard deletion.
- * Passing [] allows isolated empty-state tests without a fake API or extra UI controls.
- */
+
+
+
+
+
 export function createSafeLocationDemo(seed: SafeLocation[] = sample): SafeLocationSource {
   let records = seed.map((item) => ({ item: { ...item, location: item.location ? { ...item.location } : null }, deleted: false }));
   return {

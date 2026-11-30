@@ -29,7 +29,7 @@ function testLogout() {
     throw new Error("JWT_SECRET is required for logout tests");
   }
 
-  // Missing token
+
   const missingTokenRequest = {
     headers: {},
   };
@@ -51,7 +51,7 @@ function testLogout() {
     "Authentication token is required",
   );
 
-  // Valid token
+
   const validToken = jwt.sign(
     {
       sub: "logout-test-user",
@@ -93,7 +93,7 @@ function testLogout() {
     "Logout successful",
   );
 
-  // Expired token
+
   const expiredToken = jwt.sign(
     {
       sub: "logout-test-user",

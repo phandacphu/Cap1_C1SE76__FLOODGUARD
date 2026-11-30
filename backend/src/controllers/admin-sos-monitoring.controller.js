@@ -90,7 +90,7 @@ async function getAdminSosRequestDetail(req, res) {
   }
 }
 
-// CCF-158: Summary statistics for Admin dashboard.
+
 async function getAdminSosSummaryStatistics(req, res) {
   try {
     if (!ensureAuthenticated(req, res)) return;

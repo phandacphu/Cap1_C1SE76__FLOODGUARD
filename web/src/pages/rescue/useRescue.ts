@@ -25,7 +25,7 @@ function replaceData<T>(_current: T | null, incoming: T): T {
   return incoming;
 }
 
-/** Poll serially; invalidate reads started before a write and refetch after it settles. */
+
 export function useSosResource<T>(
   key: string,
   load: (signal: AbortSignal) => Promise<T>,

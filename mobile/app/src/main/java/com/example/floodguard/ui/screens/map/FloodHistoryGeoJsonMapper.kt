@@ -29,7 +29,7 @@ internal fun parseHistoricalFloodPoints(
                 return@runCatching null
             }
 
-            // GeoJSON: [longitude, latitude]
+
             val longitude = coordinates[0].asDouble
             val latitude = coordinates[1].asDouble
 
@@ -138,7 +138,7 @@ internal fun parseHistoricalFloodPointsValidated(
                 return@runCatching null
             }
 
-            // GeoJSON: [longitude, latitude]
+
             val longitude = longitudeElement.asDouble
             val latitude = latitudeElement.asDouble
 
@@ -299,7 +299,7 @@ private fun readHistoricalRing(
         )
     }
 
-    // GeoJSON thường lặp lại điểm đầu ở cuối vòng.
+
     val normalized = if (
         points.size >= 2 &&
         points.first() == points.last()

@@ -12,7 +12,7 @@ function loadServiceAccount() {
   const encodedServiceAccount =
     process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
 
-  // Demo/deployed environment
+
   if (encodedServiceAccount) {
     try {
       const serviceAccountJson = Buffer.from(
@@ -28,7 +28,7 @@ function loadServiceAccount() {
     }
   }
 
-  // Local development environment
+
   const localServiceAccountPath = path.join(
     __dirname,
     "../../serviceAccountKey.json",

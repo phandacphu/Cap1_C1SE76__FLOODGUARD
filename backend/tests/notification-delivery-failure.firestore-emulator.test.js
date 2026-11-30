@@ -90,7 +90,7 @@ function rejectingProvider(properties) {
 
 async function runTests() {
   try {
-    // TEST 1: HTTP 429 schedules a retry.
+
     const rateLimitedId = await createSample();
     const rateLimitedProvider = rejectingProvider({
       statusCode: 429,
@@ -129,7 +129,7 @@ async function runTests() {
 
     console.log("PASS 1: 429 schedules retry and respects backoff");
 
-    // TEST 2: HTTP 500 can retry successfully.
+
     const serverErrorId = await createSample();
     const serverErrorProvider = rejectingProvider({
       statusCode: 500,
@@ -166,7 +166,7 @@ async function runTests() {
 
     console.log("PASS 2: 500 can recover on a later retry");
 
-    // TEST 3: Invalid device token is a permanent failure.
+
     const invalidTokenId = await createSample();
     const invalidTokenProvider = rejectingProvider({
       code: "INVALID_DEVICE_TOKEN",
@@ -195,7 +195,7 @@ async function runTests() {
 
     console.log("PASS 3: Invalid token stops automatic retries");
 
-    // TEST 4: Repeated transient failures stop at the limit.
+
     const exhaustedId = await createSample();
     const exhaustedProvider = rejectingProvider({
       statusCode: 500,
@@ -224,7 +224,7 @@ async function runTests() {
             afterAttempt + getRetryDelayMs(attempt),
         );
 
-        // Make the scheduled retry due without waiting in real time.
+
         await collection.doc(exhaustedId).update({
           nextRetryAt: Timestamp.fromMillis(Date.now() - 1000),
         });
@@ -248,7 +248,7 @@ async function runTests() {
 
     console.log("PASS 4: Exponential backoff stops at maximum attempts");
 
-    // TEST 5: Ambiguous network timeout requires reconciliation.
+
     const timeoutId = await createSample();
     const timeoutProvider = rejectingProvider({
       code: "ETIMEDOUT",
@@ -273,7 +273,7 @@ async function runTests() {
 
     console.log("PASS 5: Unknown timeout outcome blocks automatic resend");
 
-    // TEST 6: Logs retain safe codes without provider secrets.
+
     const expectations = [
       [rateLimitedId, "PROVIDER_RATE_LIMITED"],
       [serverErrorId, "PROVIDER_SERVER_ERROR"],

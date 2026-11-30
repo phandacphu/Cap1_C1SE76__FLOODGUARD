@@ -132,7 +132,7 @@ require.cache[auditPath] = {
         `users/${event.target.id}`,
       );
 
-      // Audit must run after the user update commits.
+
       assert.equal(saved.updatedAt, fixedTime);
 
       auditEvents.push(event);
@@ -150,7 +150,7 @@ const app = express();
 app.use(express.json());
 app.use("/api/admin/users", routes);
 
-// Return predictable JSON for malformed request bodies.
+
 app.use((error, req, res, next) => {
   if (error.type === "entity.parse.failed") {
     return res.status(400).json({
@@ -286,7 +286,7 @@ async function runTests() {
 
     reset();
 
-    // Authentication and JWT role checks on every endpoint.
+
     for (const [method, path, body] of [
       ["GET", "", undefined],
       ["GET", "/resident-1", undefined],
@@ -304,7 +304,7 @@ async function runTests() {
         method, path, tokenFor("rescue-1", "rescue"), 403, body,
       );
 
-      // A stale or forged role claim cannot override Firestore.
+
       await expectRejected(
         method, path, tokenFor("resident-1"), 403, body,
       );
@@ -347,7 +347,7 @@ async function runTests() {
       { role: "rescue" },
     );
 
-    // Only role and boolean isActive may be changed.
+
     for (const body of [
       {},
       [],
@@ -391,7 +391,7 @@ async function runTests() {
       { role: "resident" },
     );
 
-    // Update both allowed fields and preserve other stored data.
+
     const original = { ...records.get("users/resident-1") };
 
     const updated = await request(
@@ -426,7 +426,7 @@ async function runTests() {
       },
     });
 
-    // Repeating identical values must not produce another audit.
+
     const repeated = await request(
       "PATCH", "/resident-1", adminToken,
       { role: "rescue", isActive: false },
@@ -435,7 +435,7 @@ async function runTests() {
     assert.equal(repeated.status, 200);
     assert.equal(auditEvents.length, 1);
 
-    // A single-field update records only that field.
+
     const activated = await request(
       "PATCH", "/resident-1", adminToken,
       { isActive: true },
@@ -450,7 +450,7 @@ async function runTests() {
       ["isActive"],
     );
 
-    // Failed commit must leave user data unchanged and emit no audit.
+
     reset();
     failCommit = true;
 
@@ -467,7 +467,7 @@ async function runTests() {
       failCommit = false;
     }
 
-    // Best-effort audit failure must not undo a committed update.
+
     reset();
     failAudit = true;
 

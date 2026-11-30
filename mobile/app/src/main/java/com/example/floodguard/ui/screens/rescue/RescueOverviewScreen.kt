@@ -71,8 +71,8 @@ private val OverviewFont = FontFamily(
     Font(R.font.rescue_be_vietnam_bold, FontWeight.Bold)
 )
 
-// These are UI destinations, not registered navigation routes.
-// Enable each destination only after its Rescue route and role guard exist.
+
+
 enum class RescueOverviewDestination {
     MAP, SOS_LIST, SOS_NEW, SOS_RESCUED, SOS_IN_PROGRESS, MY_TASKS,
     MY_COMPLETED_TASKS, HISTORY, SAFE_LOCATIONS, WARNINGS
@@ -502,7 +502,7 @@ private fun OverviewLabel(
     )
 }
 
-// Preview fixtures are isolated from the production defaults above.
+
 @Preview(name = "Overview / Pending", widthDp = 390, heightDp = 844)
 @Composable
 private fun RescueOverviewPendingPreview() {

@@ -346,7 +346,7 @@ class NotificationBindingCoordinatorTest {
                 )
             ).getOrThrow()
 
-            // Worker đã claim khi tài khoản A còn hợp lệ.
+
             assertEquals(
                 FloodWarningPushDecision.CLAIMED,
                 receiptStore.claimForDisplay(accountA, push)
@@ -358,14 +358,14 @@ class NotificationBindingCoordinatorTest {
             var accountB: AuthenticatedSessionSnapshot? = null
 
             api.onDelete = {
-                // Hủy local phải xảy ra trước request DELETE.
+
                 assertEquals(1, cancellationCount)
                 assertFalse(manager.isCurrentSession(accountA))
 
                 assertFalse(requireNotNull(latePost).await())
                 assertEquals(0, postCount)
 
-                // Phiên mới xuất hiện trong khi logout cũ còn chờ Backend.
+
                 accountB = login(manager, "logout-race-b")
             }
 
@@ -375,7 +375,7 @@ class NotificationBindingCoordinatorTest {
                 onLocalSessionEnded = {
                     cancellationCount++
 
-                    // Worker tới bước post ngay sau khi hủy thông báo.
+
                     latePost = async(start = CoroutineStart.UNDISPATCHED) {
                         receiptStore.postClaimedIfCurrent(
                             session = accountA,
@@ -395,7 +395,7 @@ class NotificationBindingCoordinatorTest {
             assertEquals(0, postCount)
             assertTrue(manager.isCurrentSession(requireNotNull(accountB)))
 
-            // Logout phiên cũ không được gọi lại callback hủy.
+
             var staleCancellation = false
             val staleResult = coordinator.logout(
                 accountA,

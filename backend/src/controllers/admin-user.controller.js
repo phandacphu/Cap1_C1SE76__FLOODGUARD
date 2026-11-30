@@ -41,7 +41,7 @@ function handleAdminUserError(res, error) {
     });
   }
 
-  // Avoid printing user records or request bodies.
+
   console.error("Admin user operation failed");
 
   return res.status(500).json({

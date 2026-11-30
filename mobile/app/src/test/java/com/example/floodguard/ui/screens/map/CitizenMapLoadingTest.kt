@@ -645,8 +645,8 @@ private class FakeCitizenMapApis {
                 FloodHistoryResponse::class.java
             )
         }
-    } // Đóng object historyApi
-} // Đóng class FakeCitizenMapApis
+    }
+}
 
 
 private fun <T> citizenFixtureResponse(

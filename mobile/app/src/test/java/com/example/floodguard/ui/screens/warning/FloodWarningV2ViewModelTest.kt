@@ -102,7 +102,7 @@ class FloodWarningV2ViewModelTest {
             runCurrent()
             assertDataLoaded()
 
-            // Request cũ sẽ trả kết quả dù job đã bị cancel.
+
             api.delayNextEndpoint = endpoint
             refreshEndpoint()
             runCurrent()
@@ -112,7 +112,7 @@ class FloodWarningV2ViewModelTest {
                 model.clearAccount()
                 loadAll()
             } else {
-                // Request mới thay thế request cũ và thành công trước.
+
                 refreshEndpoint()
             }
 
@@ -239,13 +239,13 @@ class FloodWarningV2ViewModelTest {
                 runCurrent()
             }
 
-            // Backend đã tắt bản tin; worker phát tín hiệu refresh.
+
             api.inactive = true
             revisions.value = 1L
             runCurrent()
 
             if (paused) {
-                // Không tải lại khi màn hình chưa RESUMED.
+
                 assertEquals(
                     "active",
                     detailModel.detail.value.alert?.status
@@ -266,14 +266,14 @@ class FloodWarningV2ViewModelTest {
                 )
             }
 
-            // Detail giữ đúng ID và cập nhật sang trạng thái đã tắt.
+
             assertEquals("alert", detailModel.detail.value.requestedId)
             assertEquals(
                 "inactive",
                 detailModel.detail.value.alert?.status
             )
 
-            // Luồng phiên thực sự được nối với clearAccount().
+
             sessions.value = null
             runCurrent()
 
@@ -304,7 +304,7 @@ class FloodWarningV2ViewModelTest {
             ) {
                 delayed = true
 
-                // Mô phỏng transport không dừng ngay khi cancel.
+
                 withContext(NonCancellable) {
                     pendingCode.await()
                 }

@@ -1,8 +1,8 @@
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 
-// Only suites that replace Firebase with in-memory substitutes (or mock the
-// data service) before loading application modules. No production data writes.
+
+
 const suites = [
   "tests/flood-area.service.test.js",
   "tests/flood-area.controller.test.js",

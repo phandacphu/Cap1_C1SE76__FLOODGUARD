@@ -1,8 +1,8 @@
-/**
- * PR #134 browser interaction QA. HTTP FIXTURES ONLY. NO REQUESTS TO RENDER.
- * Uses an isolated Vite dev server at 5178 with API URL http://127.0.0.1:5999/api.
- * Requires Playwright and a Chromium install; never sends real credentials/data.
- */
+
+
+
+
+
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
@@ -21,7 +21,7 @@ const B = { ...A, id: "TEST-QA-B", name: "TEST ONLY - QA B", description: "Fixtu
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function ready() {
   for (let i = 0; i < 100; i++) {
-    try { if ((await fetch(`http://127.0.0.1:${port}/`)).ok) return; } catch { /* Vite boot */ }
+    try { if ((await fetch(`http://127.0.0.1:${port}/`)).ok) return; } catch {                 }
     await delay(100);
   }
   throw new Error(`Isolated Vite port ${port} did not start`);
@@ -33,7 +33,7 @@ async function open(initial = {}) {
     localStorage.setItem("floodguard_token", "TEST-ONLY-PLAYWRIGHT-NOT-REAL-JWT");
     localStorage.setItem("floodguard_user", JSON.stringify({ id: "TEST-ONLY", role: "ADMIN", fullName: "TEST ONLY QA" }));
   });
-  // Prevent noisy unrelated tile errors in offline fixture runs.
+
   await context.route(/https:\/\/.*\.tile\.openstreetmap\.org\/.*/, route => route.abort());
   const state = { rows: [structuredClone(A), structuredClone(B)], calls: [], listDelay: 0,
     detailStatus: 200, patchStatus: 200, deleteStatus: 200, postStatus: 201,

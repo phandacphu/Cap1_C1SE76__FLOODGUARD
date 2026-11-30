@@ -57,7 +57,7 @@ internal fun RescueSafeLocationDetailScreen(
 ) {
     val sharedState by viewModel.detailState.collectAsStateWithLifecycle()
     val listState by viewModel.listState.collectAsStateWithLifecycle()
-    // Never render detail from another navigation entry, even for the same ID.
+
     val state = if (
         sharedState.id == id && sharedState.ownerKey == ownerKey
     ) {
@@ -100,13 +100,13 @@ internal fun RescueSafeLocationDetailScreen(
         onBack = onBack
     )
 
-    // Runs once for this NavBackStackEntry, including a second visit to A.
+
     LaunchedEffect(id, ownerKey) {
         viewModel.openDetail(id, ownerKey)
         viewModel.onDetailGpsChanged(ownerKey, gps, fromLastKnown)
     }
 
-    // GPS changes from an exiting entry are ignored by the ViewModel.
+
     LaunchedEffect(id, ownerKey, gps, fromLastKnown) {
         viewModel.onDetailGpsChanged(ownerKey, gps, fromLastKnown)
     }
@@ -421,7 +421,7 @@ private fun openSafeLocationDirections(
         context.startActivity(googleMapsIntent)
         return
     } catch (_: Exception) {
-        // Google Maps is unavailable; fall back to a browser.
+
     }
 
     try {

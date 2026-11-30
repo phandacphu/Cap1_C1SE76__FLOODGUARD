@@ -85,7 +85,7 @@ class FloodWarningPushWorker(
                         TimeUnit.SECONDS
                     )
 
-            // Control được phép chạy offline để hủy local notification.
+
             if (!push.isDeactivation) {
                 builder.setConstraints(
                     Constraints.Builder()
@@ -279,7 +279,7 @@ class FloodWarningPushWorker(
             FloodWarningRefreshSignal.invalidate()
         }
 
-        // Không gọi retry sau khi đã claim để tự phát bù.
+
         return finish(
             if (posted) "LOCAL_POST_ACCEPTED" else "LOCAL_POST_SKIPPED"
         )

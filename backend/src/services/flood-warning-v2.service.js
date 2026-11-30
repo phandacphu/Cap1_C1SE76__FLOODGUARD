@@ -9,7 +9,7 @@ const COLLECTIONS = Object.freeze({ alerts: "flood_alerts", requests: "flood_war
   events: "flood_warning_v2_events", audit: "audit_logs" });
 const READ_ROLES = Object.freeze(["resident", "rescue", "admin"]);
 
-// The service has no implicit credentials: tests inject an isolated DB.
+
 function createFloodWarningV2Service({ db, zonesService = createWarningZonesService({ db }), onTrace = () => {} }) {
   const devices = createWarningDeviceService({ db, zonesService });
   const actorRef = (id) => db.collection("users").doc(c.documentId(id, "AUTH_REQUIRED", 401));
@@ -56,7 +56,7 @@ function createFloodWarningV2Service({ db, zonesService = createWarningZonesServ
     await authorize(actorId, ["admin"]);
     const requestId = c.requestId(key), data = c.createBody(body), bodyHash = c.hash(data);
     const requestRef = db.collection(COLLECTIONS.requests).doc(c.hash([actorId, requestId]));
-    // Allocate once outside retryable callbacks.
+
     const newRef = db.collection(COLLECTIONS.alerts).doc(), auditRef = db.collection(COLLECTIONS.audit).doc();
     const result = await db.runTransaction(async (tx) => {
       checkActor(await tx.get(actorRef(actorId)), ["admin"]);
@@ -79,7 +79,7 @@ function createFloodWarningV2Service({ db, zonesService = createWarningZonesServ
       audit(tx, auditRef, actorId, newRef.id, "create", ["title", "content", "status", "startAt"]);
       return { id: newRef.id, replayed: false };
     });
-    // Notify only after commit, never inside the retryable transaction callback.
+
     eventWork.notify(c.hash([result.id, "general"]));
     const floodAlert = c.clientAlert(await alertRef(result.id).get());
     traceSafely(onTrace, { stage: result.replayed ? "creation_replayed" : "alert_created",
@@ -141,7 +141,7 @@ function createFloodWarningV2Service({ db, zonesService = createWarningZonesServ
   async function zones(actorId) {
     await authorize(actorId, READ_ROLES);
     const result = await zonesService.load();
-    // Known records with bad/missing outlines still have useful names/diagnostics for the UI.
+
     if (result.coverage.status === "unavailable" && result.coverage.totalZones === 0) {
       throw c.warningError("ZONE_DATA_UNAVAILABLE", "No region data can currently be loaded", 503);
     }

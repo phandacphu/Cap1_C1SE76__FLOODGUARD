@@ -17,7 +17,7 @@ interface Props {
 const SELECT =
   "rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text focus:border-safe focus:outline-none";
 
-/** Search + filters of the SOS list (CCF-106, CCF-107). */
+
 export function SosFilterBar({
   search,
   status,

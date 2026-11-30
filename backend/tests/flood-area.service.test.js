@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-// Substitute Firestore before loading the service; no Firebase app or real writes.
+
 const records = new Map();
 let nextId = 0;
 const db = {

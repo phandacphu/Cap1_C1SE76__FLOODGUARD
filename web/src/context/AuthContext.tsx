@@ -7,7 +7,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  // Khởi tạo state trực tiếp từ localStorage để tránh cascading renders trong useEffect
+
   const [token, setToken] = useState<string | null>(() => {
     return localStorage.getItem("floodguard_token");
   });
@@ -26,7 +26,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     return null;
   });
 
-  // Khi khởi tạo đồng bộ từ localStorage thì không cần cờ chờ
+
   const isLoading = false;
 
   const login = (newToken: string, newUser: User) => {

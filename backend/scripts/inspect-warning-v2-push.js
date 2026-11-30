@@ -1,4 +1,4 @@
-// Deliberately read-only. No reset/retry operation, no token/GPS/user/credential output.
+
 require("dotenv").config({ quiet: true });
 async function main() {
   const id = process.argv[2];

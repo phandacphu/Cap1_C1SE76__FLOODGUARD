@@ -1,6 +1,6 @@
 import { API_URL } from "./authApi";
 
-/** An HTTP/network failure whose message is safe to show to the user. */
+
 export class ApiError extends Error {
   status: number;
 
@@ -10,9 +10,9 @@ export class ApiError extends Error {
   }
 }
 
-const TIMEOUT_MS = 70_000; // Render free plan can take ~1 minute to wake up.
+const TIMEOUT_MS = 70_000;
 
-/** GET `${API_URL}${path}` and return `response.data`. Throws ApiError on failure. */
+
 export async function apiGet<T>(path: string, token?: string | null): Promise<T> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);

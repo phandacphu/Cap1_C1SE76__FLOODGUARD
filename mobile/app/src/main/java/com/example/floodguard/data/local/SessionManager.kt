@@ -126,10 +126,10 @@ class SessionManager(
     suspend fun getGeneration(): Long =
         context.dataStore.data.first()[SESSION_GENERATION] ?: 0L
 
-    /*
-     * Giữ tương thích với code cũ.
-     * Luồng login mới phải dùng saveAuthenticatedSession().
-     */
+
+
+
+
     suspend fun saveToken(token: String) {
         context.dataStore.edit { preferences ->
             NotificationBindingStore.clear(preferences)
@@ -141,7 +141,7 @@ class SessionManager(
 
             clearSosSmsState(preferences)
 
-            // Chờ lưu xong thông tin tài khoản mới cho chuẩn bị SMS.
+
             preferences[SOS_SMS_LOGIN_PENDING] = true
 
             preferences[SOS_SMS_SESSION_ID] =
@@ -209,10 +209,10 @@ class SessionManager(
         }
     }
 
-    /*
-     * expectedGeneration được chốt TRƯỚC request login.
-     * Nếu logout/login khác đã thay phiên thì không lưu response cũ.
-     */
+
+
+
+
     suspend fun saveAuthenticatedSession(
         token: String,
         user: SessionUser,
@@ -251,10 +251,10 @@ class SessionManager(
         return saved
     }
 
-    /*
-     * Khôi phục cùng registration sau khi app khởi động lại.
-     * Phiên cũ chưa có registration được khởi tạo một lần.
-     */
+
+
+
+
     suspend fun getSessionSnapshot(): AuthenticatedSessionSnapshot? {
         var snapshot: AuthenticatedSessionSnapshot? = null
 
@@ -282,9 +282,9 @@ class SessionManager(
         return snapshot
     }
 
-    /*
-     * Chỉ kiểm tra; không tạo registration hoặc phục hồi phiên cũ.
-     */
+
+
+
     suspend fun isCurrentSession(
         snapshot: AuthenticatedSessionSnapshot
     ): Boolean {
@@ -299,10 +299,10 @@ class SessionManager(
                 current.user.role == snapshot.user.role
     }
 
-    /*
-     * Truyền expectedGeneration ở luồng logout.
-     * Không cho logout cũ xóa phiên mới.
-     */
+
+
+
+
 
     suspend fun clearSession(
         expectedGeneration: Long? = null
@@ -515,7 +515,7 @@ class SessionManager(
                 return@edit
             }
 
-            // Hỗ trợ tài khoản đã đăng nhập trước khi có tính năng SMS.
+
             val sessionId =
                 preferences[SOS_SMS_SESSION_ID]
                     ?: UUID.randomUUID().toString().also {
@@ -600,8 +600,8 @@ class SessionManager(
         return decodeSosSubmission(json)
     }
 
-    // Chỉ gọi từ thao tác xác nhận gửi của người dùng.
-    // Khôi phục màn hình/reconnect chỉ gọi getSosSubmission().
+
+
     suspend fun getOrCreateSosSubmission(
         sessionKey: SosSmsSessionKey,
         request: CreateSosRequest,
@@ -639,8 +639,8 @@ class SessionManager(
         }
     }
 
-    // Chỉ thay mã SMS từ cache của đúng phiên hiện tại.
-    // Giữ nguyên UUID, payload, GPS, thời điểm đo và phase.
+
+
     suspend fun refreshSosSubmissionCredential(
         sessionKey: SosSmsSessionKey,
         clientRequestId: String,
@@ -744,7 +744,7 @@ class SessionManager(
         }
     }
 
-    // Chỉ gọi sau khi đã nhận diện SOS trên Backend.
+
     suspend fun clearConfirmedSosSubmission(
         sessionKey: SosSmsSessionKey,
         clientRequestId: String
@@ -755,8 +755,8 @@ class SessionManager(
             onlyUnsent = false
         )
 
-    // Chỉ dùng khi người dùng chủ động bỏ bản chưa gửi
-    // hoặc bản đã bị từ chối rõ ràng.
+
+
     suspend fun discardUnsentSosSubmission(
         sessionKey: SosSmsSessionKey,
         clientRequestId: String
@@ -832,8 +832,8 @@ class SessionManager(
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            // Giữ dữ liệu lỗi để kiểm tra.
-            // Không coi như người dùng chưa từng gửi SOS.
+
+
             throw IllegalStateException(
                 "Bản gửi SOS đã lưu không hợp lệ. " +
                         "Không tự tạo yêu cầu mới; hãy kiểm tra lại."
@@ -880,8 +880,8 @@ class SessionManager(
             val candidateTime = candidate.capturedAtMillis
             val existingTime = existing?.capturedAtMillis
 
-            // Nếu đang dùng mẫu cache của thiết bị, giữ mẫu
-            // đã lưu khi mẫu đó có thời điểm mới hơn.
+
+
             val keepExisting =
                 fromCache &&
                         existing != null &&

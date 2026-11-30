@@ -210,7 +210,7 @@ function reset() {
     internalField: "must-not-be-returned",
   });
 
-  // Insert history in reverse chronological order.
+
   records.set("rescue_request_status_history/history-2", {
     requestId: "request-high",
     oldStatus: "submitted",
@@ -230,7 +230,7 @@ function reset() {
     changedAt: olderTime,
   });
 
-  // Unrelated history must not appear in request-high.
+
   records.set("rescue_request_status_history/history-other", {
     requestId: "request-low",
     oldStatus: null,
@@ -332,7 +332,7 @@ async function runTests() {
 
     reset();
 
-    // Missing, invalid and expired token.
+
     for (const path of ["", "/request-high"]) {
       await expectRejected(path, 401, null);
       await expectRejected(path, 401, "invalid-token");
@@ -343,7 +343,7 @@ async function runTests() {
       );
     }
 
-    // Check both middleware role and current Firestore role.
+
     for (const [id, role, expectedStatus] of [
       ["resident-1", "resident", 403],
       ["rescue-1", "rescue", 403],
@@ -369,7 +369,7 @@ async function runTests() {
       }
     }
 
-    // All residents' SOS and all statuses are visible to Admin.
+
     const list = await request();
 
     assert.equal(list.status, 200);
@@ -400,7 +400,7 @@ async function runTests() {
       );
     }
 
-    // Each supported status filter.
+
     for (const status of [
       "submitted",
       "received",
@@ -421,7 +421,7 @@ async function runTests() {
       );
     }
 
-    // SOS no longer accepts urgency filters or priority ordering.
+
     for (const query of ["?urgency=high", "?severity=critical", "?sort=priority"]) {
       await expectRejected(query, 400);
     }
@@ -447,7 +447,7 @@ async function runTests() {
       "request-high",
     );
 
-    // Invalid and unsupported query parameters.
+
     for (const query of [
       "?status=unknown",
       "?urgency=unknown",
@@ -464,7 +464,7 @@ async function runTests() {
       await expectRejected(query, 400);
     }
 
-    // Detail includes the matching assignment and ordered history.
+
     const detail = await request("/request-high");
 
     assert.equal(detail.status, 200);
@@ -504,7 +504,7 @@ async function runTests() {
       false,
     );
 
-    // Missing assignment and history have explicit empty values.
+
     const unassigned = await request("/request-assisted");
 
     assert.equal(unassigned.status, 200);
@@ -517,7 +517,7 @@ async function runTests() {
       [],
     );
 
-    // Missing SOS must not trigger reads of related collections.
+
     readCollections.length = 0;
     await expectRejected("/missing-request", 404);
 
@@ -533,7 +533,7 @@ async function runTests() {
     await expectRejected("/request-high?status=received", 400);
     await expectRejected("/bad%2Fid", 400);
 
-    // Invalid IDs at the service boundary.
+
     for (const id of ["", "bad/id", ".", "..", "x".repeat(1501)]) {
       await assert.rejects(
         () => getSosRequestDetailForAdmin("admin", id),
@@ -547,7 +547,7 @@ async function runTests() {
       (error) => error.code === "ADMIN_SOS_AUTH_REQUIRED",
     );
 
-    // No write endpoints exist under the Admin monitoring route.
+
     for (const [method, path, body] of [
       ["POST", "", {}],
       ["POST", "/request-high/accept", {}],
@@ -564,7 +564,7 @@ async function runTests() {
       assert.equal(result.status, 404);
     }
 
-    // Database failures return 500 without writes.
+
     const originalConsoleError = console.error;
     console.error = () => {};
 
@@ -583,7 +583,7 @@ async function runTests() {
       console.error = originalConsoleError;
     }
 
-    // Empty collection remains a successful empty list.
+
     for (const key of [...records.keys()]) {
       if (key.startsWith("rescue_requests/")) {
         records.delete(key);

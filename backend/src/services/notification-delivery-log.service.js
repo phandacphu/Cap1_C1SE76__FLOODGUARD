@@ -6,8 +6,8 @@ const NOTIFICATION_DELIVERY_LOGS_COLLECTION = "notification_delivery_logs";
 
 const ALLOWED_LOG_STATUSES = ["queued", "sent", "failed"];
 
-// Only fixed, reviewed codes may be persisted.
-// Never pass raw provider messages or error.code directly.
+
+
 const ALLOWED_RESPONSE_CODES = [
   "LOCAL_QUEUED",
   "PROVIDER_ACCEPTED",
@@ -67,7 +67,7 @@ function normalizeNotificationDeliveryLog(input) {
 
   let eventId = input.eventId;
 
-  // Older notifications may not have a business event ID.
+
   if (eventId === undefined || eventId === null) {
     eventId = `legacy:${hash(notificationId)}`;
   }
@@ -137,9 +137,9 @@ function buildNotificationDeliveryLogId(notificationId, entryKey) {
   return hash(JSON.stringify([normalizedId, entryKey.trim()]));
 }
 
-// Use the caller's transaction/batch so the log and state commit together.
-// entryKey must be stable across transaction retries:
-// "queued" for creation, or a delivery lease ID for an attempt outcome.
+
+
+
 function stageNotificationDeliveryLog(writer, input, entryKey) {
   const data = normalizeNotificationDeliveryLog(input);
 

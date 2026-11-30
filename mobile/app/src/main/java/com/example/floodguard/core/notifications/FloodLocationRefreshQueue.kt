@@ -11,7 +11,7 @@ internal class FloodLocationRefreshQueue {
 
     fun discardPending() {
         while (requests.tryReceive().isSuccess) {
-            // Các yêu cầu đang chờ được phục vụ bởi lượt sắp bắt đầu.
+
         }
     }
 

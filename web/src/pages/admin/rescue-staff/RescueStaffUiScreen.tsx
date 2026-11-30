@@ -11,7 +11,7 @@ const nameOf = (u: User) => u.fullName || u.email || u.phone || u.id;
 const dateOf = (v: string | null) => v && Number.isFinite(Date.parse(v))
   ? new Date(v).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "—";
 
-/** Account activation is different from on-duty/online status. */
+
 export default function RescueStaffUiScreen() {
   const { token, logout } = useAuth();
   const { users, error, loading, refresh } = useUserManagement();

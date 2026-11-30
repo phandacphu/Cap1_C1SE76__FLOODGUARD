@@ -20,14 +20,14 @@ data class ResidentSosEntryState(
     val error: String? = null
 )
 
-// Lần gọi hiện tại dừng trước createRemote().
-// Không có nghĩa các lần gửi trước đó chưa tới Backend.
+
+
 class ResidentSosNotPostedException(
     message: String,
     cause: Throwable? = null
 ) : Exception(message, cause)
 
-// Đã gọi createRemote(), nhưng chưa xác nhận được kết quả.
+
 class ResidentSosUncertainSubmissionException(
     message: String,
     cause: Throwable? = null
@@ -62,8 +62,8 @@ class ResidentSosSubmissionViewModel(
             return
         }
 
-        // Khi kiểm tra lại, giữ form đang mở để không làm
-        // màn hình bị tháo ra rồi dựng lại.
+
+
         _state.value = previous.copy(
             isChecking = true,
             error = null
@@ -125,8 +125,8 @@ class ResidentSosSubmissionViewModel(
                 )
             }
 
-            // Chỉ thao tác gửi do người dùng yêu cầu mới
-            // đi tới bước kiểm tra trước POST này.
+
+
             val beforeCreate = readActive()
             val checkError = beforeCreate.exceptionOrNull()
 
@@ -158,8 +158,8 @@ class ResidentSosSubmissionViewModel(
                 )
             }
 
-            // Giữ callback hiện có để tương thích với
-            // SendSosViewModel. Chính sách GPS sẽ nối ở bước sau.
+
+
             if (!isLocationFresh()) {
                 return notPosted(
                     "Vị trí GPS chưa đáp ứng điều kiện gửi. " +
@@ -199,8 +199,8 @@ class ResidentSosSubmissionViewModel(
                 return reconcileAfterUncertainResult(error)
             }
 
-            // HTTP 408 vẫn có thể xảy ra khi phía máy chủ
-            // chưa trả được kết quả xử lý.
+
+
             if (
                 error is ResidentSosApiException &&
                 error.statusCode in 400..499 &&
@@ -215,8 +215,8 @@ class ResidentSosSubmissionViewModel(
                 return Result.failure(error)
             }
 
-            // Mất mạng, 5xx, response không hợp lệ hoặc
-            // thiếu mã SOS: chỉ đối chiếu, không tự POST lại.
+
+
             return reconcileAfterUncertainResult(error)
         } finally {
             submitMutex.unlock()

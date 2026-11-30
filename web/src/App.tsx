@@ -30,13 +30,13 @@ import { RescueSosList } from './pages/rescue/RescueSosList';
 import { RescueSosDetail } from './pages/rescue/RescueSosDetail';
 import { FloodMapView } from './pages/map/FloodMapView';
 
-// Development-only, opt-in, stable for the lifetime of this loaded module.
-// No API fallback: a demo failure remains a demo failure.
+
+
 const warningSource = import.meta.env.DEV && import.meta.env.VITE_ADMIN_FLOOD_WARNING_MOCK === 'true'
   ? createFloodWarningDemo()
   : floodWarningApi;
 
-/** "/" sends a logged-in user to their dashboard and everybody else to the login page. */
+
 const RootRedirect: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
   return <Navigate to={isAuthenticated && user ? homePathForRole(user.role) : '/login'} replace />;
@@ -52,7 +52,7 @@ export const App: React.FC = () => {
           <Route path="/login" element={<Login />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
 
-          {/* Web Map Routes */}
+          {                    }
           <Route
             path="/map"
             element={

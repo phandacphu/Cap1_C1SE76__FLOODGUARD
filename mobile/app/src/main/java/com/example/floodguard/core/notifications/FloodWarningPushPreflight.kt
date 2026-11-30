@@ -82,7 +82,7 @@ class FloodWarningPushPreflight(
                 )
             }
 
-            // Đọc đúng ID, dùng JWT đã chụp của session.
+
             val detailResult = readAlert(session, push.alertId)
 
             var currentBinding = requireCurrentBinding(
@@ -91,7 +91,7 @@ class FloodWarningPushPreflight(
                 initialBinding.bindingId
             )
 
-            // 404/offline/lỗi API không được chuyển sang bản tin khác.
+
             val alert = detailResult.getOrThrow()
 
             if (push.requiresLocationEvaluation && session.user.role != "resident") {
@@ -111,7 +111,7 @@ class FloodWarningPushPreflight(
                     null
                 }
 
-            // GPS/token/session có thể thay đổi trong lúc chờ API.
+
             currentBinding = requireCurrentBinding(
                 session,
                 identity,

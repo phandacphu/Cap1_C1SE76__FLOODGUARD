@@ -3,11 +3,11 @@ import type { IconName } from "../ui/Icon";
 export interface NavItem {
   label: string;
   icon: IconName;
-  /** Route to open. Items without `to` are shown as "coming soon". */
+
   to?: string;
 }
 
-/** Admin sidebar (Figma: Admin Command C4I). Only finished screens have a route. */
+
 export const ADMIN_NAV: NavItem[] = [
   { label: "Tổng quan", icon: "dashboard", to: "/admin/dashboard" },
   { label: "Bản đồ trực quan", icon: "map", to: "/admin/historical-map" },
@@ -21,7 +21,7 @@ export const ADMIN_NAV: NavItem[] = [
   { label: "Cài đặt hệ thống", icon: "settings", to: "/admin/settings" },
 ];
 
-/** Rescue sidebar (Figma: Rescue Staff). Used by the Rescue screens. */
+
 export const RESCUE_NAV: NavItem[] = [
   { label: "Tổng quan cứu hộ", icon: "dashboard", to: "/rescue/dashboard" },
   { label: "Bản đồ trực quan", icon: "map", to: "/map" },

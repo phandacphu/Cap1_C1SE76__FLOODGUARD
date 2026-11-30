@@ -39,7 +39,7 @@ function startWarningV2EventWorker({ enabled = process.env.FLOOD_WARNING_V2_EVEN
   }
   const unsubscribe = signal.subscribe((eventId) => {
     if (stopped) return;
-    // Overflow is recovered by the periodic scan; hints never replace the queue.
+
     if (typeof eventId === "string" && eventIds.size < 20) eventIds.add(eventId);
     if (typeof eventId !== "string") wakeRequested = true;
     if (!inFlight) {

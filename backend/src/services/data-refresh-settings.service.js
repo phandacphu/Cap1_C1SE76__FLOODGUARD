@@ -104,7 +104,7 @@ function createDataRefreshSettingsService({
     const task = (async () => {
       const value = parseStored(await settingsRef.get());
 
-      // A read started before a completed change cannot replace its result.
+
       if (startedGeneration !== generation) return read();
 
       cache = { value, expiresAt: clock() + cacheMs };
@@ -157,8 +157,8 @@ function createDataRefreshSettingsService({
       return next;
     });
 
-    // Invalidate this process's cached read after the transaction commits.
-    // Other processes observe the change after their short cache expires.
+
+
     generation += 1;
     cache = null;
     inFlight = null;

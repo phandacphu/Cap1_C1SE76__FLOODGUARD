@@ -124,9 +124,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-// =====================================================
-// COLORS
-// =====================================================
+
+
+
 
 private val MapBackground = Color(0xFF06111F)
 private val MapHeader = Color(0xFF081522)
@@ -143,9 +143,9 @@ private val MapOrange = Color(0xFFFFA000)
 private val CitizenFloodColor = Color(0xFFE53935)
 private val CitizenLowLyingColor = Color(0xFFEF9A9A)
 
-// =====================================================
-// ROUTE
-// =====================================================
+
+
+
 
 private fun buildCitizenMapBounds(
     state: FloodMapUiState
@@ -211,7 +211,7 @@ private fun createHistoryPointIcon(
 
     val center = size / 2f
 
-    // Viền trắng
+
     paint.color = android.graphics.Color.WHITE
     canvas.drawCircle(
         center,
@@ -220,7 +220,7 @@ private fun createHistoryPointIcon(
         paint
     )
 
-    // Tâm đỏ
+
     paint.color = android.graphics.Color.rgb(229, 57, 53)
     canvas.drawCircle(
         center,
@@ -285,9 +285,9 @@ fun FloodMapRoute(
         )
 }
 
-// =====================================================
-// SCREEN
-// =====================================================
+
+
+
 
 @Composable
 fun FloodMapScreen(
@@ -379,12 +379,12 @@ fun FloodMapScreen(
                 modifier = Modifier.height(24.dp)
             )
 
-        } // Column chính
-    } // Scaffold
-} // FloodMapScreen
-// =====================================================
-// HEADER
-// =====================================================
+        }
+    }
+}
+
+
+
 
 @Composable
 private fun FloodMapHeader(
@@ -443,9 +443,9 @@ private fun FloodMapHeader(
     }
 }
 
-// =====================================================
-// GPS INFO
-// =====================================================
+
+
+
 
 @Composable
 private fun FloodGpsInfo() {
@@ -503,9 +503,9 @@ private fun FloodGpsInfo() {
     }
 }
 
-// =====================================================
-// LAYERS
-// =====================================================
+
+
+
 
 
 @Composable
@@ -554,9 +554,9 @@ private fun FloodLayerItem(
             )
     )
 }
-// =====================================================
-// GOOGLE MAP
-// =====================================================
+
+
+
 
 @SuppressLint("MissingPermission")
 @Composable
@@ -687,17 +687,17 @@ private fun FloodGoogleMap(
         mutableStateOf("Đang kiểm tra quyền vị trí...")
     }
 
-    // CCF-65: Trạng thái xử lý lỗi GPS
+
     var isGpsTimedOut by remember {
         mutableStateOf(false)
     }
 
-    // Tăng giá trị để khởi động lại phiên theo dõi GPS khi người dùng thử lại
+
     var gpsRetryKey by remember {
         mutableIntStateOf(0)
     }
 
-    // Đánh dấu đã nhận được tọa độ trong phiên theo dõi hiện tại
+
     var hasReceivedGpsLocation by remember {
         mutableStateOf(false)
     }
@@ -1108,7 +1108,7 @@ private fun FloodGoogleMap(
         }
     }
 
-    // CCF-65: Timeout khi GPS không trả về tọa độ sau 15 giây
+
     LaunchedEffect(
         hasLocationPermission,
         isLocationServiceEnabled,
@@ -1353,7 +1353,7 @@ private fun FloodGoogleMap(
                     }
                 }
 
-                // Separate HIST IDs/geometry from ordinary Admin areas and radar.
+
                 state.historyAreas.forEach { area ->
                     key("historical-admin-area", area.id) {
                         val outer = remember(area.polygon) {
@@ -1716,9 +1716,9 @@ private fun FloodGoogleMap(
 }
 
 
-// =====================================================
-// AREA SUMMARY
-// =====================================================
+
+
+
 
 @Composable
 private fun FloodAreaSummary(
@@ -1873,9 +1873,9 @@ private fun FloodMetric(
     }
 }
 
-// =====================================================
-// SHELTER
-// =====================================================
+
+
+
 
 @Composable
 private fun FloodShelterCard(
@@ -1966,9 +1966,9 @@ private fun FloodShelterCard(
     }
 }
 
-// =====================================================
-// FLOOD SEVERITY LEGEND
-// =====================================================
+
+
+
 
 
 @Composable
@@ -2167,7 +2167,7 @@ private fun CitizenMapDataPanel(
             )
         }
 
-        // Chỉ hiện khi tải dữ liệu gặp lỗi.
+
         val errors = listOfNotNull(
             state.floodAreasError,
             state.floodAlertsError,

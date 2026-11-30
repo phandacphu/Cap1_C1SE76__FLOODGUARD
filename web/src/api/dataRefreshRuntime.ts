@@ -32,15 +32,15 @@ function valid(value: unknown): value is DataRefreshSettings {
 function accept(value: unknown) {
   if (!valid(value) || value.revision < settings.revision) return;
 
-  // Equal revisions cannot replace already accepted settings.
+
   if (value.revision === settings.revision) return;
 
-  // Notify subscribers whenever a newer revision is accepted.
+
   settings = value;
 
   for (const listener of listeners) listener();
 
-  // Recalculate the settings-check timer after a mode change.
+
   if (listeners.size && !document.hidden && !controller) {
     schedule();
   }
@@ -67,9 +67,10 @@ async function poll() {
     if (startedEpoch === epoch && !request.signal.aborted) {
       accept(value);
     }
+  // eslint-disable-next-line no-empty
   } catch {
-    // Retain the last confirmed setting on a temporary read failure.
-    // Before the first successful read, normal/30 seconds remains the default.
+
+
   } finally {
     if (startedEpoch === epoch && controller === request) {
       controller = null;

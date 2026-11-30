@@ -1,4 +1,4 @@
-// Shared contract for the simplified safe-location catalogue. No Firebase access.
+
 const SAFE_LOCATION_FIELDS = [
   "name",
   "address",
@@ -139,7 +139,7 @@ function isSoftDeleted(data) {
 
 function isVisibleSafeLocation(data) {
   if (isSoftDeleted(data)) return false;
-  // Do not silently publish old inactive/unknown records. No migration writes.
+
   return (
     data.schemaVersion === 2 || data.status == null || data.status === "active"
   );
@@ -159,7 +159,7 @@ function calculateDistanceKm(origin, destination) {
 }
 
 function toClientSafeLocation(record, origin = null) {
-  // Select the new fields before validation; legacy capacity/services stay private.
+
   const input = Object.fromEntries(
     SAFE_LOCATION_FIELDS.filter((field) => Object.hasOwn(record, field)).map(
       (field) => [field, record[field]],

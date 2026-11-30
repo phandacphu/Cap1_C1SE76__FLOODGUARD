@@ -22,7 +22,7 @@ require.cache[firebasePath] = {
   exports: { db },
 };
 
-// Audit is mocked; alert and event transactions use real Emulator Firestore.
+
 const auditCalls = [];
 const auditPath = require.resolve("../src/services/audit-logging.service");
 require.cache[auditPath] = {
@@ -179,8 +179,8 @@ async function runTests() {
     );
     console.log("PASS 9: Resident cannot create warning");
 
-    // Reusing an existing event ID forces transaction.create to fail.
-    // The accompanying alert update must also be rolled back.
+
+
     const beforeRollback = await readAlert(created.id);
     const existingRevision = firstEvents.docs[0].id;
 
@@ -211,7 +211,7 @@ async function runTests() {
     console.log("All 10 notification event Emulator tests passed");
   } finally {
     try {
-      // Locate only alerts belonging to this run's two areas.
+
       for (const ownAreaId of [areaId, testAreaId]) {
         const ownAlerts = await alerts.where("areaId", "==", ownAreaId).get();
 

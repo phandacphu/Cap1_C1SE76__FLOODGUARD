@@ -74,7 +74,7 @@ function toClient(doc) {
 }
 
 async function audit(actorId, locationId, action, changedFields) {
-  // Existing audit wrapper is best effort. Never put old/new values in logs.
+
   await logAuditEvent({
     actor: { id: actorId.trim(), role: "admin" },
     action,

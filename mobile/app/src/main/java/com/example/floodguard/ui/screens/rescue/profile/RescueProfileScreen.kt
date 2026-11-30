@@ -82,7 +82,7 @@ fun RescueProfileScreen(
     }
 
     BackHandler(enabled = isLoggingOut) {
-        // Đợi hoàn tất thao tác xóa phiên đăng nhập.
+
     }
 
     Column(

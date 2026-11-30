@@ -35,7 +35,7 @@ data class FloodWarningV2OverviewState(
     val stale: Boolean = false,
     val error: String? = null
 ) {
-    // null khi chưa tải được; không hiển thị số 0 giả.
+
     val activeCount: Int?
         get() = if (loaded) activeAlerts.size else null
 
@@ -226,7 +226,7 @@ class FloodWarningV2ViewModel(
         _detail.value = FloodWarningV2DetailState()
     }
 
-    // Gọi khi logout/đổi tài khoản trước khi dùng phiên mới.
+
     fun clearAccount() {
         automaticAccessBlocked = false
         ++accountEpoch

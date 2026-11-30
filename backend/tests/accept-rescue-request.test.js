@@ -60,7 +60,7 @@ const db = {
           assert.equal(collectionName, "audit_logs");
           auditWriteCount++;
 
-          // Audit must run after acceptance commits.
+
           assert.equal(
             records.get(`rescue_requests/${data.target.id}`)?.status,
             "received",
@@ -131,7 +131,7 @@ const db = {
         throw new Error("Simulated transaction failure");
       }
 
-      // Validate all writes before applying any changes.
+
       for (const { type, ref } of writes) {
         if (type === "create") {
           assert.equal(records.has(ref.key), false);
@@ -140,7 +140,7 @@ const db = {
         }
       }
 
-      // Commit staged writes together without awaits.
+
       for (const { type, ref, data } of writes) {
         const saved = resolveTimestamps(data);
 
@@ -158,7 +158,7 @@ const db = {
   },
 };
 
-// Replace Firebase before loading application modules.
+
 const firebasePath = require.resolve("../src/config/firebase");
 
 require.cache[firebasePath] = {
@@ -179,7 +179,7 @@ app.set("env", "test");
 app.use(express.json());
 app.use("/api/rescue-requests", routes);
 
-// Keep expected JSON parsing errors quiet during tests.
+
 app.use((error, req, res, next) => {
   if (error.type === "entity.parse.failed") {
     return res.status(400).json({
@@ -353,7 +353,7 @@ async function runTests() {
 
     reset();
 
-    // JWT authentication and role middleware.
+
     await expectRejected(undefined, 401);
     await expectRejected("invalid-token", 401);
 
@@ -363,14 +363,14 @@ async function runTests() {
 
     await expectRejected(tokenFor("admin", "admin"), 403);
 
-    // Check database role, not only the JWT role.
+
     await expectRejected(tokenFor("resident"), 403);
 
     await expectRejected(tokenFor("admin"), 403);
     await expectRejected(tokenFor("inactive"), 403);
     await expectRejected(tokenFor("deleted-user"), 401);
 
-    // Client cannot choose staff ID or status.
+
     for (const body of [
       { rescueStaffId: "rescue-2" },
       { status: "received" },
@@ -392,7 +392,7 @@ async function runTests() {
 
     assert.equal(auditWriteCount, writesBeforeInvalidId);
 
-    // Successful acceptance.
+
     const success = await post(tokenFor("rescue-1"));
 
     assert.equal(success.status, 200);
@@ -421,7 +421,7 @@ async function runTests() {
 
     assert.equal(assignment.updatedAt, assignment.assignedAt);
 
-    // Audit is separate from the five atomic SOS writes.
+
     assert.equal(lastWrites.length, 5);
 
     assert.deepEqual(
@@ -463,7 +463,7 @@ async function runTests() {
 
     assertAcceptanceAudit("rescue-1");
 
-    // Repeated acceptance adds no history or audit.
+
     await expectRejected(tokenFor("rescue-1"), 409);
 
     await expectRejected(tokenFor("rescue-2"), 409);
@@ -471,7 +471,7 @@ async function runTests() {
     assert.equal(historyFor("request-1").length, 1);
     assertAcceptanceAudit("rescue-1");
 
-    // Requests outside submitted are unavailable.
+
     for (const status of ["received", "in_progress", "assisted", "cancelled"]) {
       reset();
 
@@ -483,7 +483,7 @@ async function runTests() {
       await expectRejected(tokenFor("rescue-1"), 409);
     }
 
-    // A submitted request cannot replace an assignment.
+
     reset();
 
     save("rescue_assignments/request-1", {
@@ -497,7 +497,7 @@ async function runTests() {
 
     await expectRejected(tokenFor("rescue-1"), 409);
 
-    // Transaction failure leaves no changes or audit.
+
     reset();
     failCommit = true;
 
@@ -514,7 +514,7 @@ async function runTests() {
     assert.equal(auditWriteCount, 0);
     assert.equal(auditFor("request-1").length, 0);
 
-    // Simulate competing transactions and a retry.
+
     reset();
 
     const results = await Promise.allSettled([
@@ -549,11 +549,11 @@ async function runTests() {
       storedAssignment.rescueStaffId,
     );
 
-    // Only the winner creates one audit record.
+
     assertAcceptanceAudit(storedAssignment.rescueStaffId);
 
-    // Logging failure must not change a successful
-    // acceptance into an HTTP error.
+
+
     reset();
     failAuditWrite = true;
 
@@ -595,7 +595,7 @@ async function runTests() {
 
     assert.deepEqual(auditWarnings, [["[Audit] AUDIT_WRITE_FAILED"]]);
 
-    // The committed acceptance still blocks another attempt.
+
     await expectRejected(tokenFor("rescue-2"), 409);
 
     console.log("Accept rescue request API tests passed");

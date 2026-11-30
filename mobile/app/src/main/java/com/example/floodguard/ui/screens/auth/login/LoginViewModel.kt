@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-// =====================================================
-// LOGIN UI STATE
-// =====================================================
+
+
+
 
 data class LoginUiState(
     val identifier: String = "",
@@ -28,9 +28,9 @@ data class LoginUiState(
     val loginSuccess: Boolean = false
 )
 
-// =====================================================
-// LOGIN VIEW MODEL
-// =====================================================
+
+
+
 
 class LoginViewModel(
     private val authRepository: AuthRepository
@@ -42,9 +42,9 @@ class LoginViewModel(
     val uiState: StateFlow<LoginUiState> =
         _uiState.asStateFlow()
 
-    // =================================================
-    // IDENTIFIER - EMAIL OR PHONE
-    // =================================================
+
+
+
 
     fun onIdentifierChange(value: String) {
         _uiState.value =
@@ -55,9 +55,9 @@ class LoginViewModel(
             )
     }
 
-    // =================================================
-    // PASSWORD
-    // =================================================
+
+
+
 
     fun onPasswordChange(value: String) {
         _uiState.value =
@@ -68,9 +68,9 @@ class LoginViewModel(
             )
     }
 
-    // =================================================
-    // SHOW / HIDE PASSWORD
-    // =================================================
+
+
+
 
     fun togglePasswordVisibility() {
         _uiState.value =
@@ -80,9 +80,9 @@ class LoginViewModel(
             )
     }
 
-    // =================================================
-    // REMEMBER ME
-    // =================================================
+
+
+
 
     fun onRememberMeChange(value: Boolean) {
         _uiState.value =
@@ -91,9 +91,9 @@ class LoginViewModel(
             )
     }
 
-    // =================================================
-    // LOGIN
-    // =================================================
+
+
+
 
     fun login() {
 
@@ -105,9 +105,9 @@ class LoginViewModel(
         val password =
             currentState.password
 
-        // ---------------------------------------------
-        // VALIDATION
-        // ---------------------------------------------
+
+
+
 
         var identifierError: String? = null
         var passwordError: String? = null
@@ -146,9 +146,9 @@ class LoginViewModel(
                 "Mật khẩu phải có ít nhất 8 ký tự"
         }
 
-        // ---------------------------------------------
-        // VALIDATION FAILED
-        // ---------------------------------------------
+
+
+
 
         if (
             identifierError != null ||
@@ -167,9 +167,9 @@ class LoginViewModel(
             return
         }
 
-        // ---------------------------------------------
-        // CALL LOGIN API
-        // ---------------------------------------------
+
+
+
 
         viewModelScope.launch {
 
@@ -213,9 +213,9 @@ class LoginViewModel(
         }
     }
 
-    // =================================================
-    // RESET LOGIN SUCCESS
-    // =================================================
+
+
+
 
     fun resetLoginSuccess() {
         _uiState.value =
@@ -224,9 +224,9 @@ class LoginViewModel(
             )
     }
 
-    // =================================================
-    // RESET ERRORS
-    // =================================================
+
+
+
 
     fun clearErrors() {
         _uiState.value =

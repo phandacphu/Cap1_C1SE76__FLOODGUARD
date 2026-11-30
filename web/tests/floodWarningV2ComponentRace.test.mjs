@@ -5,8 +5,8 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import { jsx, jsxs } from 'react/jsx-runtime';
 
-// Minimal hook/JSX component harness: invokes the actual screen's handlers and
-// rerenders after each async boundary, without a browser or real HTTP requests.
+
+
 function mount(source, { effects = false } = {}) {
   const slots = [];
   let cursor = 0;
@@ -125,12 +125,12 @@ test('late deactivate A never replaces currently selected B even when list refre
   };
   const view = mount(source); view.render();
   view.button('Làm mới').onClick(); await tick(); view.render();
-  // Both rows have the same action label; choose A first.
+
   view.button('Xem chi tiết').onClick(); await tick(); view.render();
   view.button('Tắt cảnh báo').onClick(); view.render();
   view.button('Xác nhận tắt').onClick(); view.render();
   view.button('Đóng').onClick(); view.render();
-  // Select B directly by invoking the second row's detail button.
+
   const tableButtons = (() => {
     const collect = (node, acc = []) => {
       if (Array.isArray(node)) { node.forEach((n) => collect(n, acc)); return acc; }
@@ -193,7 +193,7 @@ test('filter change during pending PATCH preserves uncertain draft if reconcilia
   assert.ok(form);
   form.onSave({ title: 'Draft to retain', content: 'Uncertain body' });
   view.render();
-  view.button('Đã tắt').onClick(); view.render(); // executes effect cleanup and new refresh
+  view.button('Đã tắt').onClick(); view.render();
   await tick(); view.render();
   detailReadFails = true;
   pendingPatch.reject(new view.ApiError('500', 500));

@@ -55,10 +55,10 @@ data class ResidentFloodLocationState(
     val isRefreshing: Boolean = false
 )
 
-/**
- * Được sở hữu bởi NotificationDeviceRuntime.
- * Các hàm start/stop và scope phải chạy trên Main.
- */
+
+
+
+
 class ResidentFloodLocationRuntime(
     context: Context,
     private val sessionManager: SessionManager,
@@ -157,7 +157,7 @@ class ResidentFloodLocationRuntime(
                         }
                             .distinctUntilChanged()
                             .collectLatest { gate ->
-                                // Hủy request/fix cũ khi điều kiện thay đổi.
+
                                 clear(
                                     run,
                                     session,
@@ -238,7 +238,7 @@ class ResidentFloodLocationRuntime(
             sessionManager.isCurrentSession(session) &&
             readGate() == gate
         ) {
-            // Lượt này phục vụ các yêu cầu đã được gom trước đó.
+
             requests.discardPending()
 
             val cycleStarted = SystemClock.elapsedRealtime()
@@ -257,8 +257,8 @@ class ResidentFloodLocationRuntime(
                     null
                 }
 
-                // Không gửi lại cùng mẫu GPS trong hai lượt liên tiếp.
-                // Nếu bộ nhớ đệm trả đúng mẫu cũ, yêu cầu một mẫu mới.
+
+
                 val location = if (
                     cachedLocation != null &&
                     lastFixElapsedNanos != null &&
@@ -357,7 +357,7 @@ class ResidentFloodLocationRuntime(
                     publishEvaluation(run, session, evaluation)
                     succeeded = true
 
-                    // Không tự gửi lặp khi quyền/GPS vẫn đang tắt.
+
                     if (gate.unavailableReason != null) return
                 } else {
                     val error = result.exceptionOrNull()
@@ -395,8 +395,8 @@ class ResidentFloodLocationRuntime(
 
             when {
                 succeeded -> {
-                    // Chu kỳ khoảng 30 giây tính từ lúc bắt đầu lượt.
-                    // Bấm cập nhật sẽ đánh thức khoảng chờ này.
+
+
                     val elapsed =
                         SystemClock.elapsedRealtime() - cycleStarted
 
@@ -407,14 +407,14 @@ class ResidentFloodLocationRuntime(
                 }
 
                 manualRetryOnly -> {
-                    // Không tự retry lỗi quyền/binding hoặc lỗi 4xx khác.
+
                     requests.discardPending()
                     requests.awaitRequest()
                 }
 
                 else -> {
-                    // Giữ khoảng nghỉ sau lỗi và tôn trọng Retry-After.
-                    // Yêu cầu thủ công không bỏ qua khoảng nghỉ này.
+
+
                     delay(retryDelayMillis)
                 }
             }

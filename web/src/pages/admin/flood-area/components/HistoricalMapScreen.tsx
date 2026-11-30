@@ -78,7 +78,7 @@ export default function HistoricalMapScreen() {
     const areaRequestRef = useRef(0);
     const mountRunRef = useRef(0);
 
-    // Update each layer as soon as its own request finishes, not after the slowest layer.
+
     const loadLayer = useCallback((key: LayerKey) => {
         const request = ++layerRequestsRef.current[key];
         setLayers((prev) => ({ ...prev, [key]: { ...prev[key], status: 'loading', data: null, error: null } }));
@@ -116,7 +116,7 @@ export default function HistoricalMapScreen() {
         mountedRef.current = true;
         const mountRun = ++mountRunRef.current;
         const requests = layerRequestsRef.current;
-        // Schedule async so no synchronous state update runs inside the effect.
+
         void Promise.resolve().then(() => {
             if (!mountedRef.current || mountRunRef.current !== mountRun) return;
             ALL_LAYERS.forEach(loadLayer);
@@ -164,7 +164,7 @@ export default function HistoricalMapScreen() {
             header={<AdminHeader alertCount={0} title="Bản đồ trực quan" />}
         >
             <div className="mx-auto max-w-[1500px] space-y-5">
-                {/* Each invalid/unavailable historical layer has its own error and retry action. */}
+                {                                                                                   }
                 {failedKeys.length > 0 && (
                     <div role="alert" className="space-y-2 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
                         <p className="font-semibold">Lỗi {failedKeys.length} lớp lịch sử; các lớp đã tải được vẫn hiển thị.</p>
@@ -183,7 +183,7 @@ export default function HistoricalMapScreen() {
                     </div>
                 )}
 
-                {/* Lỗi tải vùng ngập quản lý */}
+                {                                         }
                 {areasError && (
                     <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-yellow-600/40 bg-yellow-500/10 px-4 py-3 text-sm text-yellow-400">
                         <span>Không cập nhật được vùng Admin: {areasError}{areas !== null && " (đang giữ danh sách đã tải trước đó)"}</span>
@@ -288,7 +288,7 @@ export default function HistoricalMapScreen() {
                     </MapContainer>
                 </div>
 
-                {/* Chú giải ngập lịch sử */}
+                {                                    }
                 <div className="bg-[#1e293b] p-5 rounded-xl border border-gray-800 shadow-md shrink-0">
                     <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-700/50">
                         <span className="text-gray-400">📋</span>

@@ -25,7 +25,7 @@ export interface SafeLocation {
   status: string;
 }
 
-/** Account as returned by GET /api/admin/users (no password data). */
+
 export interface AdminUser {
   id: string;
   fullName: string;

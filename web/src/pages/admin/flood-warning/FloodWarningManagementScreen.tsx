@@ -83,12 +83,12 @@ export default function FloodWarningManagementScreen({ source }: { source: Warni
     const token = localStorage.getItem("floodguard_token");
     const activeId = selectedId.current;
     const synchronizeDetail = !!activeId && !inFlight.current;
-    // A write for A may finish while a user-initiated GET for B is pending.
-    // In that case this list refresh does not own B's detail request/loading.
+
+
     if (synchronizeDetail) { guard.current.invalidateDetail(); detailSync.current = true; setDetailBusy(true); setEditor(undefined); setConfirmOff(false); }
     setLoading(true); setError("");
     try {
-      // Both promises must settle: a late 401/403 outranks a quick 500 or stale success.
+
       const observe = <T,>(request: Promise<T>): Promise<T> => request.catch((err: unknown) => {
         handleAuthorization(err, token);
         throw err;

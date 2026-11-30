@@ -27,7 +27,7 @@ export function DirectSosMap({ items, detail = false }: { items: DirectSosReques
   const key = (import.meta.env.VITE_MAPTILER_KEY ?? '').trim();
   const [tileError, setTileError] = useState(false);
   const [tileRound, setTileRound] = useState(0);
-  // Camera is initialized once. GPS polls move markers without moving the user's view.
+
   const [initial] = useState<[number, number]>(() => (
     detail && located[0]?.location ? [located[0].location.latitude, located[0].location.longitude] : [16.0544, 108.2022]
   ));

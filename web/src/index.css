@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Design tokens from the FLOODGUARD style block (Figma). Adjust to match Figma Dev Mode. */
+
 @theme {
   --font-sans: "Be Vietnam Pro", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;

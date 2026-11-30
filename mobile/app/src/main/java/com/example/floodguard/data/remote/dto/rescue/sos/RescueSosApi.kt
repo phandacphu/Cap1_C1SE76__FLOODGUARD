@@ -3,7 +3,7 @@ package com.example.floodguard.data.remote.dto.rescue.sos
 import retrofit2.Response
 import retrofit2.http.*
 
-// Deliberately separate from the shared Resident interface.
+
 internal interface RescueSosApi {
     @GET("api/rescue-requests")
     suspend fun list(@Query("state") state: String, @Query("sort") sort: String = "newest"): Response<SosListEnvelope>

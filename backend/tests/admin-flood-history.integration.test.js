@@ -53,7 +53,7 @@ const mockDb = {
   },
 };
 
-// Use real Firestore only when explicitly pointed at the local demo emulator.
+
 const projectId = "demo-floodguard-flood-history";
 const emulatorApp = process.env.FIRESTORE_EMULATOR_HOST === "127.0.0.1:8080" &&
   process.env.GCLOUD_PROJECT === projectId ? initializeApp({ projectId }) : null;
@@ -137,7 +137,7 @@ test(`Historical polygon edit and soft delete via HTTP (${databaseMode})`, async
     assert.equal(original.areaType, null);
     assert.equal(original.source, null);
 
-    // HIST-03 has no polygon. A metadata-only update must work without drawing one.
+
     const metaPath = `${catalog}/HIST-03`;
     const metaBefore = (await api(metaPath, admin)).body.data.floodArea;
     assert.equal(metaBefore.geometry, null);

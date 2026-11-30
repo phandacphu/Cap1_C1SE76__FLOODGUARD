@@ -16,14 +16,14 @@ class FloodLocationUploadTimingTest {
         for (offsetMs in listOf(-500L, 0L, 297L, 683L, 1_500L)) {
             val originalCapture = serverAtCapture + offsetMs
 
-            // App nhận mẫu sau khi đo 140 ms.
+
             val ageAtReadMs = 140L
             val waitMs = FloodLocationUploadTiming.delayMillis(
                 capturedElapsed,
                 capturedElapsed + ageAtReadMs * 1_000_000L
             )
 
-            // Mô phỏng không có thêm độ trễ mạng.
+
             val serverAtUpload = serverAtCapture + ageAtReadMs + waitMs
 
             val body = FloodLocationV2Upload.available(
@@ -81,7 +81,7 @@ class FloodLocationUploadTimingTest {
 
         assertEquals(2_000L, waitMs)
 
-        // Lệch 5 giây vẫn vượt giới hạn của biện pháp này.
+
         assertTrue(5_000L > waitMs)
     }
 }

@@ -215,8 +215,8 @@ fun AppNavGraph(
         }
         return
     }
-    // One GPS controller for the authenticated Rescue area, shared by its tabs.
-    // Public routes and Resident sessions never start this request.
+
+
     val rescueLocation = if (session.isLoggedIn && session.role == "rescue" &&
         isRescueRoute(currentRoute)
     ) {
@@ -225,7 +225,7 @@ fun AppNavGraph(
         null
     }
 
-    // Session-owned state is isolated from Resident's shared SOS API/DTO.
+
     val rescueSos = if (session.isLoggedIn && session.role == "rescue" && isRescueRoute(currentRoute)) {
         val store = remember(session.accountKey) {
             val api = ApiClient.createAuthenticatedRetrofit(sessionManager).create(RescueSosApi::class.java)
@@ -234,8 +234,8 @@ fun AppNavGraph(
         DisposableEffect(store) { onDispose { store.close() } }
         store
     } else null
-    // One authenticated route-distance repository per Rescue session; its short-lived
-    // in-memory road distance cache survives switching between SOS list and detail.
+
+
     val rescueDistanceRepository = if (session.isLoggedIn && session.role == "rescue" &&
         isRescueRoute(currentRoute)) {
         remember(session.accountKey) {
@@ -244,8 +244,8 @@ fun AppNavGraph(
             RescueRouteDistanceRepository(api)
         }
     } else null
-    // Catalogue v2 is separate from Resident Safe Locations v1.
-    // Create it only on Rescue catalogue routes and isolate it by account.
+
+
     val isRescueCatalogRoute =
         currentRoute == AppRoutes.RESCUE_SAFE_LOCATIONS ||
             currentRoute.startsWith(
@@ -258,9 +258,9 @@ fun AppNavGraph(
             session.role == "rescue" &&
             isRescueCatalogRoute
         ) {
-            // A separate store prevents Rescue catalogue state from
-            // surviving logout or leaking into a later session.
-            // It remains stable when navigating list -> detail.
+
+
+
             val catalogStore = remember(session.accountKey) {
                 ViewModelStore()
             }
@@ -295,7 +295,7 @@ fun AppNavGraph(
         } else {
             null
         }
-    // Dedicated warning state, separate from Resident and SOS.
+
     val rescueWarningViewModel: RescueFloodWarningV2ViewModel? =
         if (
             session.isLoggedIn &&
@@ -678,7 +678,7 @@ fun AppNavGraph(
                 }
             }
         }
-        // Rescue warning V2 is separate from Resident warning V1.
+
         composable(route = AppRoutes.RESCUE_FLOOD_WARNINGS) {
             rescueWarningViewModel?.let { vm ->
                 RescueFloodWarningsV2ListScreen(
@@ -765,15 +765,15 @@ fun AppNavGraph(
                 }
             )
         }
-        // PROFILE — CCF-249
+
         composable(route = AppRoutes.PROFILE) {
 
-            // Lấy thông tin tài khoản đã lưu
+
             val user by sessionManager.userFlow.collectAsState(
                 initial = SessionUser()
             )
 
-            // Retrofit có Bearer Token
+
             val residentRepository = remember(sessionManager) {
                 val retrofit = ApiClient.createResidentSosRetrofit(
                     sessionManager
@@ -935,7 +935,7 @@ fun AppNavGraph(
             )
         }
 
-        // HOME
+
         composable(route = AppRoutes.HOME) {
             HomeScreen(
                 warningContent = {
@@ -1013,7 +1013,7 @@ fun AppNavGraph(
             )
         }
 
-        // LOGIN
+
         composable(route = AppRoutes.LOGIN) {
             val loginViewModel: LoginViewModel = viewModel {
                 LoginViewModel(
@@ -1049,7 +1049,7 @@ fun AppNavGraph(
             )
         }
 
-        // REGISTER
+
         composable(route = AppRoutes.REGISTER) {
             val registerViewModel: RegisterViewModel = viewModel {
                 RegisterViewModel(
@@ -1077,7 +1077,7 @@ fun AppNavGraph(
             )
         }
 
-        // WARNING LIST
+
         composable(route = AppRoutes.WARNING_LIST) {
             FloodWarningV2ListRoute(
                 sessionManager = sessionManager,
@@ -1097,7 +1097,7 @@ fun AppNavGraph(
             )
         }
 
-// WARNING DETAIL
+
         composable(
             route = "${AppRoutes.WARNING_DETAIL}/{warningId}"
         ) { backStackEntry ->
@@ -1124,7 +1124,7 @@ fun AppNavGraph(
             )
         }
 
-        // SAFE LOCATION LIST - CCF-69
+
         composable(route = AppRoutes.SAFE_LOCATION) {
             SafeLocationListScreen(
                 viewModel = safeLocationViewModel,
@@ -1211,7 +1211,7 @@ fun AppNavGraph(
             )
         }
 
-        // SAFE LOCATION DETAIL - CCF-70
+
         composable(
             route = "${AppRoutes.SAFE_LOCATION_DETAIL}/{locationId}"
         ) { backStackEntry ->
@@ -1355,7 +1355,7 @@ fun AppNavGraph(
             )
         }
 
-        // FLOOD MAP
+
         composable(route = AppRoutes.MAP) {
             val floodMapViewModel: FloodMapViewModel = viewModel {
                 FloodMapViewModel(
@@ -1458,8 +1458,8 @@ fun AppNavGraph(
                 }
             )
         }
-        // CHI TIẾT VÀ LỊCH SỬ SOS
-        // CHI TIẾT VÀ LỊCH SỬ SOS
+
+
         composable(
             route = "${AppRoutes.SOS_STATUS}/{sosId}"
         ) { entry ->
@@ -1585,7 +1585,7 @@ fun AppNavGraph(
         }
 
 
-        // GỬI SOS
+
         composable(route = AppRoutes.SEND_SOS) { entry ->
             val residentRepository = remember(sessionManager) {
                 val retrofit = ApiClient.createResidentSosRetrofit(

@@ -258,7 +258,7 @@ class RescueRequestRepositoryTest {
 
     @Test
     fun createSos_timeoutDoesNotRetry() = runBlocking {
-        // Server nhận yêu cầu nhưng không trả phản hồi
+
         server.enqueue(
             MockResponse()
                 .setSocketPolicy(SocketPolicy.NO_RESPONSE)
@@ -296,7 +296,7 @@ class RescueRequestRepositoryTest {
             )
         )
 
-        // Kiểm tra chỉ gửi một HTTP request
+
         assertEquals(1, server.requestCount)
     }
 }

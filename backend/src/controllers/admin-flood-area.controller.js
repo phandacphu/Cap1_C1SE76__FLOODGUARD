@@ -165,7 +165,7 @@ async function deleteAdminFloodArea(req, res) {
   }
 }
 
-// CCF-161: Flood Area statistics with report filtering.
+
 async function getAdminFloodAreaSummaryStatistics(req, res) {
   try {
     if (!hasAuthenticatedUser(req, res)) {

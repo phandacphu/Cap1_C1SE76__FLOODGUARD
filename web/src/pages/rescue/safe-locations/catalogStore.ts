@@ -5,7 +5,7 @@ export interface CatalogState {
   origin: Coordinates | null; selectedId: string | null; detail: SafeLocation | null;
   detailLoading: boolean; detailError: string | null; unavailable: boolean;
 }
-/** Read-only catalogue; generations prevent late list/detail responses from publishing. */
+
 export class CatalogStore {
   private value: CatalogState = { items:null,loading:false,error:null,updatedAt:null,origin:null,selectedId:null,detail:null,detailLoading:false,detailError:null,unavailable:false };
   private listeners = new Set<() => void>();
@@ -46,7 +46,7 @@ export class CatalogStore {
     }).catch(error=>{
       if (epoch !== this.listEpoch) return;
       this.publish({loading:false,error:error instanceof Error ? error.message : 'Chưa thể cập nhật.'});
-      // A list failure must not discard the user's queued detail selection.
+
       const selected = this.queuedDetail;
       this.queuedDetail = null;
       if (selected && selected === this.value.selectedId && this.value.items?.some(item=>item.id===selected)) void this.loadDetail(selected);

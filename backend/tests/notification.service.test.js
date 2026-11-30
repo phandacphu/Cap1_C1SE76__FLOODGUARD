@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 
-// Giả lập Firebase để không kết nối Firestore thật.
+
 const firebasePath = require.resolve("../src/config/firebase");
 
 require.cache[firebasePath] = {
@@ -24,7 +24,7 @@ const {
   markNotificationAsRead,
 } = require("../src/services/notification.service");
 
-// Dữ liệu mẫu hợp lệ
+
 const mockNotification = {
   recipientId: "user_001",
   type: "sos_status",
@@ -36,7 +36,7 @@ const mockNotification = {
   },
 };
 
-// Test 1: Dữ liệu hợp lệ
+
 const result = normalizeNotificationData(mockNotification);
 
 assert.equal(result.recipientId, "user_001");
@@ -45,7 +45,7 @@ assert.equal(result.relatedEntity.id, "sos_001");
 
 console.log("PASS 1: Dữ liệu Notification hợp lệ");
 
-// Test 2: Thiếu người nhận
+
 assert.throws(() => {
   normalizeNotificationData({
     ...mockNotification,
@@ -55,7 +55,7 @@ assert.throws(() => {
 
 console.log("PASS 2: Chặn Notification thiếu người nhận");
 
-// Test 3: Loại thông báo không hợp lệ
+
 assert.throws(() => {
   normalizeNotificationData({
     ...mockNotification,
@@ -65,7 +65,7 @@ assert.throws(() => {
 
 console.log("PASS 3: Chặn loại Notification không hợp lệ");
 
-// Test 4: Liên kết sai loại dữ liệu
+
 assert.throws(() => {
   normalizeNotificationData({
     ...mockNotification,
@@ -78,7 +78,7 @@ assert.throws(() => {
 
 console.log("PASS 4: Chặn liên kết Notification sai");
 
-// Test 5: Kiểm tra các hàm được export
+
 for (const fn of [
   createNotification,
   getNotificationById,

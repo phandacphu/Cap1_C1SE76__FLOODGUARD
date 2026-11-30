@@ -51,7 +51,7 @@ internal data class RescueMapLocationFix(
 
 internal data class RescueMapLocationState(
     val fix: RescueMapLocationFix? = null,
-    // Session-only last valid foreground fix. Never treated as a live location.
+
     val lastKnownFix: RescueMapLocationFix? = null,
     val isLoading: Boolean = false,
     val message: String = "Bấm “Vị trí của tôi” để lấy vị trí.",
@@ -71,7 +71,7 @@ internal data class RescueMapLocationController(
 private fun gpsFailure(failure: RescueGpsFailure) =
     RescueMapLocationState(message = failure.message, failure = failure)
 
-/** One foreground request per session entry or recovery action; no background polling. */
+
 @SuppressLint("MissingPermission")
 @Composable
 internal fun rememberRescueMapLocation(autoLocate: Boolean = false): RescueMapLocationController {
@@ -81,7 +81,7 @@ internal fun rememberRescueMapLocation(autoLocate: Boolean = false): RescueMapLo
     val client = remember(context) {
         LocationServices.getFusedLocationProviderClient(context.applicationContext)
     }
-    // Use the same permission history as the existing Resident map.
+
     val permissionPrefs = remember(context) {
         context.getSharedPreferences("location_permission_prefs", Context.MODE_PRIVATE)
     }
@@ -124,8 +124,8 @@ internal fun rememberRescueMapLocation(autoLocate: Boolean = false): RescueMapLo
     }
 
     fun fail(failure: RescueGpsFailure) {
-        // Keep the last position only for temporary GPS problems. Revoke it if location
-        // permission is denied or blocked. This never makes a stale fix "current".
+
+
         val retained = when (failure) {
             RescueGpsFailure.LOCATION_OFF, RescueGpsFailure.TIMEOUT,
             RescueGpsFailure.UNAVAILABLE -> state.fix ?: state.lastKnownFix
@@ -137,8 +137,8 @@ internal fun rememberRescueMapLocation(autoLocate: Boolean = false): RescueMapLo
     }
 
     fun enqueueLocation() {
-        // Retain a valid foreground fix while a newer request is in flight.
-        // Any permission/GPS failure still clears it through fail().
+
+
         state = state.copy(isLoading = true, message = "Đang cập nhật vị trí…", failure = null)
         requestId++
     }
@@ -305,7 +305,7 @@ internal fun rememberRescueMapLocation(autoLocate: Boolean = false): RescueMapLo
         } catch (_: TimeoutCancellationException) {
             if (isActive && state.isLoading && currentRequestId == requestId) fail(RescueGpsFailure.TIMEOUT)
         } catch (error: CancellationException) {
-            // Preserve lifecycle cancellation; a cancelled FLP Task must not leave a spinner forever.
+
             currentCoroutineContext().ensureActive()
             if (isActive && state.isLoading && currentRequestId == requestId) fail(RescueGpsFailure.UNAVAILABLE)
         } catch (_: SecurityException) {

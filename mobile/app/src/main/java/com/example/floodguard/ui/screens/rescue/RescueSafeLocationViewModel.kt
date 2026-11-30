@@ -31,7 +31,7 @@ data class RescueSafeLocationListUiState(
 
 data class RescueSafeLocationDetailUiState(
     val id: String? = null,
-    // Unique navigation-entry ownership, not the shared safe-location ID.
+
     val ownerKey: String? = null,
     val location: RescueCatalogLocation? = null,
     val isLoading: Boolean = false,
@@ -70,18 +70,18 @@ class RescueSafeLocationViewModel(
     private var listScreenHasOpened = false
 
     init {
-        // The catalogue can load without a location permission.
+
         refreshLocations()
     }
 
     fun onListScreenEntered() {
-        // Initial load is already started by init.
+
         if (!listScreenHasOpened) {
             listScreenHasOpened = true
             return
         }
 
-        // Returning from Detail refreshes the catalogue.
+
         refreshLocations()
     }
 
@@ -105,7 +105,7 @@ class RescueSafeLocationViewModel(
         currentGps = validGps
         usingLastKnownGps = lastKnown
 
-        // Immediately invalidate distance from the previous GPS fix.
+
         _listState.update { previous ->
             previous.copy(
                 locations = previous.locations.map {
@@ -224,9 +224,9 @@ class RescueSafeLocationViewModel(
         }
     }
 
-    // The navigation entry owns the detail, not merely its location ID.
-    // The default key preserves existing callers/tests; navigation must pass
-    // NavBackStackEntry.id to distinguish repeated visits to the same ID.
+
+
+
     fun openDetail(id: String, ownerKey: String = id) {
         if (id.isBlank() || ownerKey.isBlank()) return
 
@@ -237,7 +237,7 @@ class RescueSafeLocationViewModel(
             detailJob?.cancel()
             ++detailVersion
 
-            // Reopening A must clear the old A, even when IDs match.
+
             _detailState.value = RescueSafeLocationDetailUiState(
                 id = id,
                 ownerKey = ownerKey
@@ -247,8 +247,8 @@ class RescueSafeLocationViewModel(
         refreshDetail(ownerKey)
     }
 
-    // A GPS effect belonging to an outgoing entry cannot change the active
-    // entry's GPS, cancel its request, or overwrite its detail state.
+
+
     fun onDetailGpsChanged(
         ownerKey: String,
         gps: RescueCatalogGps?,
@@ -302,7 +302,7 @@ class RescueSafeLocationViewModel(
                 }
 
                 is RescueCatalogResult.Failure -> {
-                    // Only HTTP 404 confirms that a location is unavailable.
+
                     val missing =
                         result.kind == RescueCatalogFailureKind.NOT_FOUND
 
@@ -321,7 +321,7 @@ class RescueSafeLocationViewModel(
                     }
 
                     if (missing) {
-                        // Refresh the list so a deleted item can disappear.
+
                         refreshLocations()
                     }
                 }
@@ -333,7 +333,7 @@ class RescueSafeLocationViewModel(
         expectedId: String? = null,
         expectedOwner: String? = null
     ) {
-        // An outgoing A must not close a new A with another navigation owner.
+
         if (expectedId != null && _detailState.value.id != expectedId) return
         if (expectedOwner != null && _detailState.value.ownerKey != expectedOwner) return
 

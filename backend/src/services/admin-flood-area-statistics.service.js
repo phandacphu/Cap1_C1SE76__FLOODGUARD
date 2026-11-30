@@ -109,11 +109,11 @@ function normalizeStatisticsQuery(query = {}) {
   return { from, to, areaType };
 }
 
-// CCF-160 + CCF-161: Admin Flood Area statistics with filtering.
+
 async function getFloodAreaSummaryStatisticsForAdmin(actorId, query = {}) {
   const { from, to, areaType } = normalizeStatisticsQuery(query);
 
-  // Reuse existing Admin authorization and Firestore read logic.
+
   const floodAreas = await listFloodAreasForAdmin(actorId);
 
   const summary = {

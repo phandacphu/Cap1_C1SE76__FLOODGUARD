@@ -5,7 +5,7 @@ function serverTime(item: DirectSosRequest): number {
     .map(value => value ? Date.parse(value) : -Infinity));
 }
 
-/** Completed SOS cannot be reopened; older server snapshots must not roll back GPS. */
+
 export function mergeSosDetail(current: DirectSosDetail | null, incoming: DirectSosDetail): DirectSosDetail {
   if (!current || current.id !== incoming.id) return incoming;
   if (current.state === 'rescued' && incoming.state !== 'rescued') return current;

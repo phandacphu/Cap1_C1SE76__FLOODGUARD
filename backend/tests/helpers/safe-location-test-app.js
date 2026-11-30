@@ -1,4 +1,4 @@
-// Isolated HTTP + transactional Firestore substitute. Never loads a service key.
+
 const assert = require("node:assert/strict");
 const { Timestamp, FieldValue } = require("firebase-admin/firestore");
 const express = require("express");

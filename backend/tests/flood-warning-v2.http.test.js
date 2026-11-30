@@ -7,7 +7,7 @@ const env = createTestDb();
 const firebasePath = require.resolve("../src/config/firebase");
 require.cache[firebasePath] = { id: firebasePath, filename: firebasePath, loaded: true, exports: { db: env.db } };
 process.env.JWT_SECRET = "warning-v2-isolated-http-tests-only";
-// Exercise the real production app and route mounts, not a second endpoint implementation.
+
 const app = require("../src/app");
 const admin = "/api/admin/flood-alerts", read = "/api/flood-alerts";
 const body = { title: "TEST ONLY - Mưa lớn", content: "Dữ liệu kiểm thử" };
@@ -82,7 +82,7 @@ test("HTTP missing/invalid tokens and current database role enforcement", () => 
   }
   assert.equal((await api(admin, { actor: "inactive" })).body.code, "ACCOUNT_INACTIVE");
   assert.equal((await api(read, { actor: "missing" })).status, 401);
-  // A formerly-Rescue JWT cannot block a current Admin; DB role is authoritative.
+
   assert.equal((await api(admin, { actor: "admin", role: "rescue" })).status, 200);
 }));
 test("HTTP body/query errors, stale revision, disabled edits, and unsupported operations", () => withApi(async (api) => {

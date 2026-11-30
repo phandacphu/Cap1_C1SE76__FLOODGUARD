@@ -73,7 +73,7 @@ class ResidentSosTracking internal constructor(
         refresh()
     }
 
-    // Dùng cho lỗi khi đọc một SOS riêng lẻ.
+
     fun onApiError(error: Throwable) {
         if (error !is ResidentSosApiException) return
 
@@ -84,13 +84,13 @@ class ResidentSosTracking internal constructor(
             }
 
             403 -> {
-                // B bị từ chối không có nghĩa A cũng bị từ chối.
+
                 refresh()
             }
         }
     }
 
-    // Dùng riêng cho GET danh sách SOS hoạt động.
+
     private fun onActiveListError(error: Throwable) {
         if (error !is ResidentSosApiException) return
 
@@ -130,7 +130,7 @@ class ResidentSosTracking internal constructor(
             delay(30_000L)
 
             while (wake.tryReceive().isSuccess) {
-                // Bỏ các tín hiệu refresh đã xếp hàng.
+
             }
         } else {
             withTimeoutOrNull(refreshIntervalMs()) {
@@ -300,8 +300,8 @@ fun rememberResidentSosTracking(
                             if (uploader.state.value.accessDenied) break
 
                             if (error is IllegalArgumentException) {
-                                // Dữ liệu hoạt động không hợp lệ:
-                                // không tiếp tục dùng SOS cũ để gửi GPS.
+
+
                                 uploader.stop(clearData = true)
                             }
                         }
@@ -315,7 +315,7 @@ fun rememberResidentSosTracking(
                 }
             }
         } finally {
-            // Đổi tài khoản, đăng xuất hoặc rời thành phần ứng dụng.
+
             uploader.stop(clearData = true)
         }
     }
@@ -409,7 +409,7 @@ fun ResidentSosUploadPanel(
             Lifecycle.State.RESUMED
         ) {
             if (hasResidentLocationPermission(context)) {
-                // Kiểm tra SOS và bắt đầu lấy GPS ngay khi vào màn.
+
                 tracking.retryLocation()
             } else if (!permissionRequested) {
                 permissionRequested = true
@@ -422,7 +422,7 @@ fun ResidentSosUploadPanel(
                 )
             }
 
-            // Chu kỳ tiếp theo do uploader hiện có quản lý.
+
             awaitCancellation()
         }
     }

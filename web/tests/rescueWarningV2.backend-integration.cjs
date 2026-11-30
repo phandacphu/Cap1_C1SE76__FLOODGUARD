@@ -1,6 +1,6 @@
-// Explicit opt-in: npm --prefix backend ci; node --test web/tests/rescueWarningV2.backend-integration.cjs
-// Real V2 HTTP router, JWT verification, service and geometry normalizer; isolated in-memory DB.
-// No credentials, Render, Firestore connection, emulator, Admin HTTP writes, worker or FCM.
+
+
+
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { createRequire } = require("node:module");

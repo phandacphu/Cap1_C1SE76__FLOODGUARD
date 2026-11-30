@@ -5,13 +5,13 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 
 interface AdminHeaderProps {
-  /** Number of currently active flood alerts (shown on the bell). */
+
   alertCount?: number;
-  /** Current page name in the breadcrumb (defaults to the dashboard). */
+
   title?: string;
 }
 
-/** Admin top bar: breadcrumb, 24/7 status, clock, bell. */
+
 export function AdminHeader({ alertCount, title = "Tổng quan" }: AdminHeaderProps) {
   const now = useClock();
   const [notificationsOpen, setNotificationsOpen] = useState(false);

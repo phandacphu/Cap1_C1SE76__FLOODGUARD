@@ -88,7 +88,7 @@ class FloodWarningV2PushTest {
 
     @Test
     fun validatesUtf8BytesInsteadOfCharacterCount() {
-        // Mỗi ký tự này chiếm 3 byte UTF-8.
+
         assertTrue(
             FloodWarningV2Push.parse(
                 payload() + ("title" to "ắ".repeat(201))

@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
-// Chỉ chứa trạng thái mạng và thông tin an toàn để hiển thị.
+
 data class SosSmsPreparationState(
     val hasInternet: Boolean = false,
     val credentialState: SosSmsCredentialState =
@@ -51,7 +51,7 @@ fun rememberSosSmsPreparation(
     ) {
         try {
             sessionManager.sosSmsSessionFlow.collectLatest { key ->
-                // Logout hoặc đổi phiên: bỏ trạng thái của phiên trước.
+
                 value = SosSmsPreparationState()
 
                 if (key == null) return@collectLatest
@@ -124,8 +124,8 @@ private fun createSmsCredentialRepository(
     sessionManager: SessionManager,
     accessToken: String
 ): ResidentSosRepository {
-    // Giữ JWT của đúng phiên đã tạo bộ điều phối.
-    // Không đọc JWT của một tài khoản mới giữa lúc request đang chạy.
+
+
     val client = OkHttpClient.Builder()
         .connectTimeout(60, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
@@ -167,7 +167,7 @@ private fun observeSosSmsInternet(context: Context) =
         val validatedNetworks = mutableSetOf<Network>()
         val lock = Any()
 
-        // Khi offline, vẫn phát trạng thái để đọc mã đã lưu.
+
         trySend(false)
 
         val callback =

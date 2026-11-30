@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
 
-// Bat buoc su dung Firestore Emulator, khong dung Firebase that.
+
 process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
 
 const PROJECT_ID = "demo-floodguard-ccf148";
@@ -18,7 +18,7 @@ const app = initializeApp(
 
 const db = getFirestore(app);
 
-// Thay Firebase config cua du an bang Emulator cho test nay.
+
 const firebasePath = require.resolve("../src/config/firebase");
 
 require.cache[firebasePath] = {
@@ -53,7 +53,7 @@ async function runTests() {
   };
 
   try {
-    // Test 1: Tao thong bao
+
     const created = await createNotification(sample);
     createdIds.push(created.id);
 
@@ -65,7 +65,7 @@ async function runTests() {
 
     console.log("PASS 1: Tao Notification tren Emulator");
 
-    // Test 2: Doc theo ID
+
     const found = await getNotificationById(created.id, recipientId);
 
     assert.equal(found.id, created.id);
@@ -73,7 +73,7 @@ async function runTests() {
 
     console.log("PASS 2: Doc Notification theo ID");
 
-    // Test 3: Danh sach dung nguoi nhan
+
     const other = await createNotification({
       ...sample,
       recipientId: otherRecipientId,
@@ -88,7 +88,7 @@ async function runTests() {
 
     console.log("PASS 3: Loc theo nguoi nhan");
 
-    // Test 4: Chan doc thong bao cua nguoi khac
+
     await assert.rejects(
       () => getNotificationById(created.id, otherRecipientId),
       /Not allowed/,
@@ -96,7 +96,7 @@ async function runTests() {
 
     console.log("PASS 4: Chan doc trai phep");
 
-    // Test 5: Chan danh dau da doc trai phep
+
     await assert.rejects(
       () => markNotificationAsRead(created.id, otherRecipientId),
       /Not allowed/,
@@ -104,21 +104,21 @@ async function runTests() {
 
     console.log("PASS 5: Chan cap nhat trai phep");
 
-    // Test 6: Danh dau da doc
+
     const read = await markNotificationAsRead(created.id, recipientId);
 
     assert.equal(typeof read.readAt.toMillis, "function");
 
     console.log("PASS 6: Danh dau da doc");
 
-    // Test 7: Khong ghi de readAt cu
+
     const again = await markNotificationAsRead(created.id, recipientId);
 
     assert.equal(again.readAt.toMillis(), read.readAt.toMillis());
 
     console.log("PASS 7: Giu nguyen thoi gian da doc");
 
-    // Test 8: Document khong ton tai
+
     const missing = await getNotificationById("not_found_ccf148", recipientId);
 
     assert.equal(missing, null);
@@ -127,7 +127,7 @@ async function runTests() {
 
     console.log("All Firestore Emulator tests passed");
   } finally {
-    // Chi xoa document duoc chinh bai test nay tao ra.
+
     for (const id of createdIds) {
       await db.collection("notifications").doc(id).delete();
     }

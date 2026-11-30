@@ -11,7 +11,7 @@ const {
 const DEFAULT_BATCH_SIZE = 20;
 const MAX_SCAN_DOCUMENTS_PER_QUERY = 200;
 
-// Remember the scan position separately for each query.
+
 const scanCursors = {
   pending: null,
   retry: null,
@@ -48,7 +48,7 @@ async function findUnlockedCandidates(
       break;
     }
 
-    // Count every fetched document toward the scan budget.
+
     scanned += snapshot.size;
     let examined = 0;
 
@@ -63,8 +63,8 @@ async function findUnlockedCandidates(
         continue;
       }
 
-      // Do not retry unknown outcomes, notifications requiring
-      // reconciliation, or notifications with a final failure.
+
+
       if (
         data.deliveryOutcomeUnknown === true ||
         data.deliveryRequiresReconciliation === true ||
@@ -74,7 +74,7 @@ async function findUnlockedCandidates(
         continue;
       }
 
-      // Skip notifications that already reached the retry limit.
+
       const failureCount =
         Number.isInteger(data.retryCount) && data.retryCount >= 0
           ? data.retryCount
@@ -97,8 +97,8 @@ async function findUnlockedCandidates(
       }
     }
 
-    // Restart from the beginning after examining the final page.
-    // Otherwise, the next batch continues from the saved cursor.
+
+
     if (examined === snapshot.size && snapshot.size < limit) {
       scanCursors[scanKey] = null;
       break;
@@ -116,7 +116,7 @@ async function runNotificationRetryBatch(
     throw new Error("Invalid notification batch size");
   }
 
-  // Never process notifications without a provider.
+
   if (provider === null) {
     return {
       processed: 0,
@@ -135,7 +135,7 @@ async function runNotificationRetryBatch(
 
   const now = Timestamp.now();
 
-  // Two single-field queries avoid needing a composite index.
+
 
   const [pending, due] = await Promise.all([
     findUnlockedCandidates(
@@ -155,7 +155,7 @@ async function runNotificationRetryBatch(
     ),
   ]);
 
-  // Alternate pending and retry items for fairer processing.
+
   const selected = [];
   const seen = new Set();
 
@@ -181,7 +181,7 @@ async function runNotificationRetryBatch(
     skipped: 0,
   };
 
-  // Process sequentially to limit outgoing requests.
+
   for (const doc of selected) {
     try {
       const result = await deliverNotification(doc.id, provider);
@@ -199,7 +199,7 @@ async function runNotificationRetryBatch(
         summary.failed++;
       }
     } catch {
-      // Do not expose credentials or raw provider errors.
+
       summary.failed++;
       console.warn("[NotificationRetryWorker] DELIVERY_PROCESSING_FAILED");
     }

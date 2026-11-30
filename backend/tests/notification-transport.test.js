@@ -16,7 +16,7 @@ const sample = {
 };
 
 async function runTests() {
-  // TEST 1: No provider configured.
+
   const notConfigured =
     await sendNotificationViaTransport(sample);
 
@@ -29,7 +29,7 @@ async function runTests() {
 
   console.log("PASS 1: Provider not configured");
 
-  // TEST 2: Mock provider accepts the message.
+
   let receivedNotification = null;
 
   const successProvider = {
@@ -54,7 +54,7 @@ async function runTests() {
 
   console.log("PASS 2: Provider accepts notification");
 
-  // TEST 3: Provider throws an error.
+
   const failingProvider = {
     async send() {
       throw new Error("SECRET_TOKEN_DO_NOT_EXPOSE");
@@ -76,7 +76,7 @@ async function runTests() {
 
   console.log("PASS 3: Provider failure is contained");
 
-  // TEST 4: Invalid provider is rejected.
+
   await assert.rejects(
     sendNotificationViaTransport(sample, {}),
     /Invalid notification transport provider/,
@@ -84,7 +84,7 @@ async function runTests() {
 
   console.log("PASS 4: Invalid provider");
 
-  // TEST 5: Invalid notification is rejected.
+
   await assert.rejects(
     sendNotificationViaTransport({ id: "" }),
     /Invalid notification for transport/,
@@ -92,7 +92,7 @@ async function runTests() {
 
   console.log("PASS 5: Invalid notification");
 
-  // TEST 6: Provider without a message ID.
+
   const noMessageIdProvider = {
     async send() {
       return undefined;
@@ -112,10 +112,10 @@ async function runTests() {
   console.log("PASS 6: Optional provider message ID");
 
 
-  // TEST 7: A hung provider must not block forever.
+
   const hungProvider = {
     send() {
-      // Simulate a provider that never responds.
+
       return new Promise(() => {});
     },
   };
