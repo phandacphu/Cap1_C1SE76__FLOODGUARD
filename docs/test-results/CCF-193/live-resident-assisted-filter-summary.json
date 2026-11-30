@@ -1,0 +1,11 @@
+﻿{
+    "Scenario":  "Resident filters assisted SOS",
+    "HttpStatus":  200,
+    "Success":  true,
+    "IsArray":  true,
+    "Count":  4,
+    "ExpectedCount":  4,
+    "IdSetMatches":  true,
+    "WrongStatus":  0,
+    "OtherOwner":  0
+}

@@ -1,0 +1,11 @@
+﻿{
+    "Scenario":  "Resident updates latest TEST GPS",
+    "HttpStatus":  200,
+    "Success":  true,
+    "IdMatches":  true,
+    "LatitudeMatches":  true,
+    "LongitudeMatches":  true,
+    "InitialUnchanged":  true,
+    "CapturedAtMatches":  true,
+    "Status":  "submitted"
+}

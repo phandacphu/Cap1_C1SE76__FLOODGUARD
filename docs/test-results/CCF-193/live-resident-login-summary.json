@@ -1,0 +1,6 @@
+﻿{
+    "Scenario":  "Resident TEST login",
+    "Success":  true,
+    "Role":  "resident",
+    "TokenPresent":  true
+}

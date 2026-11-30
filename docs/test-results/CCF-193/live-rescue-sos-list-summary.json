@@ -1,0 +1,8 @@
+﻿{
+    "Scenario":  "Rescue lists SOS including known Resident request",
+    "HttpStatus":  200,
+    "Success":  true,
+    "IsArray":  true,
+    "Count":  48,
+    "KnownSosFound":  true
+}

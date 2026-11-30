@@ -1,0 +1,5 @@
+﻿{
+    "Scenario":  "Reject latitude 91",
+    "HttpStatus":  400,
+    "Body":  null
+}

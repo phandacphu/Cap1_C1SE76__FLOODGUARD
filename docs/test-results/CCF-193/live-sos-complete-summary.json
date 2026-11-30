@@ -1,0 +1,11 @@
+﻿{
+    "Scenario":  "Rescue completes CCF-193 TEST SOS",
+    "HttpStatus":  200,
+    "Success":  true,
+    "IdMatches":  true,
+    "Status":  "assisted",
+    "State":  "rescued",
+    "CompletedByMatches":  true,
+    "CompletedAt":  "2026-11-30T16:02:04.919Z",
+    "LatestGpsUnchanged":  true
+}

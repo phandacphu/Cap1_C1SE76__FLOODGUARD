@@ -1,0 +1,8 @@
+﻿{
+    "Scenario":  "Resident creates CCF-193 TEST SOS",
+    "HttpStatus":  201,
+    "Success":  true,
+    "RequestId":  "aKUMMg3aYbxhKlftZWOu",
+    "OwnerMatches":  true,
+    "Status":  "submitted"
+}

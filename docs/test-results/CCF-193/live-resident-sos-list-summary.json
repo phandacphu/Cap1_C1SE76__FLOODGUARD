@@ -1,0 +1,8 @@
+﻿{
+    "Scenario":  "Resident lists own SOS requests",
+    "HttpStatus":  200,
+    "Success":  true,
+    "IsArray":  true,
+    "Count":  4,
+    "OtherOwnerRequests":  0
+}

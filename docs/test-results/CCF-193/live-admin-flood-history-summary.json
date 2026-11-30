@@ -1,0 +1,5 @@
+﻿{
+    "Scenario":  "Admin can access Admin flood history",
+    "HttpStatus":  200,
+    "Success":  true
+}

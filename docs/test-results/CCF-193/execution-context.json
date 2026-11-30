@@ -1,0 +1,9 @@
+﻿{
+    "SourceCommit":  "8ed8a60244005a698ebab5e347ef5d581c8a7050",
+    "SourceBranch":  "test/CCF-193-api-regression",
+    "NodeVersion":  "v24.21.0",
+    "NpmVersion":  "11.19.0",
+    "LiveBaseUrl":  "https://floodguard-backend-demo.onrender.com",
+    "LiveDeploymentCommit":  "NOT VERIFIED",
+    "RecordedAt":  "2026-11-30T22:51:10.2526498+07:00"
+}

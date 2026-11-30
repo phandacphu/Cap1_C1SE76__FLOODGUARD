@@ -1,0 +1,13 @@
+﻿{
+    "note":  "[TEST CCF-193] API regression test only. No real rescue required.",
+    "waterLevel":  "below_knee",
+    "clientRequestId":  "79b4cbd1-8eb1-49d6-a84d-2a4472cdca03",
+    "numberOfPeople":  1,
+    "location":  {
+                     "longitude":  108.2022,
+                     "latitude":  16.0544
+                 },
+    "situations":  [
+                       "other"
+                   ]
+}

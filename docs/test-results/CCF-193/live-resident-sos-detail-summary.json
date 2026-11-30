@@ -1,0 +1,9 @@
+﻿{
+    "Scenario":  "Resident reads own SOS detail",
+    "HttpStatus":  200,
+    "Success":  true,
+    "IdMatches":  true,
+    "OwnerMatches":  true,
+    "Status":  "assisted",
+    "HistoryIsArray":  true
+}

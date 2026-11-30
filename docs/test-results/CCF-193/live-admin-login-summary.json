@@ -1,0 +1,6 @@
+﻿{
+    "Scenario":  "Admin TEST login",
+    "Success":  true,
+    "Role":  "admin",
+    "TokenPresent":  true
+}

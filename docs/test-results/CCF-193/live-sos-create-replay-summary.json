@@ -1,0 +1,10 @@
+﻿{
+    "Scenario":  "Replay identical SOS submission",
+    "HttpStatus":  201,
+    "Success":  true,
+    "SameRequestId":  true,
+    "Status":  "submitted",
+    "HistoryHttpStatus":  200,
+    "HistorySuccess":  true,
+    "HistoryCount":  1
+}

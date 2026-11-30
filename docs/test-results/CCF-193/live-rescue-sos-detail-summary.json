@@ -1,0 +1,10 @@
+﻿{
+    "Scenario":  "Rescue reads Resident SOS detail",
+    "HttpStatus":  200,
+    "Success":  true,
+    "IdMatches":  true,
+    "OwnerMatches":  true,
+    "Status":  "assisted",
+    "HistoryIsArray":  true,
+    "HistoryCount":  2
+}

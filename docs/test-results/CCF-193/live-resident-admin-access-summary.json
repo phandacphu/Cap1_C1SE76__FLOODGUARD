@@ -1,0 +1,5 @@
+﻿{
+    "Scenario":  "Resident cannot access Admin flood history",
+    "HttpStatus":  403,
+    "AccessDenied":  true
+}

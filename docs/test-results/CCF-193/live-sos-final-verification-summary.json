@@ -1,0 +1,15 @@
+﻿{
+    "Scenario":  "Resident verifies completed SOS after duplicate rejection",
+    "HttpStatus":  200,
+    "Success":  true,
+    "IdMatches":  true,
+    "OwnerMatches":  true,
+    "Status":  "assisted",
+    "State":  "rescued",
+    "CompletedByMatches":  true,
+    "CompletedAtUnchanged":  true,
+    "HistoryIsArray":  true,
+    "HistoryCount":  2,
+    "CompletionEvents":  1,
+    "LatestGpsUnchanged":  true
+}

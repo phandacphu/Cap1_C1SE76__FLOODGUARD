@@ -1,0 +1,6 @@
+﻿{
+    "Scenario":  "Rescue TEST login",
+    "Success":  true,
+    "Role":  "rescue",
+    "TokenPresent":  true
+}

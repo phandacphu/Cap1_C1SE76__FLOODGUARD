@@ -1,0 +1,1 @@
+{"success":false,"message":"latitude must be a number between -90 and 90","code":"INVALID_SAFE_LOCATION_QUERY"}
