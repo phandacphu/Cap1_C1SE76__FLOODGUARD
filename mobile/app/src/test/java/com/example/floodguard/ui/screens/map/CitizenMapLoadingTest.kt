@@ -23,6 +23,62 @@ import retrofit2.Response
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CitizenMapLoadingTest {
+    @Test
+    fun automaticRefreshSkipsHiddenLayers() = runTest(dispatcher) {
+        val apis = FakeCitizenMapApis()
+        val vm = createViewModel(apis)
+        advanceUntilIdle()
+
+        if (vm.uiState.value.isFloodLayerEnabled) {
+            vm.toggleFloodLayer()
+        }
+        if (vm.uiState.value.isShelterLayerEnabled) {
+            vm.toggleShelterLayer()
+        }
+
+        val before = apis.counts()
+        val areasBefore = apis.historyAreaCalls
+        val buffersBefore = apis.bufferCalls
+
+        vm.refreshVisibleMapData()
+        advanceUntilIdle()
+
+        val after = apis.counts()
+        assertEquals(before[0], after[0])
+        assertEquals(before[1] + 1, after[1])
+        assertEquals(before[2], after[2])
+        assertEquals(before[3], after[3])
+        assertEquals(before[4], after[4])
+        assertEquals(areasBefore, apis.historyAreaCalls)
+        assertEquals(buffersBefore, apis.bufferCalls)
+    }
+
+    @Test
+    fun automaticRefreshRemovesDeletedAreaAndSelection() =
+        runTest(dispatcher) {
+            val apis = FakeCitizenMapApis()
+            val vm = createViewModel(apis)
+            advanceUntilIdle()
+
+            if (!vm.uiState.value.isFloodLayerEnabled) {
+                vm.toggleFloodLayer()
+            }
+
+            vm.selectCitizenArea("unit-area-1")
+            assertEquals(
+                "unit-area-1",
+                vm.uiState.value.selectedCitizenAreaId
+            )
+
+            apis.areasJson =
+                """{"success":true,"data":{"floodAreas":[]}}"""
+
+            vm.refreshVisibleMapData()
+            advanceUntilIdle()
+
+            assertTrue(vm.uiState.value.citizenAreas.isEmpty())
+            assertNull(vm.uiState.value.selectedCitizenAreaId)
+        }
 
     private val dispatcher = StandardTestDispatcher()
 

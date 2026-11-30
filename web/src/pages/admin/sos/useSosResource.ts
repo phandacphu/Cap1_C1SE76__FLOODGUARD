@@ -1,3 +1,4 @@
+import { useAutoDataRefresh } from "../../../hooks/useAutoDataRefresh";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { sosError } from "./sosApi";
 
@@ -39,11 +40,20 @@ export function useSosResource<T>(baseKey: string, load: () => Promise<T>) {
     });
     return () => { cancelled = true; };
   }, [request]);
+  const refresh = useCallback(() => setRound(value => value + 1), []);
+  const currentError = snapshot.request === request ? snapshot.error : null;
+
+  useAutoDataRefresh(refresh, {
+    enabled: Boolean(baseKey),
+    busy: snapshot.request !== request,
+    blocked: [401, 403, 404].includes(currentError?.status ?? 0),
+  });
+
   return {
     data: snapshot.baseKey === baseKey ? snapshot.data : null,
     error: snapshot.request === request ? snapshot.error : null,
     loading: snapshot.request !== request,
     updatedAt: snapshot.baseKey === baseKey ? snapshot.updatedAt : null,
-    refresh: useCallback(() => setRound(value => value + 1), []),
+    refresh,
   };
 }

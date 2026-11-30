@@ -1,3 +1,4 @@
+import { AdminRefreshControl } from "./AdminRefreshControl";
 import { Icon } from "../ui/Icon";
 import { formatClock, useClock } from "./useClock";
 import { Link } from "react-router-dom";
@@ -32,6 +33,7 @@ export function AdminHeader({ alertCount, title = "Tổng quan" }: AdminHeaderPr
       </span>
 
       <div className="ml-auto flex items-center gap-3">
+        <AdminRefreshControl />
         <div className="hidden items-center gap-2 rounded-lg border border-border bg-card/60 px-3 py-1.5 font-mono text-sm sm:flex">
           <Icon name="clock" className="h-4 w-4 text-water" />
           <span>{formatClock(now)} ICT</span>

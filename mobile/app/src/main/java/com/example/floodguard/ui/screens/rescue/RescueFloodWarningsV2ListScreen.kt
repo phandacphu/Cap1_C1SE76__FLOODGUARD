@@ -1,4 +1,6 @@
 package com.example.floodguard.ui.screens.rescue
+
+import com.example.floodguard.core.refresh.AutomaticDataRefresh
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.Icons
 
@@ -72,6 +74,20 @@ internal fun RescueFloodWarningsV2ListScreen(
     LaunchedEffect(viewModel) {
         viewModel.onListEntered()
     }
+
+    val automaticAccessFailure by
+        viewModel.accessFailure.collectAsStateWithLifecycle()
+
+    AutomaticDataRefresh(
+        refreshKey = viewModel,
+        enabled = automaticAccessFailure == null,
+        isBusy = {
+            viewModel.listState.value.isLoading ||
+                viewModel.accessFailure.value != null ||
+                viewModel.listState.value.query != searchInput
+        },
+        onRefresh = viewModel::refreshList
+    )
 
     // Do not call API on every keystroke or recomposition.
     LaunchedEffect(viewModel, searchInput) {

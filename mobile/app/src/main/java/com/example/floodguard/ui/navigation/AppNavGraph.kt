@@ -390,6 +390,18 @@ fun AppNavGraph(
             LaunchedEffect(rescueWarningViewModel) {
                 rescueWarningViewModel?.onOverviewEntered()
             }
+
+            rescueWarningViewModel?.let { warningModel ->
+                com.example.floodguard.core.refresh.AutomaticDataRefresh(
+                    refreshKey = warningModel,
+                    enabled = warningAccess == null,
+                    isBusy = {
+                        warningModel.overviewState.value.isLoading ||
+                            warningModel.accessFailure.value != null
+                    },
+                    onRefresh = warningModel::refreshOverviewIfIdle
+                )
+            }
             val sos = rescueSos?.state?.collectAsStateWithLifecycle()?.value ?: RescueSosState()
             rescueSos?.let { store ->
                 RescueSosRefresh(store)

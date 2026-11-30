@@ -73,6 +73,14 @@ class FloodWarningV2ViewModel(
     private var detailRequest = 0L
 
     private var accountEpoch = 0L
+    private var automaticAccessBlocked = false
+
+    internal fun canRefreshAutomatically(): Boolean =
+        !automaticAccessBlocked &&
+            listJob?.isActive != true &&
+            overviewJob?.isActive != true &&
+            detailJob?.isActive != true &&
+            !_detail.value.notFound
 
     fun selectFilter(filter: FloodWarningV2Filter) {
         if (_list.value.filter == filter && _list.value.loaded) return
@@ -220,6 +228,7 @@ class FloodWarningV2ViewModel(
 
     // Gọi khi logout/đổi tài khoản trước khi dùng phiên mới.
     fun clearAccount() {
+        automaticAccessBlocked = false
         ++accountEpoch
         ++listRequest
         ++overviewRequest
@@ -243,6 +252,7 @@ class FloodWarningV2ViewModel(
         }
         val requestedId = _detail.value.requestedId
         clearAccount()
+        automaticAccessBlocked = true
         _list.value = FloodWarningV2ListState(error = message)
         _overview.value = FloodWarningV2OverviewState(error = message)
         _detail.value = FloodWarningV2DetailState(

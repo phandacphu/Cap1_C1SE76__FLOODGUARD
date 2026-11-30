@@ -6,6 +6,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.floodguard.core.refresh.AutomaticDataRefresh
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.floodguard.core.notifications.FloodWarningRefreshSignal
@@ -38,6 +40,26 @@ internal fun FloodWarningV2Updates(
             model.clearAccount()
         }
     }
+}
+
+@Composable
+internal fun ResidentWarningAutomaticRefresh(
+    model: FloodWarningV2ViewModel,
+    sessionManager: SessionManager,
+    target: Any? = null,
+    onRefresh: () -> Unit
+) {
+    val session by sessionManager.authenticatedSessionFlow
+        .collectAsStateWithLifecycle(initialValue = null)
+
+    AutomaticDataRefresh(
+        refreshKey = listOf(model, session, target),
+        enabled =
+            session?.user?.role == "resident" &&
+                !session?.user?.id.isNullOrBlank(),
+        isBusy = { !model.canRefreshAutomatically() },
+        onRefresh = onRefresh
+    )
 }
 
 internal suspend fun observeFloodWarningV2Updates(

@@ -49,11 +49,14 @@ internal fun rememberRescueSosRoadOrdering(
     val key = if (fix != null && repository != null && items.isNotEmpty()) "$gpsKey|$listKey" else null
     var retry by remember(repository) { mutableIntStateOf(0) }
     var fetch by remember(repository) { mutableStateOf(RoadSortFetch()) }
+    val lastRoadAttemptRetry = remember(repository) { intArrayOf(-1) }
 
-    // A 30-second list refresh with unchanged SOS coordinates does NOT trigger another ORS call.
-    // Significant foreground GPS changes or an explicit retry may update the ordering.
+    // Calculate once per screen session, then only on explicit retry.
+    // Coordinate changes invalidate displayed results without calling ORS.
     LaunchedEffect(key, retry, repository, filter) {
         if (key == null || fix == null || repository == null) return@LaunchedEffect
+        if (lastRoadAttemptRetry[0] == retry) return@LaunchedEffect
+        lastRoadAttemptRetry[0] = retry
         fetch = RoadSortFetch(key = key, pending = true)
         try {
             val distances = repository.estimateListRoadDistances(
@@ -106,9 +109,19 @@ internal fun rememberRescueSosRoadOrdering(
     }
     if (active?.error != null) {
         return RescueSosRoadOrdering(items = items, message =
-            "Chưa xếp gần → xa: ${active.error} Danh sách tạm theo thứ tự Backend.",
+            "Chưa có thứ tự gần → xa",
             canRetry = true, onRetry = { retry++ })
     }
-    return RescueSosRoadOrdering(items = items,
-        message = "Đang tính quãng đường ô tô để sắp xếp SOS gần → xa…")
+    if (active?.pending == true) {
+        return RescueSosRoadOrdering(
+            items = items,
+            message = "Đang tính quãng đường ô tô để sắp xếp SOS gần → xa…"
+        )
+    }
+    return RescueSosRoadOrdering(
+        items = items,
+        message = "Vị trí hoặc danh sách SOS đã thay đổi. Bấm để tính lại thứ tự gần → xa.",
+        canRetry = true,
+        onRetry = { retry++ }
+    )
 }

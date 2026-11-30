@@ -344,15 +344,7 @@ internal fun RescueSafeLocationsScreen(
                         }
                     }
 
-                    item {
-                        Text(
-                            text = "Địa điểm và chỉ đường mang tính tham khảo. " +
-                                "Hãy xác minh điều kiện an toàn thực tế trước khi di chuyển.",
-                            color = CatalogMuted,
-                            fontFamily = CatalogFont,
-                            fontSize = 12.sp
-                        )
-                    }
+
                 }
             }
         }

@@ -171,16 +171,26 @@ internal fun RescueRouteDistanceSection(
         repository.cached(requestId, staleFix.latitude, staleFix.longitude, validDestination)
     else null
     var retryKey by remember(requestId) { mutableIntStateOf(0) }
+    val lastDistanceAttemptRetry = remember(requestId, repository) {
+        intArrayOf(-1)
+    }
     val cachedMeters = if (fix != null && validDestination != null)
         repository.cached(requestId, fix.latitude, fix.longitude, validDestination) else null
     var result by remember(requestId, fix?.latitude, fix?.longitude,
         validDestination?.latitude, validDestination?.longitude, repository, retryKey) {
         mutableStateOf(RouteDistanceState(meters = cachedMeters))
     }
-    // Not keyed by the SOS refresh timestamp: unchanged coordinates do not create extra provider calls.
+    // Coordinate changes clear old results; only the first attempt or explicit retry calls ORS.
     LaunchedEffect(requestId, fix?.latitude, fix?.longitude,
         validDestination?.latitude, validDestination?.longitude, repository, retryKey) {
         if (fix == null || validDestination == null) return@LaunchedEffect
+        if (lastDistanceAttemptRetry[0] == retryKey) {
+            result = RouteDistanceState(
+                error = "Vị trí đã thay đổi. Bấm Thử lại để cập nhật quãng đường."
+            )
+            return@LaunchedEffect
+        }
+        lastDistanceAttemptRetry[0] = retryKey
         if (cachedMeters != null) {
             result = RouteDistanceState(meters = cachedMeters)
             return@LaunchedEffect
