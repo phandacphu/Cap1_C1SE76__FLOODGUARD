@@ -261,7 +261,7 @@ async function runTests() {
 
     const retry = await fixture();
 
-    // Force failure after the first recipient has been processed.
+
     const conflictingRef = retry.recipients[1].notificationRef;
     await conflictingRef.set({ eventId: "conflicting-event" });
 

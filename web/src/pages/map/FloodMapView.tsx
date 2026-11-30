@@ -1,3 +1,4 @@
+import { useAutoDataRefresh } from "../../hooks/useAutoDataRefresh";
 import { RescuerLocationControl } from './RescuerLocationControl';
 import { createRescueWarningApi } from '../rescue/warnings/warningApi';
 import { useWarningResource } from '../rescue/warnings/useWarningResource';
@@ -44,7 +45,7 @@ type FloodMapViewProps = { embedded?: boolean };
 
 export const FloodMapView: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
   const { user, token } = useAuth();
-  // Drop popups and in-flight component state on account/token/role changes.
+
   return <FloodMapContent key={JSON.stringify([user?.id, user?.role, token])} embedded={embedded} />;
 };
 
@@ -60,6 +61,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
   const mapInstanceRef = useRef<L.Map | null>(null);
   const polygonLayerGroupRef = useRef<L.LayerGroup | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const initialAreaFitRef = useRef(false);
 
   const [floodAreas, setFloodAreas] = useState<FloodArea[]>([]);
   const [dataLoading, setDataLoading] = useState<boolean>(true);
@@ -67,6 +69,9 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
 
   const [selectedArea, setSelectedArea] = useState<FloodArea | null>(null);
   const [reloadTrigger, setReloadTrigger] = useState<number>(0);
+  const [autoAreaRound, setAutoAreaRound] = useState(0);
+  const areaRequestKey = `${reloadTrigger}:${autoAreaRound}`;
+  const [settledAreaKey, setSettledAreaKey] = useState("");
   const historyKeys: HistoricalLayerKey[] = isRescue && showHistory
     ? ['points', 'areas', 'buffers', 'radar'] : [];
   const historyLayers = useHistoricalLayers(historyKeys, String(reloadTrigger));
@@ -83,13 +88,13 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
   const alertsLoading = alerts.loading;
   const adminAlertCount = alerts.data?.length;
 
-  // Fetch API vùng ngập và quản lý trạng thái dữ liệu cũ (A.3, A.5)
+
   useEffect(() => {
     let ignore = false;
 
     const loadFloodAreas = async () => {
       try {
-        const { value: data, fetchedAt } = await floodAreaService.getFloodAreasSnapshot(reloadTrigger > 0);
+        const { value: data, fetchedAt } = await floodAreaService.getFloodAreasSnapshot(reloadTrigger > 0 || autoAreaRound > 0);
         if (!ignore) {
           setFloodAreas(data);
           setDataError(null);
@@ -104,6 +109,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
       } finally {
         if (!ignore) {
           setDataLoading(false);
+          setSettledAreaKey(areaRequestKey);
         }
       }
     };
@@ -113,16 +119,25 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
     return () => {
       ignore = true;
     };
-  }, [reloadTrigger]);
+  }, [reloadTrigger, autoAreaRound, areaRequestKey]);
+
+  const autoRefreshAreas = useCallback(() => {
+    setAutoAreaRound(value => value + 1);
+  }, []);
+
+  useAutoDataRefresh(autoRefreshAreas, {
+    enabled: isAdmin || (isRescue && showRegions),
+    busy: dataLoading || settledAreaKey !== areaRequestKey,
+  });
 
   const handleRetry = useCallback(() => {
     setDataLoading(true);
-    // Keep stale/error labels until a successful refresh.
+
 
     setReloadTrigger((prev) => prev + 1);
   }, []);
 
-  // Khởi tạo Leaflet Map chuẩn OpenStreetMap URL (A.4)
+
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
@@ -152,7 +167,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
       const interactivePane = map.createPane('hist-interactive');
       interactivePane.style.zIndex = '410';
       interactivePane.style.pointerEvents = 'auto';
-      // Keep the original HIST pins above drawn geometry and clickable.
+
       const pointPane = map.createPane('hist-points');
       pointPane.style.zIndex = '430';
       pointPane.style.pointerEvents = 'auto';
@@ -179,6 +194,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
 
     polygonLayerGroupRef.current = L.layerGroup().addTo(map);
     mapInstanceRef.current = map;
+    initialAreaFitRef.current = false;
 
     const observer = new ResizeObserver(() => map.invalidateSize());
     observer.observe(mapContainerRef.current);
@@ -206,7 +222,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
       L.geoJSON(data as unknown as GeoJSON.FeatureCollection, {
         pane: key === 'points' ? 'hist-points' : key === 'areas' ? 'hist-interactive' : 'flood-history', interactive: key === 'points' || key === 'areas',
         style: () => {
-          // All HIST geometry shares the red historical layer identity.
+
           const color = AREA_TYPE_COLOR.low_lying;
           return { color, fillColor: color, weight: 2.5, opacity: 0.95, fillOpacity: 0.3 };
         },
@@ -230,7 +246,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
     return classified;
   }, [floodAreas, statusFilter]);
 
-  // Vẽ Polygons kiểm tra chặt chẽ geometry (A.2, A.5)
+
   const renderPolygons = useCallback(() => {
     if (!mapInstanceRef.current || !polygonLayerGroupRef.current) return;
 
@@ -280,8 +296,9 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
       }
     });
 
-    if (!(isRescue && showHistory) && bounds.length > 0 && mapInstanceRef.current) {
-      // Avoid letting a remote test polygon zoom the initial view out to the whole world.
+    if (!initialAreaFitRef.current && !(isRescue && showHistory) && bounds.length > 0 && mapInstanceRef.current) {
+      initialAreaFitRef.current = true;
+
       const first = filteredAreas[0];
       if (first) mapInstanceRef.current.fitBounds(first.geometry.points.map(p => [p.latitude, p.longitude] as [number, number]), { padding: [24, 24], maxZoom: 14 });
     }
@@ -305,7 +322,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
     <div className="w-full space-y-4 font-sans text-slate-100 pb-6">
       {isAdmin && (
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-[#1E3A5F]/40 pb-3">
-        {/* Bộ lọc trạng thái vùng ngập (A.2) */}
+        {                                                 }
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center bg-[#081B30] border border-[#1E3A5F] rounded-lg p-0.5 text-xs font-mono">
             {([['all', 'Tất cả'], ['flood', 'Vùng ngập'], ['low_lying', 'Vùng trũng']] as const).map(([value, label]) => (
@@ -360,7 +377,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
         {isStaleData && <span className="text-xs text-amber-300">Dữ liệu lưu tạm</span>}
           {isAdmin && mapLegend}
       </div>}
-      {/* Thông báo lỗi API và cảnh báo dữ liệu cũ (A.3) */}
+      {                                                                 }
       {dataError && (
         <div className="bg-rose-950/60 border border-rose-700 p-3.5 rounded-lg text-rose-200 text-xs font-mono flex items-center justify-between shadow-lg">
           <div>
@@ -382,7 +399,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
         </div>
       )}
 
-      {/* Cảnh báo khi Tile OpenStreetMap không tải được (A.4) */}
+      {                                                                    }
       {(!mapTilerKey || tileErrorCount > 0) && (
         <div className="bg-amber-950/50 border border-amber-600/70 p-2.5 rounded-lg text-amber-200 text-xs font-mono flex items-center justify-between">
           <span>{!mapTilerKey ? '⚠️ Chưa cấu hình VITE_MAPTILER_KEY trong web/.env.local. Hãy thêm key và khởi động lại npm run dev.' : '⚠️ Một số mảnh bản đồ nền MapTiler không tải được. Vui lòng kiểm tra mạng, API key và hạn mức sử dụng.'}</span>
@@ -391,7 +408,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
               if (mapInstanceRef.current) {
                 mapInstanceRef.current.invalidateSize();
                 tileLayerRef.current?.redraw();
-                // Failed tiles stay flagged until replaced or successfully loaded.
+
               }
             }}
             className="px-2 py-0.5 bg-amber-900 rounded border border-amber-500 text-[11px]"

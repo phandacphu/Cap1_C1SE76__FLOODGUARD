@@ -252,7 +252,7 @@ async function runTests() {
       updatedAt: secondChangedAt.toDate().toISOString(),
     });
 
-    // A fresh GET must recover assignment without client state.
+
     for (const role of ["rescue", "admin"]) {
       const assignedResponse = await get(
         "request-own",
@@ -288,7 +288,7 @@ async function runTests() {
     );
 
     assert.equal(rescueResponse.status, 200);
-    // This SOS has not been assigned.
+
     assert.equal(
       rescueResponse.body.data.rescueRequest.assignment,
       null,

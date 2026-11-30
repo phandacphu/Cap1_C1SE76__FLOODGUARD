@@ -55,7 +55,7 @@ async function triggerNotification(input) {
     .doc(notificationId);
 
   try {
-    // Create notification and queued log atomically.
+
     const batch = db.batch();
 
     batch.create(notificationRef, {

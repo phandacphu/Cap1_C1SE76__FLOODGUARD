@@ -1,6 +1,6 @@
 import type { SosFilters, SosItem, SosSummary } from "./sosTypes.ts";
 
-/** Synthetic fixtures for explicit DEV-only mock testing; never an API fallback. */
+
 export function createMockSos(now = new Date()): SosItem[] {
   const at = (hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString();
   return [

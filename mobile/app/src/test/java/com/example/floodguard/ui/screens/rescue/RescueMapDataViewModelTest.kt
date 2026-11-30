@@ -37,6 +37,69 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RescueMapDataViewModelTest {
+    @Test
+    fun backgroundRefreshKeepsAreasAndDoesNotOverlap() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Result<List<FloodAreaDto>>>()
+        var background = false
+        var calls = 0
+
+        val vm = RescueMapDataViewModel(
+            loadFloodAreas = {
+                calls++
+                if (background) gate.await()
+                else Result.success(listOf(area))
+            },
+            loadActiveWarnings = { Result.success(emptyList()) }
+        )
+        advanceUntilIdle()
+
+        background = true
+        repeat(8) { vm.refreshFloodAreasInBackground() }
+        runCurrent()
+
+        assertEquals(2, calls)
+        assertTrue(vm.isAreaRefreshRunning())
+        assertEquals(
+            listOf(area),
+            (vm.uiState.value.floodAreas as RescueMapLoadState.Data<*>).items
+        )
+
+        gate.complete(Result.failure(IllegalStateException("offline")))
+        advanceUntilIdle()
+
+        assertFalse(vm.isAreaRefreshRunning())
+        assertEquals(
+            listOf(area),
+            (vm.uiState.value.floodAreas as RescueMapLoadState.Data<*>).items
+        )
+        assertTrue(vm.uiState.value.floodAreasBackgroundError != null)
+
+        background = false
+        vm.refreshFloodAreasInBackground()
+        advanceUntilIdle()
+
+        assertEquals(null, vm.uiState.value.floodAreasBackgroundError)
+    }
+
+    @Test
+    fun successfulEmptyBackgroundResponseRemovesDeletedAreas() =
+        runTest(dispatcher) {
+            var deleted = false
+            val vm = RescueMapDataViewModel(
+                loadFloodAreas = {
+                    Result.success(if (deleted) emptyList() else listOf(area))
+                },
+                loadActiveWarnings = { Result.success(emptyList()) }
+            )
+            advanceUntilIdle()
+
+            deleted = true
+            vm.refreshFloodAreasInBackground()
+            advanceUntilIdle()
+
+            assertEquals(RescueMapLoadState.Empty, vm.uiState.value.floodAreas)
+            assertEquals(null, vm.uiState.value.floodAreasBackgroundError)
+        }
     private val dispatcher = StandardTestDispatcher()
     private val area = FloodAreaDto(
         id = "area-1", name = "Vùng thử nghiệm", description = null,
@@ -371,7 +434,7 @@ class RescueMapDataViewModelTest {
             refreshAreas = { areaCalls++ },
             refreshHistory = { historyCalls++ },
             refreshWarningsIfIdle = {
-                // Simulates an active request that is coalesced.
+
                 warningCalls++
             }
         )

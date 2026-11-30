@@ -192,8 +192,8 @@ test("controller rejects injected coordinates, duplicate IDs, invalid coordinate
   }
 });
 
-// The list must not be allowed to associate a result with a position supplied by
-// the caller. The authoritative coordinate must come from the stored SOS document.
+
+
 test("Matrix response binds each distance to server-resolved SOS coordinates", async () => {
   const newPosition = { latitude: 16.08, longitude: 108.23 };
   const c = controller({ findRequest: async (id) => ({ location: id === "SOS-A" ? newPosition : p2 }) });

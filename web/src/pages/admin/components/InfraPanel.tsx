@@ -2,11 +2,11 @@ import { MOCK_INFRA, MOCK_RESOURCES } from "../adminMock";
 import { MockTag } from "./Panel";
 
 interface InfraPanelProps {
-  /** Measured round trip of GET /health, or null when unreachable. */
+
   apiLatencyMs: number | null;
 }
 
-/** Only the API row is measured for real; the other rows are simulated. */
+
 export function InfraPanel({ apiLatencyMs }: InfraPanelProps) {
   const online = apiLatencyMs !== null;
 

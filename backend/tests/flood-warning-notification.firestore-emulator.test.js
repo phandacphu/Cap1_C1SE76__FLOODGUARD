@@ -310,7 +310,7 @@ async function runTests() {
     console.log(`All ${passed} recipient notification tests passed`);
   } finally {
     try {
-      // Delete only documents registered by this test run.
+
       for (const ref of cleanupRefs.values()) {
         await ref.delete();
       }

@@ -16,7 +16,7 @@ import type { GeoPoint } from "../floodAreaTypes";
 interface Props {
   points: GeoPoint[];
   onChange: (points: GeoPoint[]) => void;
-  /** Điểm tham khảo (27 điểm ngập lịch sử), chỉ để xem. */
+
   referencePoints?: GeoPoint[];
   referencePoint?: GeoPoint;
   disabled?: boolean;
@@ -59,7 +59,7 @@ function ClickToAdd({ onAdd, disabled }: { onAdd: (p: GeoPoint) => void; disable
   return null;
 }
 
-/** Khi sửa vùng đã có tọa độ, thu phóng vào đúng vùng đó (một lần). */
+
 function FitToPoints({ points }: { points: GeoPoint[] }) {
   const map = useMap();
   const done = useRef(false);

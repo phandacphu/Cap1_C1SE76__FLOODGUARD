@@ -85,7 +85,7 @@ async function createFloodWarningNotificationForRecipient(
 
     const alert = alertDoc.data();
 
-    // Old events must not create notifications for a newer revision.
+
     if (alert.notificationRevision !== event.revision) {
       return skipped("EVENT_SUPERSEDED");
     }
@@ -136,7 +136,7 @@ async function createFloodWarningNotificationForRecipient(
       return skipped("RECIPIENT_NOT_ELIGIBLE");
     }
 
-    // Same event + same recipient always produces the same document ID.
+
     const notificationEventId = `flood_warning:${event.revision}`;
 
     const notificationId = buildEventNotificationId(
@@ -188,7 +188,7 @@ async function createFloodWarningNotificationForRecipient(
       };
     }
 
-    // All reads are completed before writing.
+
     transaction.create(notificationRef, {
       ...data,
       eventId: notificationEventId,

@@ -303,7 +303,7 @@ fun SafeLocationMap(
     }
 
     val camera = rememberCameraPositionState {
-        // Khung nhìn tổng quan Việt Nam, không phải vị trí giả.
+
         position = CameraPosition.fromLatLngZoom(
             LatLng(16.0, 106.0),
             5f
@@ -530,7 +530,7 @@ fun SafeLocationMap(
                     }
                 }
             }
-        } // Đóng Box chứa bản đồ và nút GPS
+        }
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)

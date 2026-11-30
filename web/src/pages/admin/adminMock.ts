@@ -1,8 +1,8 @@
-/**
- * Simulated data for dashboard blocks that have no API yet
- * (audit feed, infrastructure) or whose API is not reachable
- * (admin SOS list / users). Every block that shows it carries a "MÔ PHỎNG" tag.
- */
+
+
+
+
+
 import type { StatusCounts, HourlyPoint } from "./adminStats";
 
 export interface AuditEntry {

@@ -1,4 +1,4 @@
-// READ ONLY. Run locally after configuring your own Firebase credentials.
+
 require("dotenv").config({ quiet: true });
 const { db } = require("../src/config/firebase");
 const {

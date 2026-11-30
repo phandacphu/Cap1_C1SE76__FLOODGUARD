@@ -1,5 +1,5 @@
 package com.example.floodguard.ui.screens.rescue
-
+import com.example.floodguard.core.refresh.AutomaticDataRefresh
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -51,7 +51,6 @@ import com.example.floodguard.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.floodguard.core.network.ApiClient
-
 import com.example.floodguard.data.repository.FloodAreaRepository
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -69,7 +68,6 @@ import com.google.maps.android.compose.rememberUpdatedMarkerState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlin.math.ceil
-
 private val MapBackground = Color(0xFF051424)
 private val MapSurface = Color(0xFF122131)
 private val MapText = Color(0xFFD4E4FA)
@@ -79,7 +77,6 @@ private val MapFont = FontFamily(
     Font(R.font.rescue_be_vietnam_regular, FontWeight.Normal),
     Font(R.font.rescue_be_vietnam_bold, FontWeight.Bold)
 )
-
 @Composable
 internal fun RescueMapScreen(
     onBack: () -> Unit,
@@ -108,7 +105,6 @@ internal fun RescueMapScreen(
     val legacyState by dataViewModel.uiState.collectAsStateWithLifecycle()
     val activeMapState by warningViewModel.activeMapState.collectAsStateWithLifecycle()
     val accessFailure by warningViewModel.accessFailure.collectAsStateWithLifecycle()
-
     val warningPresentation = presentRescueMapWarnings(
         state = activeMapState,
         accessBlocked = accessFailure != null
@@ -116,7 +112,6 @@ internal fun RescueMapScreen(
     val dataState = legacyState.copy(
         activeWarnings = warningPresentation.loadState
     )
-
     LaunchedEffect(warningViewModel) {
         warningViewModel.onMapEntered(includeZones = false)
     }
@@ -135,7 +130,6 @@ internal fun RescueMapScreen(
             area.id to area.vertices.map { LatLng(it.latitude, it.longitude) }
         }
     }
-
     val refreshMapData: () -> Unit = {
         refreshRescueMapSources(
             accessBlocked = accessFailure != null,
@@ -154,16 +148,36 @@ internal fun RescueMapScreen(
     var focusHistoryPolygon by remember { mutableStateOf<List<LatLng>?>(null) }
     var focusMessage by remember { mutableStateOf<String?>(null) }
     var showFloodLayers by rememberSaveable(initiallyShowFloodLayers) { mutableStateOf(initiallyShowFloodLayers) }
+    AutomaticDataRefresh(
+        refreshKey = listOf(
+            dataViewModel,
+            historyViewModel,
+            warningViewModel,
+            accountKey
+        ),
+        isBusy = {
+            dataViewModel.isAreaRefreshRunning() ||
+                historyViewModel.layers.value.values.any { it.loading } ||
+                warningViewModel.activeMapState.value.isLoading
+        },
+        onRefresh = {
+            if (showFloodLayers) {
+                dataViewModel.refreshFloodAreasInBackground()
+                historyViewModel.refresh()
+            }
+            if (warningViewModel.accessFailure.value == null) {
+                warningViewModel.refreshActiveMapWarningsIfIdle()
+            }
+        }
+    )
     var mapSize by remember { mutableStateOf(IntSize.Zero) }
     var attempt by remember { mutableIntStateOf(0) }
     var mapLoaded by remember { mutableStateOf(false) }
     var timedOut by remember { mutableStateOf(false) }
     var handledCenterRequest by rememberSaveable { mutableLongStateOf(0L) }
-
     val camera = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(16.0544, 108.2022), 12f)
     }
-
     val hasMapConfiguration = remember(context, attempt) {
         runCatching {
             val info = context.packageManager.getApplicationInfo(
@@ -178,7 +192,6 @@ internal fun RescueMapScreen(
                 !configuredKey.contains("DEFAULT_API_KEY", ignoreCase = true)
         }.getOrDefault(false)
     }
-
     LaunchedEffect(attempt, mapLoaded, hasMapConfiguration) {
         timedOut = false
         if (hasMapConfiguration && !mapLoaded) {
@@ -186,13 +199,11 @@ internal fun RescueMapScreen(
             timedOut = true
         }
     }
-
     val retry: () -> Unit = {
         mapLoaded = false
         timedOut = false
         attempt += 1
     }
-
     LaunchedEffect(focusAreaId, mapLoaded, mapSize) {
         val id = focusAreaId ?: return@LaunchedEffect
         if (!mapLoaded || mapSize.width <= 0 || mapSize.height <= 0) return@LaunchedEffect
@@ -213,7 +224,6 @@ internal fun RescueMapScreen(
             focusAreaId = null
         }
     }
-
     LaunchedEffect(focusHistoryPoint, mapLoaded) {
         val point = focusHistoryPoint ?: return@LaunchedEffect
         if (!mapLoaded) return@LaunchedEffect
@@ -228,7 +238,6 @@ internal fun RescueMapScreen(
             focusHistoryPoint = null
         }
     }
-
     LaunchedEffect(focusHistoryPolygon, mapLoaded, mapSize) {
         val ring = focusHistoryPolygon ?: return@LaunchedEffect
         if (!mapLoaded || mapSize.width <= 0 || mapSize.height <= 0) return@LaunchedEffect
@@ -245,13 +254,11 @@ internal fun RescueMapScreen(
             focusHistoryPolygon = null
         }
     }
-
     LaunchedEffect(mapLoaded, location.state.centerRequestId) {
         val fix = location.state.fix
         if (mapLoaded && fix != null &&
             location.state.centerRequestId != handledCenterRequest
         ) {
-
             handledCenterRequest = location.state.centerRequestId
             camera.animate(CameraUpdateFactory.newLatLngZoom(
                 LatLng(fix.latitude, fix.longitude),
@@ -259,7 +266,6 @@ internal fun RescueMapScreen(
             ))
         }
     }
-
     Surface(
         modifier = if (embedded) modifier else modifier.fillMaxSize(),
         color = MapBackground
@@ -323,6 +329,11 @@ internal fun RescueMapScreen(
                     }
                 }
             }
+            if (showFloodLayers) {
+                legacyState.floodAreasBackgroundError?.let { message ->
+                    MapLabel(message, Color(0xFFFFB4AB))
+                }
+            }
             val areaLoadFailed = dataState.floodAreas is RescueMapLoadState.Error
             val historyLoadFailed = historyLayers.values.any { it.error }
             if (showFloodLayers && (historyLoadFailed || layers.skippedCount > 0 || areaLoadFailed)) {
@@ -354,7 +365,6 @@ internal fun RescueMapScreen(
                     }
                 }
             }
-
             if (embedded) {
                 warningPresentation.staleNotice?.let { notice ->
                     Surface(
@@ -414,11 +424,9 @@ internal fun RescueMapScreen(
                             ),
                             onMapLoaded = { mapLoaded = true }
                         ) {
-
                             val historyMarkerIcon = remember {
                                 BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED)
                             }
-
                                 historyLayers["areas"]?.polygons.orEmpty()
                                     .forEachIndexed { index, polygon ->
                                         key("historical-admin-area", polygon.id ?: index, index) {
@@ -455,7 +463,6 @@ internal fun RescueMapScreen(
                                         }
                                     }
                                 }
-
                             historyPoints.forEachIndexed { index, point ->
                                 key("history-point", point.id ?: index) {
                                     Marker(
@@ -521,7 +528,6 @@ internal fun RescueMapScreen(
                             }
                         }
                     }
-
                     if (mapLoaded) {
                         Column(modifier = Modifier.align(Alignment.TopStart).padding(12.dp)) {
                             Button(
@@ -542,8 +548,6 @@ internal fun RescueMapScreen(
                             if (showFloodLayers) {
                                 Surface(color = MapSurface, shape = MaterialTheme.shapes.small) {
                                     Column(modifier = Modifier.padding(8.dp)) {
-
-                                        // Exactly the old Rescue map legend and polygon layers.
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Box(
                                                 modifier = Modifier.size(14.dp)
@@ -567,8 +571,6 @@ internal fun RescueMapScreen(
                                             )
                                             MapLabel("  Vùng trũng", MapText)
                                         }
-
-
                                     }
                                 }
                             }
@@ -580,7 +582,6 @@ internal fun RescueMapScreen(
                             ) { MapLabel(message) }
                         }
                     }
-
                     if (embedded && hasMapConfiguration) {
                         val gpsUi = presentRescueEmbeddedGps(
                             location.state,
@@ -588,7 +589,6 @@ internal fun RescueMapScreen(
                         )
                         val displayedFix = location.state.fix
                             ?: location.state.lastKnownFix
-
                         Surface(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
@@ -609,7 +609,6 @@ internal fun RescueMapScreen(
                                     lineHeight = 14.sp,
                                     maxLines = 3
                                 )
-
                                 displayedFix?.accuracyMeters?.let { accuracy ->
                                     MapLabel(
                                         "Độ chính xác khoảng " +
@@ -617,7 +616,6 @@ internal fun RescueMapScreen(
                                         MapCyan
                                     )
                                 }
-
                                 if (gpsUi.showChangePermission) {
                                     TextButton(
                                         onClick = location.openAppSettings,
@@ -630,7 +628,6 @@ internal fun RescueMapScreen(
                                         )
                                     }
                                 }
-
                                 Button(
                                     onClick = location.locate,
                                     enabled = gpsUi.canLocate,
@@ -681,7 +678,6 @@ internal fun RescueMapScreen(
                     }
                 }
             }
-
             if (!embedded) {
                 RescueBottomBar(
                 selectedTab = RescueMainTab.MAP,
@@ -692,7 +688,6 @@ internal fun RescueMapScreen(
             }
         }
     }
-
     selectedHistoryPoint?.let { point ->
         RescueHistoryPointSheet(
             point = point,
@@ -703,7 +698,6 @@ internal fun RescueMapScreen(
             onDismiss = { selectedHistoryPoint = null }
         )
     }
-
     selectedHistoryPolygon?.let { polygon ->
         RescueHistoryPolygonSheet(
             polygon = polygon,
@@ -714,7 +708,6 @@ internal fun RescueMapScreen(
             onDismiss = { selectedHistoryPolygon = null }
         )
     }
-
     if (showAreas) {
         RescueFloodAreaSheet(
             layers = layers,
@@ -735,7 +728,6 @@ internal fun RescueMapScreen(
         )
     }
 }
-
 @Composable
 private fun MapNotice(content: @Composable () -> Unit) {
     Card(
@@ -748,7 +740,6 @@ private fun MapNotice(content: @Composable () -> Unit) {
         ) { content() }
     }
 }
-
 @Composable
 private fun MapLabel(text: String, color: Color = MapMuted) {
     Text(text = text, color = color, fontFamily = MapFont, fontSize = 13.sp, lineHeight = 20.sp)

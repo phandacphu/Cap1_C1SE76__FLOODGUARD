@@ -7,7 +7,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 
-// Render the REAL area form with a mock map component; no network or browser token needed.
+
 const temp = await mkdtemp(fileURLToPath(new URL("../.ui-smoke-", import.meta.url)));
 const compile = (source, filename) => ts.transpileModule(source, {
   fileName: filename,
@@ -126,7 +126,7 @@ try {
     assert.match(html, /<button[^>]*disabled[^>]*>Hãy kiểm tra trước khi lưu lại<\/button>/);
   });
 } finally {
-  // node:test executes registered test callbacks after this module finishes;
-  // the compiled module was already imported before removal.
+
+
   await rm(temp, { recursive: true, force: true });
 }

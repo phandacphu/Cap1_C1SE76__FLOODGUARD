@@ -3,8 +3,8 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import ts from "typescript";
 
-// Compile the actual client modules in memory. All HTTP calls below use a stub;
-// no production login, Firestore or live data mutations are involved.
+
+
 const root = new URL("../src/pages/admin/flood-area/", import.meta.url);
 const compile = (source) => ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
@@ -18,7 +18,7 @@ const serviceSource = (await readFile(new URL("floodAreaService.ts", root), "utf
 const service = await import(moduleUrl(compile(serviceSource)));
 const stats = await import(moduleUrl(compile(await readFile(new URL("../src/pages/admin/adminStats.ts", import.meta.url), "utf8"))));
 
-// Exercise the real PR #112 backend validator with isolated dependencies.
+
 const backendSource = await readFile(new URL("../../backend/src/services/flood-area.service.js", import.meta.url), "utf8");
 const backendModule = { exports: {} };
 new Function("require", "module", "exports", backendSource)((name) => {

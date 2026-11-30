@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 
 let databaseCalls = 0;
 
-// Prevent this test from connecting to real Firestore.
+
 const firebasePath = require.resolve("../src/config/firebase");
 
 require.cache[firebasePath] = {
@@ -78,7 +78,7 @@ async function runTests() {
     });
   }
 
-  // Arrays must remain invalid even with coordinate properties.
+
   const arrayLocation = [];
   arrayLocation.latitude = 16.0544;
   arrayLocation.longitude = 108.2022;
@@ -200,7 +200,7 @@ async function runTests() {
     );
   }
 
-  // Valid coordinate boundaries, including zero.
+
   for (const latitude of [-90, 0, 90]) {
     for (const longitude of [-180, 0, 180]) {
       const result = normalizeRescueRequestData({

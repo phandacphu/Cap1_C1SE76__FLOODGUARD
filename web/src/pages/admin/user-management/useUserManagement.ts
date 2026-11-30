@@ -1,4 +1,4 @@
-// File: web/src/pages/admin/user-management/useUserManagement.ts
+
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
@@ -7,7 +7,7 @@ import { describeUserError, fetchUsers, patchUser, UserApiError, type User, type
 interface State {
   users: User[] | null;
   error: string | null;
-  /** Which load (refresh round) the state belongs to. */
+
   key: string;
 }
 
@@ -16,7 +16,7 @@ export interface UpdateResult {
   error?: string;
 }
 
-/** Loads the account list and applies PATCH changes. Load errors are kept, never hidden. */
+
 export function useUserManagement() {
   const { token, logout } = useAuth();
   const [round, setRound] = useState(0);
@@ -33,7 +33,7 @@ export function useUserManagement() {
       .catch((err: unknown) => {
         if (cancelled) return;
         if (err instanceof UserApiError && err.status === 401) logout();
-        // Keep the last good list on screen (flagged stale by the screen), never show it as fresh.
+
         setState((prev) => ({
           ...prev,
           error: describeUserError(err, "Không thể tải danh sách người dùng."),
@@ -52,7 +52,7 @@ export function useUserManagement() {
       if (!token) return { ok: false, error: "Không tìm thấy phiên đăng nhập hợp lệ." };
       try {
         const saved = await patchUser(token, id, patch);
-        // Show the server's answer immediately, then reload to confirm.
+
         setState((prev) => ({
           ...prev,
           users: prev.users ? prev.users.map((u) => (u.id === saved.id ? saved : u)) : prev.users,

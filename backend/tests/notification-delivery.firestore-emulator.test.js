@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
 
-// Use local Firestore Emulator only.
+
 process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
 
 const PROJECT_ID = "demo-floodguard-ccf148";
@@ -18,7 +18,7 @@ const app = initializeApp(
 
 const db = getFirestore(app);
 
-// Replace Firebase config before loading services.
+
 const firebasePath = require.resolve("../src/config/firebase");
 
 require.cache[firebasePath] = {
@@ -83,7 +83,7 @@ async function runTests() {
   try {
     const successId = await makeNotification("success");
 
-    // TEST 1: No provider.
+
     const notConfigured = await deliverNotification(successId);
 
     assert.equal(notConfigured.attempted, false);
@@ -95,7 +95,7 @@ async function runTests() {
 
     console.log("PASS 1: Provider not configured");
 
-    // TEST 2: Successful delivery.
+
     const success = await deliverNotification(
       successId,
       successProvider,
@@ -114,7 +114,7 @@ async function runTests() {
 
     console.log("PASS 2: Successful delivery");
 
-    // TEST 3: Already sent cannot be resent.
+
     let resendCalls = 0;
 
     const resend = await deliverNotification(successId, {
@@ -130,7 +130,7 @@ async function runTests() {
 
     console.log("PASS 3: Already sent");
 
-    // TEST 4: Provider failure.
+
     const failedId = await makeNotification("failure");
 
     const failed = await deliverNotification(failedId, {
@@ -152,7 +152,7 @@ async function runTests() {
 
     console.log("PASS 4: Provider failure");
 
-    // TEST 5: Retry is not due.
+
     const early = await deliverNotification(
       failedId,
       successProvider,
@@ -163,8 +163,8 @@ async function runTests() {
 
     console.log("PASS 5: Retry not due");
 
-    // TEST 6: Retry after it becomes due.
-    // Modify only the local Emulator test document.
+
+
     await collection.doc(failedId).update({
       nextRetryAt: Timestamp.fromMillis(Date.now() - 1000),
     });
@@ -185,7 +185,7 @@ async function runTests() {
 
     console.log("PASS 6: Retry successful");
 
-    // TEST 7: Concurrent delivery workers.
+
     const concurrentId = await makeNotification("concurrent");
 
     let providerCalls = 0;
@@ -221,7 +221,7 @@ async function runTests() {
 
     console.log("PASS 7: Concurrent delivery workers");
 
-    // TEST 8: Maximum failed attempts.
+
     const maxId = await makeNotification("max");
 
     await collection.doc(maxId).update({
@@ -240,7 +240,7 @@ async function runTests() {
 
     console.log("PASS 8: Maximum attempts");
 
-    // TEST 9: Another worker holds the lease.
+
     const leasedId = await makeNotification("leased");
 
     await collection.doc(leasedId).update({
@@ -263,7 +263,7 @@ async function runTests() {
 
     console.log("PASS 9: Active delivery lease");
 
-    // TEST 10: Missing document.
+
     const missing = await deliverNotification(
       `missing_${runId}`,
       successProvider,
@@ -275,11 +275,11 @@ async function runTests() {
     console.log("PASS 10: Missing notification");
 
 
-    // TEST 11: Unknown delivery outcome must not be resent.
+
     const unknownId = await makeNotification("unknown");
 
-    // Simulate a previous transport timeout.
-    // Only modify a document inside the local Emulator.
+
+
     await collection.doc(unknownId).update({
       deliveryStatus: "failed",
       deliveryOutcomeUnknown: true,
@@ -321,7 +321,7 @@ async function runTests() {
     console.log("PASS 11: Unknown outcome blocks resend");
 
 
-    // TEST 12: Real transport timeout persists unknown outcome.
+
     const timeoutId = await makeNotification("real_timeout");
 
     let timeoutProviderCalls = 0;
@@ -332,7 +332,7 @@ async function runTests() {
         send() {
           timeoutProviderCalls++;
 
-          // Simulate a provider that never responds.
+
           return new Promise(() => {});
         },
       },
@@ -357,7 +357,7 @@ async function runTests() {
     assert.equal(timeoutData.deliveryLeaseId, null);
     assert.equal(timeoutData.deliveryLeaseUntil, null);
 
-    // Even a direct delivery call must not resend it.
+
     let duplicateCalls = 0;
 
     const secondAttempt = await deliverNotification(
@@ -381,7 +381,7 @@ async function runTests() {
 
 
 
-    // TEST 13: Expired lease must not trigger an automatic resend.
+
 const expiredLeaseId = await makeNotification("expired_lease");
 
 await collection.doc(expiredLeaseId).update({
@@ -416,7 +416,7 @@ assert.equal(expiredLeaseData.nextRetryAt, null);
 assert.equal(expiredLeaseData.deliveryLeaseId, null);
 assert.equal(expiredLeaseData.deliveryLeaseUntil, null);
 
-// A subsequent call must also remain blocked.
+
 const expiredLeaseAgain = await deliverNotification(
   expiredLeaseId,
   {
@@ -437,7 +437,7 @@ assert.equal(expiredLeaseCalls, 0);
 console.log("PASS 13: Expired lease blocks automatic resend");
 console.log("All 13 Delivery Emulator tests passed");
   } finally {
-    // Clean up this run's Emulator documents only.
+
     try {
       for (const id of createdIds) {
         await collection.doc(id).delete();

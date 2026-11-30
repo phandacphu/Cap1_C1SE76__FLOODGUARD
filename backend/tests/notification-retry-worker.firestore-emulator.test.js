@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
 
-// Use local Firestore Emulator only.
+
 process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
 
 const PROJECT_ID = "demo-floodguard-ccf148";
@@ -87,9 +87,9 @@ async function runTests() {
   };
 
   try {
-    // ========================================
-    // TEST 1: Provider not configured
-    // ========================================
+
+
+
 
     const noProvider = await runNotificationRetryBatch();
 
@@ -102,9 +102,9 @@ async function runTests() {
 
     console.log("PASS 1: Provider not configured");
 
-    // ========================================
-    // TEST 2: Pending notification delivered
-    // ========================================
+
+
+
 
     const pendingId = await makeNotification("pending");
 
@@ -123,9 +123,9 @@ async function runTests() {
 
     console.log("PASS 2: Pending notification delivered");
 
-    // ========================================
-    // TEST 3: Sent notification not repeated
-    // ========================================
+
+
+
 
     const sentResult = await runNotificationRetryBatch(
       successProvider,
@@ -137,9 +137,9 @@ async function runTests() {
 
     console.log("PASS 3: Sent notification not repeated");
 
-    // ========================================
-    // TEST 4: Due retry delivered
-    // ========================================
+
+
+
 
     const dueId = await makeNotification("due");
 
@@ -167,9 +167,9 @@ async function runTests() {
 
     console.log("PASS 4: Due retry delivered");
 
-    // ========================================
-    // TEST 5: Future retry skipped
-    // ========================================
+
+
+
 
     const futureId = await makeNotification("future");
 
@@ -196,9 +196,9 @@ async function runTests() {
 
     console.log("PASS 5: Future retry skipped");
 
-    // ========================================
-    // TEST 6: Failure schedules retry
-    // ========================================
+
+
+
 
     const failureId = await makeNotification("failure");
 
@@ -221,9 +221,9 @@ async function runTests() {
 
     console.log("PASS 6: Failure schedules retry");
 
-    // ========================================
-    // TEST 7: Concurrent workers
-    // ========================================
+
+
+
 
     const concurrentId = await makeNotification("concurrent");
 
@@ -263,9 +263,9 @@ async function runTests() {
 
     console.log("PASS 7: Concurrent workers");
 
-    // ========================================
-    // TEST 8: Maximum attempts skipped
-    // ========================================
+
+
+
 
     const maxId = await makeNotification("maximum");
 
@@ -296,9 +296,9 @@ async function runTests() {
 
     console.log("PASS 8: Maximum attempts skipped");
 
-    // ========================================
-    // TEST 9: Invalid batch size
-    // ========================================
+
+
+
 
     await assert.rejects(
       runNotificationRetryBatch(successProvider, 0),
@@ -312,9 +312,9 @@ async function runTests() {
 
     console.log("PASS 9: Invalid batch size");
 
-    // ========================================
-    // TEST 10: Locked item does not starve ready work
-    // ========================================
+
+
+
 
     const candidateA = await makeNotification("starvation_a");
     const candidateB = await makeNotification("starvation_b");
@@ -360,9 +360,9 @@ async function runTests() {
       "PASS 10: Locked item does not starve ready work",
     );
 
-    // ========================================
-    // TEST 11: Max attempts do not starve due retries
-    // ========================================
+
+
+
 
     const readyRetryId = await makeNotification(
       "ready_after_max",
@@ -411,20 +411,20 @@ async function runTests() {
       "PASS 11: Max attempts do not starve due retries",
     );
 
-    // ========================================
-    // TEST 12: Unknown outcome does not block ready retries
-    // ========================================
+
+
+
 
     const unknownId = await makeNotification(
       "unknown_outcome",
     );
 
-    // Fixed: use a unique variable name for Test 12.
+
     const readyAfterUnknownId = await makeNotification(
       "ready_after_unknown",
     );
 
-    // Simulate an old timeout record with a stale retry date.
+
     await collection.doc(unknownId).update({
       deliveryStatus: "failed",
       deliveryOutcomeUnknown: true,
@@ -434,7 +434,7 @@ async function runTests() {
       ),
     });
 
-    // Normal failed notification ready for retry.
+
     await collection.doc(readyAfterUnknownId).update({
       deliveryStatus: "failed",
       deliveryOutcomeUnknown: false,
@@ -478,11 +478,11 @@ async function runTests() {
       "PASS 12: Unknown outcome does not block ready retries",
     );
 
-// TEST 13: Bound scanning and continue in the next batch.
+
 const scanPrefix = `000_ccf149_scan_${runId}_`;
 const scanBatch = db.batch();
 
-// These IDs sort before the existing event_* documents.
+
 for (let i = 0; i < 201; i++) {
   const id = `${scanPrefix}${String(i).padStart(3, "0")}`;
   createdIds.add(id);
@@ -527,7 +527,7 @@ const scanProvider = {
   },
 };
 
-// The first batch must stop before reaching the ready item.
+
 const firstScan = await runNotificationRetryBatch(
   scanProvider,
   1,
@@ -540,7 +540,7 @@ assert.equal(
   "pending",
 );
 
-// The next batch must continue past the first 200 documents.
+
 const secondScan = await runNotificationRetryBatch(
   scanProvider,
   1,
@@ -557,13 +557,13 @@ console.log(
   "PASS 13: Scan budget and next-batch continuation",
 );
 
-    // ========================================
-    // FINAL RESULT
-    // ========================================
+
+
+
 
 console.log("All 13 Retry Worker Emulator tests passed");
   } finally {
-    // Delete only documents created by this test run.
+
     try {
       for (const id of createdIds) {
         await collection.doc(id).delete();

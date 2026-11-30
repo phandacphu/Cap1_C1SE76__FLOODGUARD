@@ -1,7 +1,7 @@
 import L from "leaflet";
 
 export const FLOOD_MAP_CENTER: L.LatLngTuple = [16.0544, 108.2022];
-/** Shared Leaflet setup for full and embedded maps; preserves camera, tiles and cleanup. */
+
 export function createFloodMapCanvas(
   container: HTMLDivElement,
   options: {

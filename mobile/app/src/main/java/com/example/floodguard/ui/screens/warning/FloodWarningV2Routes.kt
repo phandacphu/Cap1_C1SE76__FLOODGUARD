@@ -50,6 +50,12 @@ fun FloodWarningV2ListRoute(
         model.refreshList()
     }
 
+    ResidentWarningAutomaticRefresh(
+        model = model,
+        sessionManager = sessionManager,
+        onRefresh = model::refreshList
+    )
+
     Scaffold(
         containerColor = WarningBackground,
         bottomBar = {
@@ -91,6 +97,13 @@ fun FloodWarningV2DetailRoute(
     FloodWarningV2Updates(model, sessionManager) {
         model.openDetail(warningId)
     }
+
+    ResidentWarningAutomaticRefresh(
+        model = model,
+        sessionManager = sessionManager,
+        target = warningId,
+        onRefresh = { model.openDetail(warningId) }
+    )
 
     Scaffold(
         containerColor = WarningBackground,
@@ -139,6 +152,12 @@ fun FloodWarningV2OverviewRoute(
         model.refreshOverview()
         runtime.ensureLocation()
     }
+
+    ResidentWarningAutomaticRefresh(
+        model = model,
+        sessionManager = sessionManager,
+        onRefresh = model::refreshOverview
+    )
 
     val overviewFresh =
         state.loaded &&

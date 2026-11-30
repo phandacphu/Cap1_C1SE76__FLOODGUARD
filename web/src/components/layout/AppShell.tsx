@@ -9,14 +9,14 @@ interface AppShellProps {
   brandTag?: string;
   roleLabel: string;
   accent: "water" | "safe";
-  /** Count bubbles in the sidebar, keyed by route. */
+
   badges?: Record<string, number>;
-  /** Top bar content, rendered to the right of the mobile menu button. */
+
   header: ReactNode;
   children: ReactNode;
 }
 
-/** Shared frame for the Admin and Rescue screens: sidebar + top bar + content. */
+
 export function AppShell({
   nav,
   brandSub,
@@ -43,12 +43,12 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-bg text-text">
-      {/* Desktop sidebar */}
+      {                     }
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-border lg:block">
         {sidebar}
       </aside>
 
-      {/* Mobile drawer */}
+      {                   }
       {drawerOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <button

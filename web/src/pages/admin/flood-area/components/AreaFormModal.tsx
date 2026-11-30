@@ -13,7 +13,7 @@ import {
 } from "../floodAreaTypes";
 
 interface Props {
-  /** null = create a new area. */
+
   area: FloodAreaItem | HistoricalFloodArea | null;
   busy: boolean;
   serverError: string | null;
@@ -21,7 +21,7 @@ interface Props {
   onClose: () => void;
   onVerifyTimeout: () => void;
   timeoutUncertain: boolean;
-  /** Điểm ngập lịch sử hiển thị tham khảo trên bản đồ vẽ. */
+
   referencePoints?: GeoPoint[];
   referencePoint?: GeoPoint;
 }
@@ -31,7 +31,7 @@ const FIELD =
 
 const LABEL = "font-mono text-[11px] uppercase tracking-wider text-muted";
 
-/** Create / edit form. The polygon is drawn on the map (at least 3 points). */
+
 export function AreaFormModal({
   area,
   busy,

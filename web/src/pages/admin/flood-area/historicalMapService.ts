@@ -49,7 +49,7 @@ function isRing(value: unknown): boolean {
   if (!Array.isArray(value) || value.length < 4 || !value.every(isPosition)) return false;
   const first = value[0] as number[];
   const last = value[value.length - 1] as number[];
-  // GeoJSON polygon rings must close. Never silently drop invalid vertices.
+
   if (first.length !== last.length || first.some((n, i) => n !== last[i])) return false;
   const unique = new Set(value.slice(0, -1).map((p: [number, number]) => `${p[0]},${p[1]}`));
   return unique.size >= 3;
@@ -63,7 +63,7 @@ function isMultiPolygonCoordinates(value: unknown): boolean {
   return Array.isArray(value) && value.length > 0 && value.every(isPolygonCoordinates);
 }
 
-/** Validate EVERY feature before handing a layer to Leaflet; never repair a broken polygon by filtering points. */
+
 export function parseHistoricalCollection(body: unknown, layer: HistoricalLayerKey): HistoricalFeatureCollection {
   const label = LAYER_LABEL[layer];
   if (!isRecord(body)) throw new HistoricalApiError(`${label}: phản hồi sai định dạng.`);

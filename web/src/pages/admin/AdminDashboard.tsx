@@ -16,7 +16,7 @@ import { useAdminOverview } from "./useAdminOverview";
 
 const DAY_MS = 86_400_000;
 
-/** CCF-117: Admin dashboard ("Tổng quan hệ thống điều hành & giám sát"). */
+
 export function AdminDashboard() {
   const { token, logout } = useAuth();
   const { overview, loading, refresh } = useAdminOverview(token, logout);
@@ -67,7 +67,7 @@ export function AdminDashboard() {
       header={<AdminHeader alertCount={view?.alerts?.length} />}
     >
       <div className="mx-auto max-w-[1500px] space-y-5">
-        {/* Title bar */}
+        {               }
         <section className="relative flex flex-col items-center gap-4 rounded-2xl border border-border bg-card/80 p-5">
           <div className="w-full min-w-0 text-center">
             <h1 className="text-2xl font-bold uppercase leading-tight tracking-wide">
@@ -102,7 +102,7 @@ export function AdminDashboard() {
 
         {view && (
           <>
-            {/* KPI row */}
+            {             }
             <section aria-label="Chỉ số chính" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
               <KpiCard
                 label="Tổng SOS toàn hệ thống"
@@ -169,7 +169,7 @@ export function AdminDashboard() {
               />
             </section>
 
-            {/* Charts row */}
+            {                }
             <section className="grid gap-4 xl:grid-cols-[2fr_1fr]">
               <SosDashboardPanel summary={view.sos} loading={loading} retry={refresh}
                 errorStatus={overview && !overview.sos.ok ? overview.sos.status : null} />
@@ -187,7 +187,7 @@ export function AdminDashboard() {
               </Panel>
             </section>
 
-            {/* Bottom row */}
+            {                }
             <section className="grid gap-4 xl:grid-cols-[1.3fr_1fr_0.9fr]">
               <Panel
                 title="Nhật ký điều hành (Audit feed)"

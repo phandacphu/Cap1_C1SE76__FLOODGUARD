@@ -1,5 +1,4 @@
 package com.example.floodguard.ui.screens.rescue.sos
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,20 +26,16 @@ import com.example.floodguard.ui.screens.rescue.RescueMapLocationController
 import kotlinx.coroutines.CancellationException
 import java.io.IOException
 import java.util.Locale
-
 internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanceApi) {
     private data class Entry(val meters: Int, val storedAt: Long)
     private val cache = LinkedHashMap<String, Entry>()
     private val ttlMillis = 120_000L
-
     private fun storeRoadDistance(entryKey: String, meters: Int) {
         cache[entryKey] = Entry(meters, SystemClock.elapsedRealtime())
         while (cache.size > 64) cache.remove(cache.keys.first())
     }
-
     private fun key(requestId: String, latitude: Double, longitude: Double, destination: SosPoint): String =
         "$requestId|$latitude|$longitude|${destination.latitude}|${destination.longitude}"
-
     fun cached(requestId: String, latitude: Double, longitude: Double, destination: SosPoint): Int? {
         val entryKey = key(requestId, latitude, longitude, destination)
         val entry = cache[entryKey] ?: return null
@@ -50,7 +45,6 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
         }
         return entry.meters
     }
-
     suspend fun estimateListRoadDistances(
         origin: SosPoint,
         requestIds: List<String>,
@@ -98,7 +92,6 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
         verifiedEntries.forEach { (entryKey, meters) -> storeRoadDistance(entryKey, meters) }
         return result
     }
-
     suspend fun estimate(requestId: String, latitude: Double, longitude: Double, destination: SosPoint): Int {
         require(requestId.isNotBlank())
         cached(requestId, latitude, longitude, destination)?.let { return it }
@@ -141,15 +134,12 @@ internal class RescueRouteDistanceRepository(private val api: RescueRouteDistanc
         return meters
     }
 }
-
 private class RouteDistanceFailure(message: String) : Exception(message)
-
 private data class RouteDistanceState(
     val loading: Boolean = false,
     val meters: Int? = null,
     val error: String? = null
 )
-
 @Composable
 internal fun RescueRouteDistanceSection(
     requestId: String,
@@ -164,6 +154,9 @@ internal fun RescueRouteDistanceSection(
         repository.cached(requestId, staleFix.latitude, staleFix.longitude, validDestination)
     else null
     var retryKey by remember(requestId) { mutableIntStateOf(0) }
+    val lastDistanceAttemptRetry = remember(requestId, repository) {
+        intArrayOf(-1)
+    }
     val cachedMeters = if (fix != null && validDestination != null)
         repository.cached(requestId, fix.latitude, fix.longitude, validDestination) else null
     var result by remember(requestId, fix?.latitude, fix?.longitude,
@@ -173,6 +166,13 @@ internal fun RescueRouteDistanceSection(
     LaunchedEffect(requestId, fix?.latitude, fix?.longitude,
         validDestination?.latitude, validDestination?.longitude, repository, retryKey) {
         if (fix == null || validDestination == null) return@LaunchedEffect
+        if (lastDistanceAttemptRetry[0] == retryKey) {
+            result = RouteDistanceState(
+                error = "Vị trí đã thay đổi. Bấm Thử lại để cập nhật quãng đường."
+            )
+            return@LaunchedEffect
+        }
+        lastDistanceAttemptRetry[0] = retryKey
         if (cachedMeters != null) {
             result = RouteDistanceState(meters = cachedMeters)
             return@LaunchedEffect
@@ -191,7 +191,6 @@ internal fun RescueRouteDistanceSection(
             result = RouteDistanceState(error = "Chưa tính được khoảng cách. Vui lòng thử lại.")
         }
     }
-
     Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {

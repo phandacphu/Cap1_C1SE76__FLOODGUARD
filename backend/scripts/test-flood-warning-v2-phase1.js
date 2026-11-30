@@ -1,4 +1,4 @@
-// Safe local suite: only injected DB substitutes; no service-account configuration needed.
+
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 const files = [

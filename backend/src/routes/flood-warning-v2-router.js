@@ -5,7 +5,7 @@ const { getFloodWarningV2Service, READ_ROLES } = require("../services/flood-warn
 
 function sendError(res, error) {
   if (error.isWarningV2Error === true) return res.status(error.statusCode).json({ success: false, message: error.message, code: error.code });
-  console.error("[FloodWarningV2] INTERNAL_ERROR"); // No raw errors, bodies, or credentials.
+  console.error("[FloodWarningV2] INTERNAL_ERROR");
   return res.status(500).json({ success: false, message: "Internal server error", code: "INTERNAL_ERROR" });
 }
 function createFloodWarningV2Router({ admin = false, devices = false, service, secret = () => process.env.JWT_SECRET } = {}) {
@@ -74,7 +74,7 @@ function createFloodWarningV2Router({ admin = false, devices = false, service, s
   });
   return router;
 }
-// express.json() runs before route dispatch; parse errors therefore need an app-level handler.
+
 function warningV2BodyErrorHandler(error, req, res, next) {
   if (/^\/api\/(?:(?:admin\/)?flood-alerts|notification-devices)(?:\/|$)/.test(req.path) &&
       ["entity.parse.failed", "entity.too.large"].includes(error.type)) {

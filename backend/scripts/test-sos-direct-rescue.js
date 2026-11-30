@@ -1,4 +1,4 @@
-// All selected tests install an in-memory Firebase substitute. No .env/key needed.
+
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 const files = [

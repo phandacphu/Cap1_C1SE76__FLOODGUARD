@@ -22,12 +22,12 @@ export const STATUS_LABEL: Record<SosStatus, string> = {
   cancelled: "Đã hủy",
 };
 
-/** A request still needs the rescue team's attention. */
+
 export function isOpen(status: SosStatus): boolean {
   return status === "submitted" || status === "received" || status === "in_progress";
 }
 
-/** "SOS-1A2B3C" style label from the Firestore id. */
+
 export function sosCode(id: string): string {
   return `SOS-${id.slice(0, 6).toUpperCase()}`;
 }
@@ -36,7 +36,7 @@ export function formatCoords(location: LocationCoords): string {
   return `${location.latitude.toFixed(4)}° N, ${location.longitude.toFixed(4)}° E`;
 }
 
-/** "8 phút trước", "3 giờ trước"... relative to `now`. */
+
 export function timeAgo(iso: string, now: Date): string {
   const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000);
   if (minutes < 1) return "vừa xong";
@@ -46,7 +46,7 @@ export function timeAgo(iso: string, now: Date): string {
   return `${Math.floor(hours / 24)} ngày trước`;
 }
 
-/** Most urgent first; inside one urgency level the longest-waiting request first. */
+
 export function sortByUrgency(list: RescueRequest[]): RescueRequest[] {
   return [...list].sort(
     (a, b) =>
@@ -63,15 +63,15 @@ export function sortByNewest(list: RescueRequest[]): RescueRequest[] {
 
 export interface RescueKpis {
   total: number;
-  /** Waiting for someone to accept. */
+
   waiting: number;
   waitingLast15Min: number;
   criticalWaiting: number;
   inProgress: number;
   assistedToday: number;
-  /** assisted / (all requests that are not cancelled), 0-100. */
+
   successRate: number | null;
-  /** Average minutes between a request being sent and a rescuer accepting it. */
+
   avgResponseMin: number | null;
 }
 
@@ -112,7 +112,7 @@ export function computeKpis(list: RescueRequest[], now: Date): RescueKpis {
   };
 }
 
-/** "24/10/2025 14:18" in Vietnam time. */
+
 export function formatFullDateTime(iso: string): string {
   return new Date(iso).toLocaleString("vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",
@@ -125,7 +125,7 @@ export function formatFullDateTime(iso: string): string {
   });
 }
 
-/** "HH:MM:SS" for a duration in milliseconds (never negative). */
+
 export function formatElapsed(ms: number): string {
   const total = Math.max(Math.floor(ms / 1000), 0);
   const h = Math.floor(total / 3600);
@@ -134,7 +134,7 @@ export function formatElapsed(ms: number): string {
   return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
-/** The four steps of a rescue, in order. */
+
 export const FLOW_STEPS: { status: SosStatus; title: string; fallback: string }[] = [
   { status: "submitted", title: "Báo tin cứu hộ", fallback: "Cư dân gửi tín hiệu SOS từ ứng dụng." },
   { status: "received", title: "Tiếp nhận & thẩm tra", fallback: "Nhân viên cứu hộ tiếp nhận ca." },

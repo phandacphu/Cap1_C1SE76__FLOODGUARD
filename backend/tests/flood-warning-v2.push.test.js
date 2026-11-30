@@ -180,7 +180,7 @@ test("logout, revoked permission, missing token claim or changed account cancels
 });
 test("account revocation during preflight transaction retry cannot send", async () => {
   const e = await setup(), b = await e.binding(); await e.general(); await e.sender.prepareJob(e.jobId());
-  // Lease transaction completes first; inject revocation while loading the leased target.
+
   const original = e.db.runTransaction; let count = 0;
   e.db.runTransaction = async (fn) => { if (++count === 2) e.beforeCommit(() => e.put("users/resident", { role: "admin", isActive: true })); return original(fn); };
   await e.sender.dispatch(e.target(b)); assert.equal(e.calls.length, 0);

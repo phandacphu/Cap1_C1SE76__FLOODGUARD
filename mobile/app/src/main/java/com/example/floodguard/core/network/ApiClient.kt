@@ -42,6 +42,17 @@ object ApiClient {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
 
+    val dataRefreshApi: com.example.floodguard.core.refresh.DataRefreshApi =
+        publicRetrofit.newBuilder()
+            .client(
+                publicOkHttpClient.newBuilder()
+                    .callTimeout(5, TimeUnit.SECONDS)
+                    .retryOnConnectionFailure(false)
+                    .build()
+            )
+            .build()
+            .create(com.example.floodguard.core.refresh.DataRefreshApi::class.java)
+
     val authApi: AuthApi =
         publicRetrofit.create(AuthApi::class.java)
 

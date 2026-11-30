@@ -1,7 +1,7 @@
 const { runBounded } = require("./warning-v2-bounded");
 
-// Cooperative checkpoints share the same worker, never a second overlapping tick.
-// Cap distinct hinted items per tick so recovery scans still make progress.
+
+
 function createHintDrain({ eventIds = [], takeHints = () => [], handle, concurrency = 1 }) {
   const initial = [...new Set(eventIds)].slice(0, 20), seen = new Set();
   let draining = false;

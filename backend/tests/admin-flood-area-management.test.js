@@ -37,8 +37,8 @@ function createCommitBarrier() {
   });
 
   return async function waitForTwoTransactions() {
-    // Only synchronize the first two attempts.
-    // Retried attempts must proceed normally.
+
+
     if (arrivals >= 2) {
       return;
     }
@@ -250,7 +250,7 @@ const db = {
         throw new Error("Simulated commit failure");
       }
 
-      // Validate all operations before committing any of them.
+
       for (const { type, ref } of writes) {
         if (type === "create") {
           assert.equal(records.has(ref.key), false);
@@ -294,7 +294,7 @@ require.cache[firebasePath] = {
   exports: { db },
 };
 
-// Use the actual audit validator to check geometry/source fields.
+
 const {
   normalizeAuditLogData,
 } = require("../src/services/audit-log.service");
@@ -502,7 +502,7 @@ async function runTests() {
     reset();
     const adminToken = tokenFor("admin");
 
-    // Authentication and authorization on all five endpoints.
+
     for (const [method, path, body] of [
       ["GET", "", undefined],
       ["GET", "/area-1", undefined],
@@ -533,7 +533,7 @@ async function runTests() {
       );
     }
 
-    // Existing public read API remains available without a token.
+
     const publicResponse = await fetch(
       `${origin}/api/flood-areas`,
     );
@@ -571,7 +571,7 @@ async function runTests() {
       );
     }
 
-    // Direct validation covers values JSON cannot represent.
+
     for (const value of [NaN, Infinity, -Infinity]) {
       for (const field of ["latitude", "longitude"]) {
         const area = sampleArea();
@@ -657,7 +657,7 @@ async function runTests() {
       { force: true },
     );
 
-    // Create and normalize whitespace.
+
     const createBody = sampleArea();
     createBody.name = "  TEST ONLY new area  ";
     createBody.description = "   ";
@@ -690,7 +690,7 @@ async function runTests() {
       auditEvents[0].metadata.changedFields.includes("source"),
     );
 
-    // Partial update preserves original timestamp and internal data.
+
     const updated = await request(
       "PATCH", "/area-1", adminToken,
       { areaType: "low_lying", source: "  admin test  " },
@@ -710,7 +710,7 @@ async function runTests() {
       ["areaType", "source"],
     );
 
-    // Repeating the same normalized values creates no extra audit.
+
     const repeated = await request(
       "PATCH", "/area-1", adminToken,
       { areaType: "low_lying", source: "admin test" },
@@ -719,7 +719,7 @@ async function runTests() {
     assert.equal(repeated.status, 200);
     assert.equal(auditEvents.length, 2);
 
-    // Geometry updates must be recorded accurately.
+
     const geometry = sampleArea().geometry;
     geometry.points[0].latitude = 16.07;
 
@@ -733,7 +733,7 @@ async function runTests() {
       ["geometry"],
     );
 
-    // Delete an unreferenced area.
+
     const deleted = await request(
       "DELETE", `/${createdId}`, adminToken,
     );
@@ -743,7 +743,7 @@ async function runTests() {
     assert.equal(records.has(`flood_areas/${createdId}`), false);
     assert.equal(auditEvents[3].action, "flood_area.delete");
 
-    // Any linked alert blocks deletion, including inactive alerts.
+
     save("flood_alerts/linked-alert", {
       areaId: "area-1",
       status: "inactive",
@@ -753,7 +753,7 @@ async function runTests() {
       "DELETE", "/area-1", adminToken, 409,
     );
 
-    // Transaction failures must not save changes or emit audit.
+
     for (const [method, path, body] of [
       ["POST", "", sampleArea()],
       ["PATCH", "/area-1", { areaType: "low_lying" }],
@@ -786,7 +786,7 @@ async function runTests() {
     assert.equal(records.get("flood_areas/area-1").areaType, "low_lying");
     assert.equal(auditEvents.length, 1);
 
-    // Alert writes validate the area inside their transaction.
+
     reset();
 
     const alert = await createFloodAlert(sampleAlert());
@@ -824,7 +824,7 @@ async function runTests() {
       /Referenced flood area does not exist/,
     );
 
-    // Competing area deletion and alert creation must not orphan alerts.
+
     reset();
     beforeCommitHook = createCommitBarrier();
 
@@ -855,7 +855,7 @@ async function runTests() {
       }
     }
 
-    // Two updates exercise retry without duplicated audit events.
+
     reset();
     beforeCommitHook = createCommitBarrier();
 
@@ -873,7 +873,7 @@ async function runTests() {
     assert.equal(records.get("flood_areas/area-1").source, "updated-source");
     assert.equal(auditEvents.length, 2);
 
-    // Explicit legacy classification: no guessed type and no writes on failure.
+
     reset();
     const legacy = { ...records.get("flood_areas/area-1"), status: "active", severity: "high" };
     delete legacy.areaType;

@@ -7,13 +7,13 @@ interface RescueLayoutProps {
   loading: boolean;
   onRefresh: () => void;
   updatedAt: Date | null;
-  /** Requests waiting for a rescuer; leave out when the page does not know it. */
+
   waitingCount?: number;
   syncHint?: string;
   children: ReactNode;
 }
 
-/** Frame shared by every Rescue Staff screen. */
+
 export function RescueLayout({
   loading,
   onRefresh,

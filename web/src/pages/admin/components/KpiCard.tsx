@@ -25,7 +25,7 @@ interface KpiCardProps {
   icon: IconName;
   value: string;
   tone: Tone;
-  /** Small line under the value. */
+
   sub?: ReactNode;
   footerLabel?: string;
   footerValue?: string;

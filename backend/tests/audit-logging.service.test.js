@@ -7,8 +7,8 @@ const auditDataPath = require.resolve(
   "../src/services/audit-log.service",
 );
 
-// Replace the write helper for isolated service tests.
-// No Firebase connection or real database writes are made.
+
+
 require.cache[auditDataPath] = {
   id: auditDataPath,
   filename: auditDataPath,
@@ -66,7 +66,7 @@ async function runTests() {
   try {
     assert.equal(AUDIT_WRITE_TIMEOUT_MS, 5000);
 
-    // Successful writes return the created log ID.
+
     const event = validEvent();
     const eventBefore = structuredClone(event);
 
@@ -85,7 +85,7 @@ async function runTests() {
     assert.deepEqual(event, eventBefore);
     assert.equal(warnings.length, 0);
 
-    // Validation failures are returned without throwing.
+
     writeImplementation = async () => {
       const error = new Error(
         "Sensitive validation details must not be printed",
@@ -106,7 +106,7 @@ async function runTests() {
       "[Audit] INVALID_AUDIT_LOG_DATA",
     ]);
 
-    // Firestore failures must not expose the original error.
+
     const sensitiveMessage =
       "password=hidden token=hidden credential=hidden";
 
@@ -126,7 +126,7 @@ async function runTests() {
       "[Audit] AUDIT_WRITE_FAILED",
     ]);
 
-    // Synchronous throws are also contained.
+
     writeImplementation = () => {
       throw new Error(sensitiveMessage);
     };
@@ -143,7 +143,7 @@ async function runTests() {
       "[Audit] AUDIT_WRITE_FAILED",
     ]);
 
-    // Even an unusual rejected value must not escape.
+
     writeImplementation = async () => {
       throw null;
     };
@@ -160,7 +160,7 @@ async function runTests() {
       "[Audit] AUDIT_WRITE_FAILED",
     ]);
 
-    // Console failures must not break the calling operation.
+
     console.warn = () => {
       throw new Error("Simulated console failure");
     };
@@ -181,8 +181,8 @@ async function runTests() {
       warnings.push(args);
     };
 
-    // Simulate a business operation that already succeeded.
-    // Logging failure must not change its returned result.
+
+
     const businessState = {
       isActive: true,
     };
@@ -213,7 +213,7 @@ async function runTests() {
       "[Audit] AUDIT_WRITE_FAILED",
     ]);
 
-    // A stalled write must time out, without automatic retry.
+
     let rejectLateWrite;
 
     writeImplementation = () =>
@@ -240,8 +240,8 @@ async function runTests() {
       "[Audit] AUDIT_WRITE_TIMEOUT",
     ]);
 
-    // The pending write can reject after the timeout.
-    // Promise.race must still handle that late rejection.
+
+
     rejectLateWrite(new Error(sensitiveMessage));
 
     await new Promise((resolve) => setImmediate(resolve));
@@ -250,7 +250,7 @@ async function runTests() {
     assert.deepEqual(unhandledRejections, []);
     assert.equal(warnings.length, 0);
 
-    // The service must remain usable after a timeout.
+
     writeImplementation = async () => ({
       id: "audit-after-timeout",
     });

@@ -79,7 +79,7 @@ class CitizenMapFixtureActivity : ComponentActivity() {
                                     floodHistoryRepository =
                                         FloodHistoryRepository(fixtureApi)
                                 ).apply {
-                                    // Giữ camera ở vùng chứa dữ liệu kiểm thử.
+
                                     toggleUserLayer()
                                 }
                             }

@@ -19,7 +19,7 @@ function adminToken(): string {
   return token;
 }
 
-/** Strict API v2 envelope. Never fallback to the development fixture on failures. */
+
 async function request(path: string, method: Method, token: string, body?: unknown): Promise<unknown> {
   if (!token) throw new ApiError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", 401);
   const controller = new AbortController();
@@ -96,7 +96,7 @@ export function parseSafeLocation(raw: unknown): SafeLocation {
   };
 }
 
-/** Shared by Dashboard and Admin management: only published non-deleted Admin results. */
+
 export async function fetchAdminSafeLocations(token: string): Promise<SafeLocation[]> {
   const data = asRecord(await request(BASE_PATH, "GET", token));
   if (!Array.isArray(data.safeLocations)) throw new ApiError("API không trả data.safeLocations hợp lệ.", 500);
@@ -108,7 +108,7 @@ export async function fetchAdminSafeLocation(id: string, token: string): Promise
   return parseSafeLocation(data.safeLocation);
 }
 
-/** PATCH sends only fields differing from the original; location is always an entire pair. */
+
 export function buildSafeLocationPatch(original: SafeLocation, next: SafeLocationFields): Partial<SafeLocationFields> {
   const patch: Partial<SafeLocationFields> = {};
   if (original.name !== next.name) patch.name = next.name;

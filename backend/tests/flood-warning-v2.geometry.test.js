@@ -43,7 +43,7 @@ test("inside, edge and vertex all classify inside before computing outside dista
 test("499/500/501m use the nearest segment, not centroid or nearest vertex", async () => {
   const g = (await createGeometryNormalizer()(h.square())).geometry;
   for (const metres of [499, 500, 500.001, 501]) {
-    // Analytic distance north of an equatorial segment, independent of the code under test.
+
     const latitude = metres / h.EARTH_RADIUS_M * 180 / Math.PI;
     const result = relationToGeometry({ latitude, longitude: 0.025 }, g);
     assert.equal(result.relation, metres <= 500 ? "near" : "far");

@@ -16,7 +16,7 @@ export class RescueGpsStore {
     const point={latitude:position.coords.latitude,longitude:position.coords.longitude};
     const capturedAt = position.timestamp;
     if (!validCoordinates(point) || !Number.isFinite(capturedAt) || capturedAt < 0) {this.failure();return;}
-    // Both getCurrentPosition and watchPosition share the same monotonic sample gate.
+
     if (this.value.recordedAt !== null && (capturedAt < this.value.recordedAt ||
         (capturedAt === this.value.recordedAt && !sameOrigin(point,this.value.point)))) {
       if (force) this.publish({requesting:false});

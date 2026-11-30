@@ -7,7 +7,7 @@ import java.time.Instant
 
 class FloodLocationV2UploadTest {
 
-    // Chỉ là dữ liệu unit test, không gửi tới API thật.
+
     private fun fix(accuracyM: Double? = 20.0) =
         FloodLocationV2Fix(
             latitude = 16.0544,

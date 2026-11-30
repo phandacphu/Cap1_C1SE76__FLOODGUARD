@@ -83,7 +83,7 @@ class FloodWarningOpenRequestTest {
         assertEquals("test-alert", request.alertId)
         assertTrue(request.matches(session(), binding()))
 
-        // Cập nhật token/GPS trong cùng binding không đổi phiên mở.
+
         assertTrue(
             request.matches(
                 session(),

@@ -9,7 +9,7 @@ const c = require("../src/services/flood-warning-v2-contract");
 const h = require("./helpers/warning-v2-geography");
 async function setup() {
   const e = createTestDb();
-  // Most scenarios isolate the Resident location lifecycle; audience coverage enables Rescue explicitly.
+
   e.put("users/rescue", { role: "rescue", isActive: false });
   let now = Date.now(), currentZones = h.zones(), brokenZones = false;
   const zonesService = { async load() { if (brokenZones) throw new Error("SIMULATED_REGION_FAILURE_PRIVATE"); return currentZones; } };

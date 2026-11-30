@@ -1,5 +1,5 @@
-// File: web/src/pages/admin/flood-area/floodAreaTypes.ts
-// CCF-119: Flood Area Management. Field names follow the Admin API (GET/POST /api/admin/flood-areas).
+
+
 
 export type AreaType = "flood" | "low_lying";
 export const AREA_TYPES: AreaType[] = ["flood", "low_lying"];
@@ -27,11 +27,11 @@ export interface FloodAreaItem {
   areaType: AreaType | null;
   source: string;
   geometry: { type: "polygon"; points: GeoPoint[] };
-  /** Mock only: how many flood alerts reference this area (a real API answers 409 on DELETE instead). */
+
   linkedAlerts?: number;
 }
 
-/** Body of POST / PATCH. Never includes id, createdAt or updatedAt. */
+
 export type FloodAreaInput = Pick<FloodAreaItem, "name" | "description" | "source" | "geometry"> & { areaType: AreaType };
 
 export class FloodAreaError extends Error {
@@ -44,10 +44,10 @@ export class FloodAreaError extends Error {
   }
 }
 
-/** Tolerance for floating-point noise when testing whether points lie on one line. */
+
 const COLLINEAR_EPSILON = 1e-13;
 
-/** Cross product of (b - a) x (c - a), using longitude as x and latitude as y. */
+
 function cross(a: GeoPoint, b: GeoPoint, c: GeoPoint): number {
   return (b.longitude - a.longitude) * (c.latitude - a.latitude) - (b.latitude - a.latitude) * (c.longitude - a.longitude);
 }
@@ -65,7 +65,7 @@ function onSegment(a: GeoPoint, b: GeoPoint, p: GeoPoint): boolean {
   );
 }
 
-/** True when segments ab and cd touch or cross (including collinear overlap). */
+
 function segmentsIntersect(a: GeoPoint, b: GeoPoint, c: GeoPoint, d: GeoPoint): boolean {
   const d1 = cross(a, b, c);
   const d2 = cross(a, b, d);
@@ -79,7 +79,7 @@ function segmentsIntersect(a: GeoPoint, b: GeoPoint, c: GeoPoint, d: GeoPoint): 
   return false;
 }
 
-/** Absolute polygon area (shoelace formula, in square degrees). */
+
 export function polygonArea(points: GeoPoint[]): number {
   let sum = 0;
   for (let i = 0; i < points.length; i += 1) {
@@ -90,11 +90,11 @@ export function polygonArea(points: GeoPoint[]): number {
   return Math.abs(sum) / 2;
 }
 
-/** Geometry checks for a polygon whose coordinates are already valid numbers. */
+
 function validateGeometry(points: GeoPoint[]): string[] {
   const errors: string[] = [];
 
-  // Two points at the same place (any pair, not only neighbours).
+
   for (let i = 0; i < points.length; i += 1) {
     for (let j = i + 1; j < points.length; j += 1) {
       if (samePoint(points[i], points[j])) errors.push(`Điểm ${i + 1} và điểm ${j + 1} trùng nhau.`);
@@ -108,7 +108,7 @@ function validateGeometry(points: GeoPoint[]): string[] {
     return ["Các điểm thẳng hàng nên đa giác không có diện tích. Hãy thêm hoặc chỉnh điểm để tạo thành vùng có diện tích."];
   }
 
-  // Edges that are not neighbours must not touch or cross each other.
+
   const n = points.length;
   for (let i = 0; i < n; i += 1) {
     for (let j = i + 1; j < n; j += 1) {
@@ -125,7 +125,7 @@ function validateGeometry(points: GeoPoint[]): string[] {
   return [];
 }
 
-/** Validates the form; returns Vietnamese error messages (empty array = valid). */
+
 export function validateArea(input: FloodAreaInput): string[] {
   const errors: string[] = [];
   if (!isAreaType(input.areaType)) errors.push("Vui lòng chọn Vùng ngập hoặc Vùng trũng.");

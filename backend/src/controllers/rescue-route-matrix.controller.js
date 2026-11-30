@@ -26,7 +26,7 @@ function createRescueRouteMatrixController({ findUser, findRequest, estimateBatc
           message: "A nonempty, unique SOS ID list and origin are required" });
       }
       const origin = normalizePoint(body.origin, "origin");
-      // Destinations are looked up from trusted Firestore documents; never supplied by caller.
+
       const requests = await Promise.all(body.requestIds.map((id) => findRequest(id)));
       const destinations = [];
       for (let i = 0; i < requests.length; i++) {
@@ -34,7 +34,7 @@ function createRescueRouteMatrixController({ findUser, findRequest, estimateBatc
         try {
           destinations.push({ requestId: body.requestIds[i],
             destination: normalizePoint(requests[i].location, "destination") });
-        } catch (_) { /* Keep unavailable SOS at the end; never synthesize a straight-line distance. */ }
+        } catch (_) {                                                                                   }
       }
       const batch = await estimateBatch({ origin, destinations, rescueId: req.user.id });
       const found = new Map(batch.results.map((row) => [row.requestId, row.distanceMeters]));
@@ -43,7 +43,7 @@ function createRescueRouteMatrixController({ findUser, findRequest, estimateBatc
         provider: "openrouteservice", travelMode: "DRIVE",
         results: body.requestIds.map((requestId) => ({ requestId,
           distanceMeters: found.has(requestId) ? found.get(requestId) : null,
-          // The exact SOS coordinate supplied to Matrix, not one from caller's body.
+
           destination: authoritativePoints.get(requestId) || null })),
       } });
     } catch (error) {

@@ -8,7 +8,7 @@ const TAG_STYLE: Record<string, string> = {
   "BẢO MẬT": "bg-sos/15 text-sos",
 };
 
-/** Audit feed. There is no read API for the audit log yet, so this is simulated. */
+
 export function AuditFeedPanel() {
   return (
     <ul className="divide-y divide-border">

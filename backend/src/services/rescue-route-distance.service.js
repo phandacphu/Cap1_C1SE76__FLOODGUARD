@@ -1,13 +1,13 @@
 "use strict";
 
-// HeiGIT's current public openrouteservice URL (old api.openrouteservice.org is deprecated).
+
 const ORS_DIRECTIONS_URL = "https://api.heigit.org/openrouteservice/v2/directions/driving-car/json";
 const CACHE_TTL_MS = 120_000;
 const MAX_CACHE_ENTRIES = 200;
 const RATE_WINDOW_MS = 60_000;
 const MAX_CALLS_PER_USER_MINUTE = 10;
-// Below the free Standard plan's advertised 40/minute and 2,000/day.
-// Process-local guard only: ORS account quotas are authoritative across restarts/instances.
+
+
 const MAX_CALLS_PER_PROCESS_MINUTE = 30;
 const MAX_CALLS_PER_PROCESS_DAY = 1800;
 const REQUEST_TIMEOUT_MS = 8_000;
@@ -55,7 +55,7 @@ function createRescueRouteDistanceService({
       throw routeError("ROUTES_NOT_CONFIGURED", 503, "Route distance is not configured");
     }
 
-    // Coalesce jitter at the origin. A moved SOS always needs a new estimate.
+
     const key = JSON.stringify([rescueId, requestId, from.latitude.toFixed(4),
       from.longitude.toFixed(4), to.latitude, to.longitude]);
     const existing = cache.get(key);
@@ -91,7 +91,7 @@ function createRescueRouteDistanceService({
       const abort = new AbortController();
       const timer = setTimeout(() => abort.abort(), timeoutMs);
       try {
-        // ORS needs [longitude, latitude], unlike the Mobile and Backend DTO.
+
         const response = await fetchImplementation(ORS_DIRECTIONS_URL, {
           method: "POST",
           headers: {
@@ -113,7 +113,7 @@ function createRescueRouteDistanceService({
           if (response.status === 429) {
             throw routeError("ROUTES_PROVIDER_LIMITED", 503, "Distance provider quota reached");
           }
-          // Distinguish actual no-route errors from incorrect URL/key failures.
+
           if (response.status === 400 || response.status === 404) {
             const payload = await response.json().catch(() => null);
             const providerCode = Number(payload?.error?.code);

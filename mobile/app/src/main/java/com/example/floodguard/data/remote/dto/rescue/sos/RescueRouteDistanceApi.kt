@@ -4,7 +4,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST
 
-// Separate from the existing Resident and Rescue SOS contracts.
+
 internal interface RescueRouteDistanceApi {
     @POST("api/rescue-route-distance/batch")
     suspend fun estimateBatch(@Body request: RescueRouteMatrixRequest): Response<RescueRouteMatrixEnvelope>
@@ -34,7 +34,7 @@ internal data class RescueRouteDistanceData(
     val calculatedAt: String? = null
 )
 
-/** Matrix response is aligned by SOS ID, never by an assumed list index. */
+
 internal data class RescueRouteMatrixRequest(
     val origin: SosPoint,
     val requestIds: List<String>
@@ -54,7 +54,7 @@ internal data class RescueRouteMatrixData(
 internal data class RescueRouteMatrixRow(
     val requestId: String? = null,
     val distanceMeters: Int? = null,
-    // The coordinate actually used by the server-side Matrix calculation.
-    // Null when SOS is missing or has no usable position.
+
+
     val destination: SosPoint? = null
 )

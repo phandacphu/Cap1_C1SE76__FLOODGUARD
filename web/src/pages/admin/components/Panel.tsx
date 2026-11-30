@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "../../../components/ui/Icon";
 
-/** Small chip marking data that is simulated (no API yet or API unavailable). */
+
 export function MockTag({ className = "" }: { className?: string }) {
   return (
     <span
@@ -16,7 +16,7 @@ interface PanelProps {
   title: string;
   subtitle?: string;
   icon?: IconName;
-  /** Right-aligned chip (e.g. "THEO GIỜ"). */
+
   tag?: ReactNode;
   mock?: boolean;
   className?: string;

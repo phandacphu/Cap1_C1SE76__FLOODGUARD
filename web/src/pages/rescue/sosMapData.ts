@@ -12,7 +12,7 @@ export function directionsUrl(item: DirectSosRequest): string | null {
     ? `https://www.google.com/maps/dir/?api=1&destination=${item.location!.latitude},${item.location!.longitude}` : null;
 }
 
-/** Keep real GPS coordinates; overlapping requests share an explicit multi-SOS popup. */
+
 export function groupMapLocations(items: DirectSosRequest[]) {
   const groups = new Map<string, { latitude: number; longitude: number; items: DirectSosRequest[] }>();
   items.filter(hasMapLocation).forEach(item => {

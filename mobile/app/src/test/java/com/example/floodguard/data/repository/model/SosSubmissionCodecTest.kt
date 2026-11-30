@@ -12,7 +12,7 @@ import java.util.UUID
 class SosSubmissionCodecTest {
     private val now = 1_900_000_000_000L
 
-    // Dữ liệu giả chỉ dùng trong unit test.
+
     private val credential = SosSmsCredential(
         credential = "TEST_ONLY_NOT_REAL",
         expiresAt = "2099-01-01T00:00:00Z",

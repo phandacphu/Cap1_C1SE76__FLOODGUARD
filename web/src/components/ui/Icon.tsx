@@ -31,7 +31,7 @@ interface IconProps extends SVGProps<SVGSVGElement> {
   name: IconName;
 }
 
-/** Simple stroke icons (24x24). Decorative by default. */
+
 export function Icon({ name, className = "h-5 w-5", ...rest }: IconProps) {
   return (
     <svg

@@ -3,9 +3,9 @@ import { FLOW_STEPS, formatFullDateTime } from "../rescueStats";
 
 interface Props {
   request: RescueRequest;
-  /** Oldest first, as returned by GET /rescue-requests/:id/history. */
+
   history: StatusHistoryItem[];
-  /** Id of the signed-in rescuer, to show "Bạn" instead of an id. */
+
   currentUserId: string | undefined;
 }
 
@@ -15,14 +15,14 @@ function actorLabel(changedBy: string, request: RescueRequest, currentUserId: st
   return `Nhân sự #${changedBy.slice(0, 6)}`;
 }
 
-/** CCF-110: status history as the 4-step rescue timeline (plus a cancelled step when needed). */
+
 export function SosTimeline({ request, history, currentUserId }: Props) {
   const byStatus = new Map<string, StatusHistoryItem>();
   history.forEach((item) => byStatus.set(item.newStatus, item));
 
   const steps = FLOW_STEPS.map((step) => {
     const entry = byStatus.get(step.status);
-    // The first step always happened: fall back to the creation time if history has no entry.
+
     const time = entry?.changedAt ?? (step.status === "submitted" ? request.createdAt : null);
     return { ...step, entry, time, done: Boolean(time) };
   });

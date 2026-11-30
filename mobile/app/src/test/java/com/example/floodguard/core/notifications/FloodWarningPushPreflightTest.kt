@@ -213,7 +213,7 @@ class FloodWarningPushPreflightTest {
         val preflight = FloodWarningPushPreflight(
             sessionManager = manager,
             readAlert = { _, _ ->
-                fixture(manager) // Đổi sang tài khoản B trước khi A trả về.
+                fixture(manager)
                 Result.success(alert())
             },
             clock = { now }

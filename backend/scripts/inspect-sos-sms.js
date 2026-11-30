@@ -1,4 +1,4 @@
-// Read-only: no raw SMS body/credential or gateway key is printed.
+
 require('dotenv').config();
 const { db } = require('../src/config/firebase');
 (async () => {

@@ -78,7 +78,7 @@ private fun HistoryFixture() {
         else -> null
     }
 
-    // Chi tiết lấy đúng ID đã chọn, không lấy bản ghi đầu tiên thay thế.
+
     val selectedRequest = samples.singleOrNull { it.id == selectedId }
 
     BackHandler(enabled = selectedId != null) {
@@ -149,7 +149,7 @@ private fun HistoryFixture() {
                         isRefreshing = false,
                         error = null,
                         onRefresh = {
-                            // Dữ liệu mẫu giữ nguyên; không gọi API.
+
                         },
                         modifier = Modifier
                             .weight(1f)

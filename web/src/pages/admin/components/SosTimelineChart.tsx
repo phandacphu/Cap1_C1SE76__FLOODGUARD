@@ -8,7 +8,7 @@ const W = 600;
 const H = 240;
 const PAD = { left: 36, right: 12, top: 12, bottom: 28 };
 
-/** Axis maximum that splits into 4 whole-number steps (4, 8, 20, 40, 100, ...). */
+
 function niceMax(value: number): number {
   const quarter = Math.max(1, Math.ceil(value / 4));
   const magnitude = 10 ** Math.floor(Math.log10(quarter));
@@ -19,7 +19,7 @@ function niceMax(value: number): number {
   return 10 * magnitude * 4;
 }
 
-/** Smooth path through the points (midpoint quadratic curves). */
+
 function smoothPath(coords: Array<[number, number]>): string {
   if (coords.length === 0) return "";
   let d = `M ${coords[0][0]} ${coords[0][1]}`;

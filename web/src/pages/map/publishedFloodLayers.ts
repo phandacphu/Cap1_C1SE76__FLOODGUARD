@@ -21,7 +21,7 @@ export function publishedZoneStyle(group: ZoneGroup): L.PathOptions {
     dashArray: group === "historical_flood" ? "8 6" : undefined,
   };
 }
-/** Use the existing map's GeoJSON layer group, without points/buffers or bulletin-to-area inference. */
+
 export function drawPublishedFloodZones(
   map: L.Map,
   layerGroup: L.LayerGroup,
@@ -41,7 +41,7 @@ export function drawPublishedFloodZones(
       pane: `warning-${group}`,
       style: publishedZoneStyle(group),
       onEachFeature: (_feature, layer) => {
-        // textContent treats names/source as text; API content can never inject markup.
+
         const popup = document.createElement("dl");
         popup.className = "rw-zone-metadata";
         for (const row of zoneMetadataRows(feature.properties)) {

@@ -1,5 +1,4 @@
 package com.example.floodguard.ui.navigation
-
 import android.widget.Toast
 import android.net.Uri
 import androidx.compose.runtime.DisposableEffect
@@ -112,13 +111,10 @@ fun AppNavGraph(
     startDestination: String
 ) {
     val context = LocalContext.current
-
     val sessionManager = remember(context) {
         SessionManager(context.applicationContext)
     }
-
     rememberSosSmsPreparation(sessionManager)
-
     val residentSosTracking = rememberResidentSosTracking(sessionManager)
     val scope = rememberCoroutineScope()
     val navigationSession by produceState<NavigationSession?>(
@@ -145,13 +141,10 @@ fun AppNavGraph(
                 value = it
             }
     }
-
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute =
         backStackEntry?.destination?.route ?: startDestination
-
     val session = navigationSession
-
     if (session == null) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -161,20 +154,15 @@ fun AppNavGraph(
         }
         return
     }
-
     val isPublicRoute =
         currentRoute == AppRoutes.LOGIN ||
                 currentRoute == AppRoutes.REGISTER
-
     com.example.floodguard.core.notifications.NotificationPermissionPrompt(
         eligible = session.isLoggedIn && session.role in setOf("resident", "rescue") && !isPublicRoute
     )
-
     val redirectRoute = when {
         isPublicRoute -> null
-
         !session.isLoggedIn -> AppRoutes.LOGIN
-
         homeRouteForRole(session.role) == AppRoutes.ACCESS_DENIED -> {
             if (currentRoute != AppRoutes.ACCESS_DENIED) {
                 AppRoutes.ACCESS_DENIED
@@ -182,7 +170,6 @@ fun AppNavGraph(
                 null
             }
         }
-
         session.role == "rescue" -> {
             if (!isRescueRoute(currentRoute)) {
                 AppRoutes.RESCUE_HOME
@@ -190,15 +177,12 @@ fun AppNavGraph(
                 null
             }
         }
-
         isRescueRoute(currentRoute) ||
                 currentRoute == AppRoutes.ACCESS_DENIED -> {
             AppRoutes.HOME
         }
-
         else -> null
     }
-
     if (redirectRoute != null) {
         LaunchedEffect(redirectRoute) {
             navController.navigate(redirectRoute) {
@@ -210,7 +194,6 @@ fun AppNavGraph(
         }
         return
     }
-
     val rescueLocation = if (session.isLoggedIn && session.role == "rescue" &&
         isRescueRoute(currentRoute)
     ) {
@@ -218,7 +201,6 @@ fun AppNavGraph(
     } else {
         null
     }
-
     val rescueSos = if (session.isLoggedIn && session.role == "rescue" && isRescueRoute(currentRoute)) {
         val store = remember(session.accountKey) {
             val api = ApiClient.createAuthenticatedRetrofit(sessionManager).create(RescueSosApi::class.java)
@@ -227,7 +209,6 @@ fun AppNavGraph(
         DisposableEffect(store) { onDispose { store.close() } }
         store
     } else null
-
     val rescueDistanceRepository = if (session.isLoggedIn && session.role == "rescue" &&
         isRescueRoute(currentRoute)) {
         remember(session.accountKey) {
@@ -236,37 +217,31 @@ fun AppNavGraph(
             RescueRouteDistanceRepository(api)
         }
     } else null
-
     val isRescueCatalogRoute =
         currentRoute == AppRoutes.RESCUE_SAFE_LOCATIONS ||
             currentRoute.startsWith(
                 "${AppRoutes.RESCUE_SAFE_LOCATION_DETAIL}/"
             )
-
     val rescueCatalogViewModel: RescueSafeLocationViewModel? =
         if (
             session.isLoggedIn &&
             session.role == "rescue" &&
             isRescueCatalogRoute
         ) {
-
             val catalogStore = remember(session.accountKey) {
                 ViewModelStore()
             }
-
             DisposableEffect(catalogStore) {
                 onDispose {
                     catalogStore.clear()
                 }
             }
-
             val catalogOwner = remember(catalogStore) {
                 object : ViewModelStoreOwner {
                     override val viewModelStore: ViewModelStore =
                         catalogStore
                 }
             }
-
             viewModel(
                 viewModelStoreOwner = catalogOwner,
                 key = "rescue-safe-catalog-v2:${session.accountKey}"
@@ -284,7 +259,6 @@ fun AppNavGraph(
         } else {
             null
         }
-
     val rescueWarningViewModel: RescueFloodWarningV2ViewModel? =
         if (
             session.isLoggedIn &&
@@ -294,20 +268,17 @@ fun AppNavGraph(
             val warningStore = remember(session.accountKey) {
                 ViewModelStore()
             }
-
             DisposableEffect(warningStore) {
                 onDispose {
                     warningStore.clear()
                 }
             }
-
             val warningOwner = remember(warningStore) {
                 object : ViewModelStoreOwner {
                     override val viewModelStore: ViewModelStore =
                         warningStore
                 }
             }
-
             viewModel(
                 viewModelStoreOwner = warningOwner,
                 key = "rescue-flood-warning-v2:${session.accountKey}"
@@ -315,7 +286,6 @@ fun AppNavGraph(
                 val api = ApiClient
                     .createAuthenticatedRetrofit(sessionManager)
                     .create(RescueFloodWarningV2Api::class.java)
-
                 RescueFloodWarningV2ViewModel(
                     repository = RescueFloodWarningV2Repository(api),
                     zonesRepository =
@@ -325,7 +295,6 @@ fun AppNavGraph(
         } else {
             null
         }
-
     var rescueFilter by rememberSaveable(session.accountKey) { mutableStateOf(SosFilter.ACTIVE) }
     fun openRescueTab(route: String) {
         navController.navigate(route) {
@@ -337,7 +306,6 @@ fun AppNavGraph(
     fun openRescueSos(id: String) {
         navController.navigate("${AppRoutes.RESCUE_SOS_DETAIL}/${Uri.encode(id)}") { launchSingleTop = true }
     }
-
     val safeLocationViewModel: SafeLocationViewModel = viewModel {
         SafeLocationViewModel(
             repository = SafeLocationRepository(
@@ -345,7 +313,6 @@ fun AppNavGraph(
             )
         )
     }
-
     FloodWarningNotificationOpenHost(
         sessionManager = sessionManager,
         ready = session.isLoggedIn &&
@@ -360,7 +327,6 @@ fun AppNavGraph(
             }
         }
     )
-
     NavHost(
         navController = navController,
         startDestination = startDestination
@@ -370,14 +336,23 @@ fun AppNavGraph(
                 ?.overviewState
                 ?.collectAsStateWithLifecycle()
                 ?.value
-
             val warningAccess = rescueWarningViewModel
                 ?.accessFailure
                 ?.collectAsStateWithLifecycle()
                 ?.value
-
             LaunchedEffect(rescueWarningViewModel) {
                 rescueWarningViewModel?.onOverviewEntered()
+            }
+            rescueWarningViewModel?.let { warningModel ->
+                com.example.floodguard.core.refresh.AutomaticDataRefresh(
+                    refreshKey = warningModel,
+                    enabled = warningAccess == null,
+                    isBusy = {
+                        warningModel.overviewState.value.isLoading ||
+                            warningModel.accessFailure.value != null
+                    },
+                    onRefresh = warningModel::refreshOverviewIfIdle
+                )
             }
             val sos = rescueSos?.state?.collectAsStateWithLifecycle()?.value ?: RescueSosState()
             rescueSos?.let { store ->
@@ -405,13 +380,10 @@ fun AppNavGraph(
                             RescueOverviewSectionState.Failed(
                                 "Không thể truy cập cảnh báo. Kiểm tra phiên đăng nhập."
                             )
-
                         warningState == null ->
                             RescueOverviewSectionState.NotReady
-
                         warningState.isLoading && !warningState.hasLoaded ->
                             RescueOverviewSectionState.Loading
-
                         warningState.errorMessage != null ->
                             RescueOverviewSectionState.Failed(
                                 if (warningState.hasLoaded) {
@@ -422,15 +394,12 @@ fun AppNavGraph(
                                     warningState.errorMessage
                                 }
                             )
-
                         !warningState.hasLoaded ->
                             RescueOverviewSectionState.NotReady
-
                         warningState.warnings.isEmpty() ->
                             RescueOverviewSectionState.Empty(
                                 "Chưa có bản tin cảnh báo lũ."
                             )
-
                         else ->
                             RescueOverviewSectionState.Ready(
                                 "${warningState.activeCount} đang bật / " +
@@ -484,7 +453,6 @@ fun AppNavGraph(
                 }
             )
         }
-
         composable(route = AppRoutes.RESCUE_PROFILE) {
             val profileRepository = remember(
                 sessionManager,
@@ -492,21 +460,17 @@ fun AppNavGraph(
             ) {
                 val retrofit =
                     ApiClient.createAuthenticatedRetrofit(sessionManager)
-
                 RescueProfileRepository(
                     api = retrofit.create(RescueProfileApi::class.java)
                 )
             }
-
             val profileViewModel: RescueProfileViewModel = viewModel(
                 key = "rescue-profile:${session.accountKey}"
             ) {
                 RescueProfileViewModel(profileRepository)
             }
-
             val profileState by
             profileViewModel.state.collectAsStateWithLifecycle()
-
             RescueProfileScreen(
                 state = profileState,
                 onRefresh = profileViewModel::refresh,
@@ -530,7 +494,6 @@ fun AppNavGraph(
                 }
             )
         }
-
         composable(route = AppRoutes.RESCUE_MAP) {
             rescueLocation?.let { location ->
                 RescueMapScreen(
@@ -550,7 +513,6 @@ fun AppNavGraph(
                             inclusive = false,
                             saveState = true
                         )
-
                         if (!returnedHome) {
                             navController.navigate(AppRoutes.RESCUE_HOME) {
                                 popUpTo(navController.graph.id) {
@@ -563,7 +525,6 @@ fun AppNavGraph(
                 )
             }
         }
-
         composable(route = AppRoutes.RESCUE_SOS) {
             rescueSos?.let { store ->
                 RescueSosListScreen(store = store, filter = rescueFilter,
@@ -599,7 +560,6 @@ fun AppNavGraph(
                     onSafeLocations = { openRescueTab(AppRoutes.RESCUE_SAFE_LOCATIONS) })
             }
         }
-
         composable(route = AppRoutes.RESCUE_SAFE_LOCATIONS) {
             rescueCatalogViewModel?.let { catalog ->
                 RescueSafeLocationsScreen(
@@ -624,12 +584,10 @@ fun AppNavGraph(
                 )
             }
         }
-
         composable(
             route = "${AppRoutes.RESCUE_SAFE_LOCATION_DETAIL}/{locationId}"
         ) { entry ->
             val id = entry.arguments?.getString("locationId")
-
             if (!id.isNullOrBlank()) {
                 rescueCatalogViewModel?.let { catalog ->
                     RescueSafeLocationDetailScreen(
@@ -655,7 +613,6 @@ fun AppNavGraph(
                 }
             }
         }
-
         composable(route = AppRoutes.RESCUE_FLOOD_WARNINGS) {
             rescueWarningViewModel?.let { vm ->
                 RescueFloodWarningsV2ListScreen(
@@ -687,12 +644,10 @@ fun AppNavGraph(
                 )
             }
         }
-
         composable(
             route = "${AppRoutes.RESCUE_FLOOD_WARNING_DETAIL}/{alertId}"
         ) { entry ->
             val id = entry.arguments?.getString("alertId")
-
             if (!id.isNullOrBlank()) {
                 rescueWarningViewModel?.let { vm ->
                     RescueFloodWarningV2DetailScreen(
@@ -708,7 +663,6 @@ fun AppNavGraph(
                                 )
                             }
                         },
-
                         onOverview = {
                             openRescueTab(AppRoutes.RESCUE_HOME)
                         },
@@ -725,7 +679,6 @@ fun AppNavGraph(
                 }
             }
         }
-
         composable(route = AppRoutes.ACCESS_DENIED) {
             RescueEntryScreen(
                 accessDenied = true,
@@ -742,23 +695,18 @@ fun AppNavGraph(
                 }
             )
         }
-
         composable(route = AppRoutes.PROFILE) {
-
             val user by sessionManager.userFlow.collectAsState(
                 initial = SessionUser()
             )
-
             val residentRepository = remember(sessionManager) {
                 val retrofit = ApiClient.createResidentSosRetrofit(
                     sessionManager
                 )
-
                 ResidentSosRepository(
                     api = retrofit.create(ResidentSosApi::class.java)
                 )
             }
-
             val profileViewModel: ProfileViewModel = viewModel {
                 ProfileViewModel(
                     loadRequests = {
@@ -770,12 +718,9 @@ fun AppNavGraph(
                     }
                 )
             }
-
             val sosState by profileViewModel.sosState.collectAsState()
-
             val profileUploadState by
             residentSosTracking.uploader.state.collectAsState()
-
             val visibleSosState = if (profileUploadState.accessDenied) {
                 com.example.floodguard.ui.screens.profile.ProfileSosUiState(
                     error = profileUploadState.message
@@ -783,7 +728,6 @@ fun AppNavGraph(
                 )
             } else {
                 val updated = profileUploadState.lastServerRequest
-
                 sosState.copy(
                     requests = sosState.requests.map { request ->
                         if (
@@ -801,10 +745,8 @@ fun AppNavGraph(
                     }
                 )
             }
-
             val profileLifecycleOwner =
                 androidx.lifecycle.compose.LocalLifecycleOwner.current
-
             androidx.compose.runtime.DisposableEffect(
                 profileLifecycleOwner,
                 profileViewModel
@@ -814,29 +756,22 @@ fun AppNavGraph(
                         profileViewModel.loadSosHistory()
                     }
                 }
-
                 profileLifecycleOwner.lifecycle.addObserver(observer)
-
                 onDispose {
                     profileLifecycleOwner.lifecycle.removeObserver(observer)
                 }
             }
-
             ProfileScreen(
                 fullName = user.fullName
                     ?.takeIf { it.isNotBlank() }
                     ?: "Chưa cập nhật",
-
                 email = user.email
                     ?.takeIf { it.isNotBlank() }
                     ?: "Chưa cập nhật",
-
                 phone = user.phone
                     ?.takeIf { it.isNotBlank() }
                     ?: "Chưa cập nhật",
-
                 sosState = visibleSosState,
-
                 onSosStatusClick = { sosId ->
                     navController.navigate(
                         "${AppRoutes.SOS_STATUS}/${android.net.Uri.encode(sosId)}"
@@ -844,36 +779,28 @@ fun AppNavGraph(
                         launchSingleTop = true
                     }
                 },
-
                 onRetrySos = {
                     profileViewModel.loadSosHistory()
                 },
-
                 onBackClick = {
                     navController.popBackStack()
                 },
-
                 onLogoutClick = {
                     scope.launch {
                         val result = authRepository.logout()
-
                         if (result.isSuccess) {
-
                             Toast.makeText(
                                 context,
                                 "Đăng xuất thành công",
                                 Toast.LENGTH_SHORT
                             ).show()
-
                             navController.navigate(AppRoutes.LOGIN) {
                                 popUpTo(navController.graph.id) {
                                     inclusive = true
                                 }
                                 launchSingleTop = true
                             }
-
                         } else {
-
                             Toast.makeText(
                                 context,
                                 result.exceptionOrNull()?.message
@@ -883,20 +810,16 @@ fun AppNavGraph(
                         }
                     }
                 },
-
-
                 onMenuClick = { action ->
                     when (action) {
                         "sos_history" -> {
                             profileViewModel.loadSosHistory()
-
                             Toast.makeText(
                                 context,
                                 "Đang cập nhật lịch sử yêu cầu SOS...",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
-
                         else -> {
                             Toast.makeText(
                                 context,
@@ -906,10 +829,8 @@ fun AppNavGraph(
                         }
                     }
                 }
-
             )
         }
-
         composable(route = AppRoutes.HOME) {
             HomeScreen(
                 warningContent = {
@@ -958,25 +879,21 @@ fun AppNavGraph(
                 onBottomNavigate = { route ->
                     when (route) {
                         AppRoutes.HOME -> Unit
-
                         AppRoutes.MAP -> {
                             navController.navigate(AppRoutes.MAP) {
                                 launchSingleTop = true
                             }
                         }
-
                         AppRoutes.SEND_SOS -> {
                             navController.navigate(AppRoutes.SEND_SOS) {
                                 launchSingleTop = true
                             }
                         }
-
                         AppRoutes.SAFE_LOCATION -> {
                             navController.navigate(AppRoutes.SAFE_LOCATION) {
                                 launchSingleTop = true
                             }
                         }
-
                         AppRoutes.PROFILE -> {
                             navController.navigate(AppRoutes.PROFILE) {
                                 launchSingleTop = true
@@ -986,14 +903,12 @@ fun AppNavGraph(
                 }
             )
         }
-
         composable(route = AppRoutes.LOGIN) {
             val loginViewModel: LoginViewModel = viewModel {
                 LoginViewModel(
                     authRepository = authRepository
                 )
             }
-
             LoginScreen(
                 viewModel = loginViewModel,
                 onLoginSuccess = {
@@ -1001,13 +916,11 @@ fun AppNavGraph(
                         val destination = homeRouteForRole(
                             sessionManager.getUser().role
                         )
-
                         Toast.makeText(
                             context,
                             "Đăng nhập thành công",
                             Toast.LENGTH_SHORT
                         ).show()
-
                         navController.navigate(destination) {
                             popUpTo(navController.graph.id) {
                                 inclusive = true
@@ -1021,14 +934,12 @@ fun AppNavGraph(
                 }
             )
         }
-
         composable(route = AppRoutes.REGISTER) {
             val registerViewModel: RegisterViewModel = viewModel {
                 RegisterViewModel(
                     authRepository = authRepository
                 )
             }
-
             RegisterScreen(
                 viewModel = registerViewModel,
                 onBackClick = {
@@ -1043,12 +954,10 @@ fun AppNavGraph(
                         "Đăng ký thành công",
                         Toast.LENGTH_SHORT
                     ).show()
-
                     navController.popBackStack()
                 }
             )
         }
-
         composable(route = AppRoutes.WARNING_LIST) {
             FloodWarningV2ListRoute(
                 sessionManager = sessionManager,
@@ -1067,14 +976,12 @@ fun AppNavGraph(
                 }
             )
         }
-
         composable(
             route = "${AppRoutes.WARNING_DETAIL}/{warningId}"
         ) { backStackEntry ->
             val warningId = backStackEntry.arguments
                 ?.getString("warningId")
                 .orEmpty()
-
             FloodWarningV2DetailRoute(
                 warningId = warningId,
                 sessionManager = sessionManager,
@@ -1093,7 +1000,6 @@ fun AppNavGraph(
                 }
             )
         }
-
         composable(route = AppRoutes.SAFE_LOCATION) {
             SafeLocationListScreen(
                 viewModel = safeLocationViewModel,
@@ -1105,7 +1011,6 @@ fun AppNavGraph(
                         launchSingleTop = true
                     }
                 },
-
                 onNotificationClick = {
                     Toast.makeText(
                         context,
@@ -1113,19 +1018,16 @@ fun AppNavGraph(
                         Toast.LENGTH_SHORT
                     ).show()
                 },
-
                 onProfileClick = {
                     navController.navigate(AppRoutes.PROFILE) {
                         launchSingleTop = true
                     }
                 },
-
                 onViewDetail = { locationId ->
                     navController.navigate(
                         "${AppRoutes.SAFE_LOCATION_DETAIL}/$locationId"
                     )
                 },
-
                 onDirections = { location ->
                     val directionsUri = "https://www.google.com/maps/dir/".toUri()
                         .buildUpon()
@@ -1135,7 +1037,6 @@ fun AppNavGraph(
                             "${location.latitude},${location.longitude}"
                         )
                         .build()
-
                     try {
                         context.startActivity(Intent(Intent.ACTION_VIEW, directionsUri))
                     } catch (_: ActivityNotFoundException) {
@@ -1146,30 +1047,24 @@ fun AppNavGraph(
                         ).show()
                     }
                 },
-
                 onBottomNavigate = { route ->
                     when (route) {
-
                         AppRoutes.HOME -> {
                             navController.navigate(AppRoutes.HOME) {
                                 launchSingleTop = true
                             }
                         }
-
                         AppRoutes.MAP -> {
                             navController.navigate(AppRoutes.MAP) {
                                 launchSingleTop = true
                             }
                         }
-
                         AppRoutes.SAFE_LOCATION -> Unit
-
                         AppRoutes.SEND_SOS -> {
                             navController.navigate(AppRoutes.SEND_SOS) {
                                 launchSingleTop = true
                             }
                         }
-
                         AppRoutes.PROFILE -> {
                             navController.navigate(AppRoutes.PROFILE) {
                                 launchSingleTop = true
@@ -1179,16 +1074,12 @@ fun AppNavGraph(
                 }
             )
         }
-
         composable(
             route = "${AppRoutes.SAFE_LOCATION_DETAIL}/{locationId}"
         ) { backStackEntry ->
-
             val locationId = backStackEntry.arguments
                 ?.getString("locationId")
                 .orEmpty()
-
-
             val detailViewModel: SafeLocationDetailViewModel = viewModel(
                 viewModelStoreOwner = backStackEntry
             ) {
@@ -1198,9 +1089,7 @@ fun AppNavGraph(
                     )
                 )
             }
-
             val listState = safeLocationViewModel.uiState.collectAsState().value
-
             androidx.lifecycle.compose.LifecycleResumeEffect(
                 locationId,
                 listState.latitude,
@@ -1215,37 +1104,28 @@ fun AppNavGraph(
                         permission
                     ) == android.content.pm.PackageManager.PERMISSION_GRANTED
                 }
-
                 if (!hasLocationPermission) {
                     safeLocationViewModel.updateGps(null, null)
                 }
-
                 detailViewModel.loadLocation(
                     locationId = locationId,
                     latitude = listState.latitude.takeIf { hasLocationPermission },
                     longitude = listState.longitude.takeIf { hasLocationPermission },
                     cachedLocation = listState.locations.firstOrNull { it.id == locationId }
                 )
-
                 onPauseOrDispose { }
             }
-
             val detailState = detailViewModel.uiState.collectAsState().value
-
             LaunchedEffect(locationId, detailState.isUnavailable) {
                 if (detailState.isUnavailable) {
                     safeLocationViewModel.removeUnavailableLocation(locationId)
                 }
             }
-
-
             SafeLocationDetailScreen(
                 viewModel = detailViewModel,
-
                 onBack = {
                     navController.popBackStack()
                 },
-
                 onNotificationClick = {
                     Toast.makeText(
                         context,
@@ -1253,13 +1133,11 @@ fun AppNavGraph(
                         Toast.LENGTH_SHORT
                     ).show()
                 },
-
                 onProfileClick = {
                     navController.navigate(AppRoutes.PROFILE) {
                         launchSingleTop = true
                     }
                 },
-
                 onDirections = { location ->
                     val directionsUri = "https://www.google.com/maps/dir/".toUri()
                         .buildUpon()
@@ -1269,7 +1147,6 @@ fun AppNavGraph(
                             "${location.latitude},${location.longitude}"
                         )
                         .build()
-
                     try {
                         context.startActivity(Intent(Intent.ACTION_VIEW, directionsUri))
                     } catch (_: ActivityNotFoundException) {
@@ -1280,7 +1157,6 @@ fun AppNavGraph(
                         ).show()
                     }
                 },
-
                 onContactClick = {
                     Toast.makeText(
                         context,
@@ -1288,7 +1164,6 @@ fun AppNavGraph(
                         Toast.LENGTH_SHORT
                     ).show()
                 },
-
                 onBottomNavigate = { route ->
                     when (route) {
                         AppRoutes.HOME -> {
@@ -1296,23 +1171,19 @@ fun AppNavGraph(
                                 launchSingleTop = true
                             }
                         }
-
                         AppRoutes.MAP -> {
                             navController.navigate(AppRoutes.MAP) {
                                 launchSingleTop = true
                             }
                         }
-
                         AppRoutes.SAFE_LOCATION -> {
                             navController.popBackStack()
                         }
-
                         AppRoutes.SEND_SOS -> {
                             navController.navigate(AppRoutes.SEND_SOS) {
                                 launchSingleTop = true
                             }
                         }
-
                         AppRoutes.PROFILE -> {
                             navController.navigate(AppRoutes.PROFILE) {
                                 launchSingleTop = true
@@ -1322,7 +1193,6 @@ fun AppNavGraph(
                 }
             )
         }
-
         composable(route = AppRoutes.MAP) {
             val floodMapViewModel: FloodMapViewModel = viewModel {
                 FloodMapViewModel(
@@ -1332,7 +1202,6 @@ fun AppNavGraph(
                     floodAlertRepository = FloodAlertRepository(
                         floodAlertApi = ApiClient.floodAlertApi
                     ),
-
                     safeLocationRepository = SafeLocationRepository(
                         safeLocationApi = ApiClient.safeLocationApi
                     ),
@@ -1353,10 +1222,8 @@ fun AppNavGraph(
                                         .FloodWarningV2Api::class.java
                                 )
                         )
-
                 )
             }
-
             FloodMapRoute(
                 viewModel = floodMapViewModel,
                 onBack = {
@@ -1401,21 +1268,17 @@ fun AppNavGraph(
                                 launchSingleTop = true
                             }
                         }
-
                         AppRoutes.MAP -> Unit
-
                         AppRoutes.SEND_SOS -> {
                             navController.navigate(AppRoutes.SEND_SOS) {
                                 launchSingleTop = true
                             }
                         }
-
                         AppRoutes.SAFE_LOCATION -> {
                             navController.navigate(AppRoutes.SAFE_LOCATION) {
                                 launchSingleTop = true
                             }
                         }
-
                         AppRoutes.PROFILE -> {
                             navController.navigate(AppRoutes.PROFILE) {
                                 launchSingleTop = true
@@ -1425,24 +1288,20 @@ fun AppNavGraph(
                 }
             )
         }
-
         composable(
             route = "${AppRoutes.SOS_STATUS}/{sosId}"
         ) { entry ->
             val sosId = entry.arguments
                 ?.getString("sosId")
                 .orEmpty()
-
             val repository = remember(sessionManager) {
                 val retrofit = ApiClient.createResidentSosRetrofit(
                     sessionManager
                 )
-
                 ResidentSosRepository(
                     api = retrofit.create(ResidentSosApi::class.java)
                 )
             }
-
             val statusViewModel: ResidentSosDetailViewModel = viewModel(
                 viewModelStoreOwner = entry
             ) {
@@ -1459,15 +1318,12 @@ fun AppNavGraph(
                     }
                 )
             }
-
             val statusState by statusViewModel.uiState.collectAsState()
             val historyState by statusViewModel.historyState.collectAsState()
             val uploadState by
             residentSosTracking.uploader.state.collectAsState()
-
             val acknowledgedRequest = uploadState.lastServerRequest
                 ?.takeIf { it.id == sosId }
-
             val displayStatusState = when {
                 uploadState.accessDenied -> statusState.copy(
                     request = null,
@@ -1475,7 +1331,6 @@ fun AppNavGraph(
                     error = uploadState.message
                         ?: "Không còn quyền truy cập SOS."
                 )
-
                 statusState.request != null &&
                         acknowledgedRequest != null &&
                         !(
@@ -1484,10 +1339,8 @@ fun AppNavGraph(
                                 ) -> statusState.copy(
                     request = acknowledgedRequest
                 )
-
                 else -> statusState
             }
-
             LaunchedEffect(
                 uploadState.sosId,
                 uploadState.lastServerRequest?.state
@@ -1500,10 +1353,8 @@ fun AppNavGraph(
                     statusViewModel.refreshAfterCompletion()
                 }
             }
-
             val lifecycleOwner =
                 androidx.lifecycle.compose.LocalLifecycleOwner.current
-
             androidx.compose.runtime.DisposableEffect(
                 lifecycleOwner,
                 statusViewModel
@@ -1517,14 +1368,11 @@ fun AppNavGraph(
                             statusViewModel.refresh()
                         }
                     }
-
                 lifecycleOwner.lifecycle.addObserver(observer)
-
                 onDispose {
                     lifecycleOwner.lifecycle.removeObserver(observer)
                 }
             }
-
             SosStatusScreen(
                 state = displayStatusState,
                 historyState = historyState,
@@ -1549,18 +1397,15 @@ fun AppNavGraph(
                 }
             )
         }
-
         composable(route = AppRoutes.SEND_SOS) { entry ->
             val residentRepository = remember(sessionManager) {
                 val retrofit = ApiClient.createResidentSosRetrofit(
                     sessionManager
                 )
-
                 ResidentSosRepository(
                     api = retrofit.create(ResidentSosApi::class.java)
                 )
             }
-
             val submissionViewModel: ResidentSosSubmissionViewModel =
                 viewModel(
                     viewModelStoreOwner = entry,
@@ -1578,7 +1423,6 @@ fun AppNavGraph(
                         }
                     )
                 }
-
             val sendSosViewModel: SendSosViewModel = viewModel(
                 viewModelStoreOwner = entry,
                 key = "send-sos:${session.accountKey}"
@@ -1599,14 +1443,10 @@ fun AppNavGraph(
                     }
                 )
             }
-
-
             val submissionState by
             submissionViewModel.state.collectAsState()
-
             val sendState by
             sendSosViewModel.uiState.collectAsState()
-
             LaunchedEffect(
                 submissionState.openSosId,
                 sendState.submittedSosId,
@@ -1619,14 +1459,11 @@ fun AppNavGraph(
                 ) {
                     return@LaunchedEffect
                 }
-
                 val id =
                     sendState.submittedSosId ?:
                     submissionState.openSosId ?:
                     return@LaunchedEffect
-
                 residentSosTracking.refresh()
-
                 navController.navigate(
                     "${AppRoutes.SOS_STATUS}/" +
                             android.net.Uri.encode(id)
@@ -1637,10 +1474,8 @@ fun AppNavGraph(
                     launchSingleTop = true
                 }
             }
-
             val submissionLifecycleOwner =
                 androidx.lifecycle.compose.LocalLifecycleOwner.current
-
             androidx.compose.runtime.DisposableEffect(
                 submissionLifecycleOwner,
                 submissionViewModel
@@ -1654,14 +1489,11 @@ fun AppNavGraph(
                             submissionViewModel.checkActive()
                         }
                     }
-
                 submissionLifecycleOwner.lifecycle.addObserver(observer)
-
                 onDispose {
                     submissionLifecycleOwner.lifecycle.removeObserver(observer)
                 }
             }
-
             val backFromSend: () -> Unit = {
                 if (!navController.popBackStack()) {
                     navController.navigate(AppRoutes.HOME) {
@@ -1669,7 +1501,6 @@ fun AppNavGraph(
                     }
                 }
             }
-
             if (submissionState.formAllowed) {
                 SendSosScreen(
                     viewModel = sendSosViewModel,
@@ -1699,13 +1530,11 @@ fun AppNavGraph(
                             )
                         )
                     }
-
                     if (
                         submissionState.isChecking ||
                         submissionState.openSosId != null
                     ) {
                         CircularProgressIndicator()
-
                         androidx.compose.material3.Text(
                             text = if (
                                 submissionState.openSosId != null
@@ -1717,7 +1546,6 @@ fun AppNavGraph(
                             color = androidx.compose.ui.graphics.Color.White
                         )
                     }
-
                     submissionState.error?.let { message ->
                         androidx.compose.material3.Text(
                             message,
@@ -1725,7 +1553,6 @@ fun AppNavGraph(
                                 0xFFFFB4AB
                             )
                         )
-
                         androidx.compose.material3.OutlinedButton(
                             onClick = submissionViewModel::checkActive
                         ) {

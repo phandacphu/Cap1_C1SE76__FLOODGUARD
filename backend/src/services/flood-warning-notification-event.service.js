@@ -17,7 +17,7 @@ function stageFloodWarningNotificationEvent(
 ) {
   const result = evaluateFloodWarningNotification(previous, current, area);
 
-  // Future warnings are retained for processing at their start time.
+
   if (!result.eligible && result.reason !== "NOT_STARTED") {
     return;
   }

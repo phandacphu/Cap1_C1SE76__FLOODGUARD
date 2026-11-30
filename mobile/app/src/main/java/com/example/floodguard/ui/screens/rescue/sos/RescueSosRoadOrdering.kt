@@ -1,5 +1,4 @@
 package com.example.floodguard.ui.screens.rescue.sos
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,8 +11,6 @@ import com.example.floodguard.data.remote.dto.rescue.sos.SosPoint
 import com.example.floodguard.ui.screens.rescue.RescueMapLocationController
 import kotlinx.coroutines.CancellationException
 import kotlin.math.roundToInt
-
-/** Distances are road distances from ORS Matrix, never straight-line estimates. */
 internal data class RescueSosRoadOrdering(
     val items: List<RescueSos>,
     val distances: Map<String, Int?>? = null,
@@ -22,7 +19,6 @@ internal data class RescueSosRoadOrdering(
     val canRetry: Boolean = false,
     val onRetry: () -> Unit = {}
 )
-
 private data class RoadSortFetch(
     val key: String? = null,
     val pending: Boolean = false,
@@ -30,7 +26,6 @@ private data class RoadSortFetch(
     val error: String? = null,
     val completedElapsedMs: Long = 0L
 )
-
 @Composable
 internal fun rememberRescueSosRoadOrdering(
     items: List<RescueSos>,
@@ -49,9 +44,11 @@ internal fun rememberRescueSosRoadOrdering(
     val key = if (fix != null && repository != null && items.isNotEmpty()) "$gpsKey|$listKey" else null
     var retry by remember(repository) { mutableIntStateOf(0) }
     var fetch by remember(repository) { mutableStateOf(RoadSortFetch()) }
-
+    val lastRoadAttemptRetry = remember(repository) { intArrayOf(-1) }
     LaunchedEffect(key, retry, repository, filter) {
         if (key == null || fix == null || repository == null) return@LaunchedEffect
+        if (lastRoadAttemptRetry[0] == retry) return@LaunchedEffect
+        lastRoadAttemptRetry[0] = retry
         fetch = RoadSortFetch(key = key, pending = true)
         try {
             val distances = repository.estimateListRoadDistances(
@@ -69,10 +66,8 @@ internal fun rememberRescueSosRoadOrdering(
             fetch = RoadSortFetch(key = key, error = error.message ?: "Không tính được đường ô tô.")
         }
     }
-
     if (items.isEmpty()) return RescueSosRoadOrdering(items = items)
     if (fix == null || repository == null) {
-
         val last = location?.state?.lastKnownFix
         val staleGpsKey = last?.let { "${(it.latitude * 1000).roundToInt()}:${(it.longitude * 1000).roundToInt()}" }
         val staleKey = if (last != null) "$staleGpsKey|$listKey" else null
@@ -101,9 +96,19 @@ internal fun rememberRescueSosRoadOrdering(
     }
     if (active?.error != null) {
         return RescueSosRoadOrdering(items = items, message =
-            "Chưa xếp gần → xa: ${active.error} Danh sách tạm theo thứ tự Backend.",
+            "Chưa có thứ tự gần → xa",
             canRetry = true, onRetry = { retry++ })
     }
-    return RescueSosRoadOrdering(items = items,
-        message = "Đang tính quãng đường ô tô để sắp xếp SOS gần → xa…")
+    if (active?.pending == true) {
+        return RescueSosRoadOrdering(
+            items = items,
+            message = "Đang tính quãng đường ô tô để sắp xếp SOS gần → xa…"
+        )
+    }
+    return RescueSosRoadOrdering(
+        items = items,
+        message = "Vị trí hoặc danh sách SOS đã thay đổi. Bấm để tính lại thứ tự gần → xa.",
+        canRetry = true,
+        onRetry = { retry++ }
+    )
 }

@@ -43,8 +43,8 @@ class SendSosViewModelTest {
         Dispatchers.resetMain()
     }
 
-    // CCF-83: Tạo Repository dành riêng cho Unit Test.
-    // Không thực hiện request thật trong các bài test validation.
+
+
     private fun createViewModel(
         onCreate: (suspend (CreateSosRequest) -> Result<CreatedSosDto>)? = null,
         nowMillis: () -> Long = System::currentTimeMillis
@@ -67,7 +67,7 @@ class SendSosViewModelTest {
         }
     }
 
-    // Tạo tọa độ GPS giả lập cho Unit Test.
+
     private fun createLocation(
         latitude: Double = 16.0544,
         longitude: Double = 108.2022,
@@ -80,14 +80,14 @@ class SendSosViewModelTest {
         }
     }
 
-    // Điền tất cả trường bắt buộc của CCF-82 và CCF-83.
+
     private fun fillRequiredFields(
         viewModel: SendSosViewModel
     ) {
         viewModel.toggleSituation(SosSituation.TRAPPED)
         viewModel.selectWaterLevel(SosWaterLevel.WAIST)
 
-        // Trường mới của CCF-83
+
         viewModel.updateExactPeopleCount("1")
     }
 
@@ -103,7 +103,7 @@ class SendSosViewModelTest {
         assertNotNull(errors.waterLevel)
         assertNotNull(errors.location)
 
-        // CCF-83
+
         assertNotNull(errors.exactPeopleCount)
     }
 
@@ -212,7 +212,7 @@ class SendSosViewModelTest {
         assertNull(state.submittedSosId)
         assertNull(state.pendingClientRequestId)
 
-        // GPS còn được giữ nhưng form trống vẫn không được gửi.
+
         assertFalse(viewModel.validateForm())
 
         val errors = viewModel.uiState.value.validationErrors
@@ -231,7 +231,7 @@ class SendSosViewModelTest {
         viewModel.toggleSituation(SosSituation.TRAPPED)
         viewModel.selectWaterLevel(SosWaterLevel.WAIST)
 
-        // CCF-83
+
         viewModel.updateExactPeopleCount("1")
 
         viewModel.updateLocation(createLocation())
@@ -494,7 +494,7 @@ class SendSosViewModelTest {
 
             assertTrue(vm.uiState.value.isSubmitting)
 
-            // Coroutine chưa chạy; đồng hồ tiến thêm 31 giây.
+
             now += 31_000L
             runCurrent()
 
@@ -523,7 +523,7 @@ class SendSosViewModelTest {
             assertNull(state.submitError)
             assertNull(state.validationErrors.location)
 
-            // Giữ thời điểm GPS ban đầu, không dùng giờ gửi.
+
             assertEquals(
                 capturedAt,
                 state.locationTimestampMillis

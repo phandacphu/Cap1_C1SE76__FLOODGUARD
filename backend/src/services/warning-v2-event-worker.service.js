@@ -22,7 +22,7 @@ function bounded(value) {
 }
 function activeAlert(snapshot) {
   try { const alert = c.clientAlert(snapshot); return alert.status === "active" ? alert : null; }
-  catch { return null; } // Never broadcast V1 or a malformed record.
+  catch { return null; }
 }
 const isRecipient = (snapshot) => snapshot.exists && ["resident", "rescue"].includes(snapshot.data().role) && snapshot.data().isActive === true;
 const isResident = (snapshot) => snapshot.exists && snapshot.data().role === "resident" && snapshot.data().isActive === true;
@@ -40,7 +40,7 @@ function bodyForLocation(kind, matches) {
     groups.has("low_lying") && `Bạn đang ${relation} vùng trũng, có nguy cơ ngập khi mưa lớn.`].filter(Boolean).join("\n");
 }
 
-// Internal preparation/cancellation worker only. There is deliberately no messaging provider here.
+
 function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchSize = 20, onTrace = () => {} }) {
   bounded(batchSize);
   const ref = (kind, id) => db.collection(WORKER_COLLECTIONS[kind]).doc(id);
@@ -81,7 +81,7 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
     if (receipt.exists) tx.update(receiptRef, changes); else tx.create(receiptRef, { ...changes, createdAt: FieldValue.serverTimestamp() });
     tx.create(jobRef, { schemaVersion: 2, eventId: jobRef.id, residentId, alertId: alert.id, kind,
       alertRevision: payloadRevision, alertCreatedAt: alert.createdAt, payload, context, origin, status: "pending", createdAt: FieldValue.serverTimestamp() });
-    // Recording inside consumes that kind even if delivery later becomes ineligible. Do not recreate it.
+
     if (near?.exists && near.data().status === "pending") {
       tx.update(nearRef, { status: "canceled", cancellationReason: "inside_recorded", canceledAt: FieldValue.serverTimestamp() });
     }
@@ -107,7 +107,7 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
       });
       if (added) {
         created++;
-        // Each transaction is durable independently of its siblings/page cursor.
+
         pushWork.notify(deliveryId(user.id, event.alertId, "general"));
       }
     });
@@ -116,7 +116,7 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
       if (!saved.exists || saved.data().status !== "pending" || !sameStep(step(saved.data().fanout), state)) return;
       const active = activeAlert(await tx.get(ref("alerts", event.alertId)));
       if (!active) { tx.update(eventRef, { status: "canceled", canceledAt: FieldValue.serverTimestamp() }); return; }
-      // Repeat bounded passes while active: catch Residents created/activated before an earlier cursor.
+
       tx.update(eventRef, { fanout: nextStep(state, users.docs, limit), lastPreparedAt: FieldValue.serverTimestamp() });
     });
     if (created) {
@@ -218,7 +218,7 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
       tx.update(eventRef, { cancellation: nextStep(state, jobs.docs, limit), cancellationComplete: jobs.docs.length < limit,
         ...(jobs.docs.length < limit ? { status: "prepared" } : {}), lastPreparedAt: FieldValue.serverTimestamp() });
     });
-    // The control event remains available for a later FCM sender; cancellation is not delivery.
+
     return { canceled };
   }
   async function scan(name, collection, handler, checkpoint) {
@@ -241,8 +241,8 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
     let regions;
     const zones = () => (regions ??= zonesService.load());
     const totals = { created: 0, canceled: 0, failedScans: [] };
-    // New local writes bypass the document-ID cursor; durable scans recover
-    // missed hints, complete pagination and handle writes by other instances.
+
+
     const checkpoint = createHintDrain({ eventIds, takeHints, handle: async (eventId) => {
       try {
         if (eventId.startsWith("location:")) {
@@ -268,7 +268,7 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
     for (const [name, collection, handler] of scans) {
       const started = clock();
       try { await checkpoint(); const result = await scan(name, collection, handler, checkpoint); totals.created += result.created; totals.canceled += result.canceled; }
-      catch { totals.failedScans.push(name); } // Retain failed cursor; replay prior successful writes safely.
+      catch { totals.failedScans.push(name); }
       traceSafely(onTrace, { stage: "worker_scan", scan: name, durationMs: clock() - started });
     }
     return totals;
