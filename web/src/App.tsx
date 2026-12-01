@@ -1,122 +1,100 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { RescueHistory } from './pages/rescue/history/RescueHistory';
+import { RescueSafeLocations } from './pages/rescue/safe-locations/RescueSafeLocations';
+import React from 'react';
+import { RescueWarningProvider } from './pages/rescue/warnings/WarningContext';
+import { RescueWarnings } from './pages/rescue/warnings/RescueWarnings';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { homePathForRole } from './api/authApi';
+import { Login } from './pages/Login';
+import { Unauthorized } from './pages/Unauthorized';
+import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { AdminProfile } from './pages/admin/profile/AdminProfile';
+import FloodAreaManagementScreen from './pages/admin/flood-area/FloodAreaManagementScreen';
+import HistoricalMapScreen from './pages/admin/flood-area/components/HistoricalMapScreen';
+import UserManagementScreen from './pages/admin/user-management/UserManagementScreen';
+import FloodWarningManagementScreen from './pages/admin/flood-warning/FloodWarningManagementScreen';
+import { floodWarningApi } from './pages/admin/flood-warning/floodWarningApi';
+import { createFloodWarningDemo } from './pages/admin/flood-warning/floodWarningDemo';
+import SafeLocationManagementScreen from './pages/admin/safe-location/SafeLocationManagementScreen';
+import { safeLocationApi } from './pages/admin/safe-location/safeLocationApi';
+import { SosMonitoringScreen } from './pages/admin/sos/SosMonitoringScreen';
+import { SosDetailScreen } from './pages/admin/sos/SosDetailScreen';
+import RescueStaffUiScreen from './pages/admin/rescue-staff/RescueStaffUiScreen';
+import AdminReportsUiScreen from './pages/admin/reports/AdminReportsUiScreen';
+import AdminSettingsUiScreen from './pages/admin/settings/AdminSettingsUiScreen';
+import { RescueDashboard } from './pages/rescue/RescueDashboard';
+import { RescueProfile } from './pages/rescue/profile/RescueProfile';
+import { RescueSosList } from './pages/rescue/RescueSosList';
+import { RescueSosDetail } from './pages/rescue/RescueSosDetail';
+import { FloodMapView } from './pages/map/FloodMapView';
 
-function App() {
-  const [count, setCount] = useState(0)
 
+
+const warningSource = import.meta.env.DEV && import.meta.env.VITE_ADMIN_FLOOD_WARNING_MOCK === 'true'
+  ? createFloodWarningDemo()
+  : floodWarningApi;
+
+
+const RootRedirect: React.FC = () => {
+  const { user, isAuthenticated } = useAuth();
+  return <Navigate to={isAuthenticated && user ? homePathForRole(user.role) : '/login'} replace />;
+};
+
+export const App: React.FC = () => {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <BrowserRouter>
+      <AuthProvider>
+        <RescueWarningProvider>
+        <Routes>
+          <Route path="/" element={<RootRedirect />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
 
-      <div className="ticks"></div>
+          {                    }
+          <Route
+            path="/map"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN', 'RESCUE_STAFF']}>
+                <FloodMapView />
+              </ProtectedRoute>
+            }
+          />
+          <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            <Route path="/admin/profile" element={<AdminProfile />} />
+            <Route path="/admin/users" element={<UserManagementScreen />} />
+            <Route path="/admin/flood-areas" element={<FloodAreaManagementScreen />} />
+            <Route path="/admin/flood-warnings" element={<FloodWarningManagementScreen source={warningSource} />} />
+            <Route path="/admin/safe-locations" element={<SafeLocationManagementScreen source={safeLocationApi} />} />
+            <Route path="/admin/historical-map" element={<HistoricalMapScreen />} />
+            <Route path="/admin/map" element={<Navigate to="/admin/historical-map" replace />} />
+            <Route path="/admin/sos" element={<SosMonitoringScreen />} />
+            <Route path="/admin/sos/:id" element={<SosDetailScreen />} />
+            <Route path="/admin/rescue-staff" element={<RescueStaffUiScreen />} />
+            <Route path="/admin/reports" element={<AdminReportsUiScreen />} />
+            <Route path="/admin/settings" element={<AdminSettingsUiScreen />} />
+          </Route>
+          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+          <Route element={<ProtectedRoute allowedRoles={['RESCUE_STAFF']} />}>
+            <Route path="/rescue/safe-locations" element={<RescueSafeLocations />} />
+            <Route path="/rescue/flood-warnings" element={<RescueWarnings />} />
+            <Route path="/rescue/flood-warnings/:id" element={<RescueWarnings />} />
+            <Route path="/rescue/dashboard" element={<RescueDashboard />} />
+            <Route path="/rescue/profile" element={<RescueProfile />} />
+            <Route path="/rescue/sos" element={<RescueSosList />} />
+            <Route path="/rescue/history" element={<RescueHistory />} />
+            <Route path="/rescue/sos/:id" element={<RescueSosDetail />} />
+          </Route>
+          <Route path="/rescue" element={<Navigate to="/rescue/dashboard" replace />} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        </RescueWarningProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+};
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
-}
-
-export default App
+export default App;

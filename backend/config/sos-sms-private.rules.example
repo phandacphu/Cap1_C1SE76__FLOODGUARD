@@ -1,0 +1,5 @@
+
+
+
+match /sos_sms_inbox/{id} { allow read, write: if false; }
+match /sos_submissions/{id} { allow read, write: if false; }

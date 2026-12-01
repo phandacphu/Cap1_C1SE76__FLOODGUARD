@@ -1,0 +1,255 @@
+
+package com.example.floodguard.ui.screens.profile
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.floodguard.ui.theme.StatusBarAppearance
+import com.example.floodguard.ui.components.ResidentTopBar
+
+private val Navy = Color(0xFF071521)
+private val CardNavy = Color(0xFF102638)
+private val Cyan = Color(0xFF20D7FF)
+private val Gray = Color(0xFF91A9B9)
+
+@Composable
+fun ProfileScreen(
+    fullName: String = "Chưa cập nhật",
+    email: String = "Chưa cập nhật",
+    phone: String = "Chưa cập nhật",
+
+    sosState: ProfileSosUiState = ProfileSosUiState(),
+    onRetrySos: () -> Unit = {},
+
+    onBackClick: () -> Unit = {},
+    onLogoutClick: () -> Unit = {},
+    onMenuClick: (String) -> Unit = {},
+    onSosStatusClick: (String) -> Unit = {}
+) {
+
+    StatusBarAppearance(darkIcons = false)
+
+    var selectedSetting by remember {
+        mutableStateOf<String?>(null)
+    }
+    var floodAlerts by remember { mutableStateOf(true) }
+    var sosAlerts by remember { mutableStateOf(true) }
+    var safetyAlerts by remember { mutableStateOf(true) }
+    var locationAlerts by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Navy)
+            .navigationBarsPadding()
+    ) {
+
+        ResidentTopBar(
+            title = "Hồ sơ cá nhân",
+            onBack = onBackClick
+        )
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+
+            ProfileCard {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.AccountCircle,
+                        contentDescription = "Ảnh đại diện",
+                        modifier = Modifier.size(60.dp),
+                        tint = Cyan
+                    )
+
+                    Spacer(Modifier.width(12.dp))
+
+                    Column {
+                        Text(
+                            text = fullName,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp
+                        )
+
+                        Text(
+                            text = email,
+                            color = Gray,
+                            fontSize = 12.sp
+                        )
+
+                        Text(
+                            text = "Tài khoản FLOODGUARD",
+                            color = Cyan,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            }
+
+            ProfileHeading("THÔNG TIN ĐỊNH DANH")
+
+            ProfileCard {
+                ProfileInfo("Họ và tên", fullName)
+                ProfileInfo("Email", email)
+                ProfileInfo("Số điện thoại", phone)
+            }
+
+            ProfileHeading("THÔNG TIN CỨU HỘ & NHẬT KÝ")
+
+            ResidentProfileSosHistory(
+                state = sosState,
+                onRefresh = onRetrySos,
+                onOpenDetail = onSosStatusClick
+            )
+
+            ProfileHeading("QUYỀN RIÊNG TƯ")
+
+            ProfileCard {
+                ProfileMenu(
+                    title = "Quản lý quyền riêng tư",
+                    action = "privacy",
+                    onClick = { selectedSetting = it }
+                )
+            }
+
+            ProfileHeading("HỖ TRỢ & THÔNG TIN HỆ THỐNG")
+
+            ProfileCard {
+                ProfileMenu(
+                    title = "Trung tâm trợ giúp",
+                    action = "help",
+                    onClick = { selectedSetting = it }
+                )
+
+                ProfileMenu(
+                    title = "Về FLOODGUARD",
+                    action = "about",
+                    onClick = { selectedSetting = it }
+                )
+            }
+
+            Button(
+                onClick = onLogoutClick,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF173449)
+                )
+            ) {
+                Text(
+                    text = "ĐĂNG XUẤT",
+                    color = Color.White
+                )
+            }
+        }
+    }
+
+    selectedSetting?.let { action ->
+        ProfileSettingsDialog(
+            action = action,
+            onDismiss = {
+                selectedSetting = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun ProfileCard(
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                color = CardNavy,
+                shape = RoundedCornerShape(12.dp)
+            )
+            .padding(14.dp),
+        content = content
+    )
+}
+
+@Composable
+private fun ProfileHeading(
+    title: String
+) {
+    Text(
+        text = title,
+        color = Cyan,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Bold
+    )
+}
+
+@Composable
+private fun ProfileInfo(
+    label: String,
+    value: String
+) {
+    Column(
+        modifier = Modifier.padding(vertical = 7.dp)
+    ) {
+        Text(
+            text = label,
+            color = Gray,
+            fontSize = 11.sp
+        )
+
+        Text(
+            text = value,
+            color = Color.White,
+            fontSize = 14.sp
+        )
+    }
+}
+
+@Composable
+private fun ProfileMenu(
+    title: String,
+    action: String,
+    onClick: (String) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable {
+                onClick(action)
+            }
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            color = Color.White,
+            fontSize = 13.sp
+        )
+
+        Icon(
+            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            contentDescription = null,
+            tint = Gray
+        )
+    }
+}

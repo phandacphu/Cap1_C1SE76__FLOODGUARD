@@ -1,0 +1,62 @@
+import { RescueNotificationBell } from './RescueNotificationBell';
+import { useAuth } from "../../context/AuthContext";
+import { Icon } from "../ui/Icon";
+import { formatClock, useClock } from "./useClock";
+import { Link } from "react-router-dom";
+
+interface RescueHeaderProps {
+  loading: boolean;
+  onRefresh: () => void;
+
+  updatedAt: Date | null;
+
+  waitingCount?: number;
+  syncHint?: string;
+}
+
+
+export function RescueHeader({ loading, onRefresh, waitingCount }: RescueHeaderProps) {
+  const now = useClock();
+  const { user, token } = useAuth();
+
+  return (
+    <>
+      <span className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wide text-safe">
+        <span className="h-2 w-2 rounded-full bg-safe" />
+        TRỰC TUYẾN
+      </span>
+      <span className="hidden items-center gap-2 font-mono text-sm text-muted sm:flex">
+        <Icon name="clock" className="h-4 w-4" />
+        {formatClock(now)} UTC+7
+      </span>
+
+      <div className="ml-auto flex items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={loading}
+          title="Làm mới dữ liệu"
+          aria-label="Làm mới dữ liệu"
+          className="rounded-lg border border-border p-2 text-muted transition hover:text-text disabled:opacity-60"
+        >
+          <Icon name="refresh" className={`h-5 w-5 ${loading ? "animate-spin" : ""}`} />
+        </button>
+        <RescueNotificationBell key={JSON.stringify([user?.id, token])} waitingCount={waitingCount} />
+        <div className="hidden text-right sm:block">
+          <p className="max-w-40 truncate text-sm font-semibold leading-tight">
+            {user?.fullName || user?.email || "Rescue Staff"}
+          </p>
+          <p className="font-mono text-[10px] tracking-widest text-safe">NHÂN VIÊN CỨU HỘ</p>
+        </div>
+        <Link
+          to="/rescue/profile"
+          title="Hồ sơ nhân viên cứu hộ"
+          aria-label="Mở hồ sơ nhân viên cứu hộ"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-safe/20 text-safe transition hover:bg-safe/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-safe"
+        >
+          <Icon name="user" className="h-5 w-5" />
+        </Link>
+      </div>
+    </>
+  );
+}
