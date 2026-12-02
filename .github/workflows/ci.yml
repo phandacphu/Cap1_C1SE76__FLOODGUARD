@@ -1,0 +1,179 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Run Web tests
+        run: |
+          shopt -s nullglob
+          tests=(tests/*.test.mjs tests/*.test.cjs)
+          if (( ${#tests[@]} != 26 )); then
+            echo "Expected 26 Web test files, found ${#tests[@]}."
+            exit 1
+          fi
+          node --test --test-reporter=tap "${tests[@]}"
+
+  backend-isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Verify test allowlist and run with loopback only
+        run: |
+          unit=(
+            active-flood-alerts
+            audit-log.service
+            audit-logging.service
+            auth.middleware
+            data-refresh-settings
+            flood-alert-filtering
+            flood-area.controller
+            flood-area.service
+            flood-forecast.controller
+            flood-history.controller
+            flood-history.service
+            flood-warning-notification-rule
+            flood-warning-notification-scheduler
+            flood-warning-v2.audience
+            flood-warning-v2.devices
+            flood-warning-v2.evaluation
+            flood-warning-v2.geometry
+            flood-warning-v2.latency
+            flood-warning-v2.lifecycle
+            flood-warning-v2.push
+            flood-warning-v2.scheduler
+            flood-warning-v2.worker
+            flood-warning-v2.zones
+            notification-delivery-log
+            notification-failure-policy
+            notification-transport
+            notification-trigger
+            notification.firestore-mock
+            notification.service
+            open-meteo-resilience
+            open-meteo.service
+            rbac.middleware
+            rescue-assignment.service
+            rescue-request-priority
+            rescue-route-distance
+            rescue-route-matrix
+            rescue-safe-location-matrix
+            safe-location.service
+            sos-direct-contract
+            sos-validation
+          )
+          http=(
+            accept-rescue-request
+            admin-flood-area-management
+            admin-flood-area-summary-statistics
+            admin-flood-history.integration
+            admin-safe-location-management
+            admin-sos-monitoring
+            admin-sos-summary-statistics
+            admin-user-management
+            create-sos
+            data-refresh-settings.http
+            flood-forecast.http
+            flood-history.routes
+            flood-warning-v2.http
+            get-my-sos-requests
+            get-sos-detail
+            nearby-safe-locations
+            rescue-request-filtering
+            rescue-status-history
+            safe-location-catalog-integration
+            safe-location.controller
+            sos-direct-integration
+            sos-location
+            sos-sms
+            update-rescue-status
+          )
+          if (( ${#unit[@]} != 40 || ${#http[@]} != 24 )); then
+            echo "Expected 40 unit/mock and 24 HTTP/integration files."
+            exit 1
+          fi
+          declare -A seen=()
+          tests=()
+          for name in "${unit[@]}" "${http[@]}"; do
+            file="tests/$name.test.js"
+            if [[ ! -f "$file" || -n "${seen[$file]:-}" ]]; then
+              echo "Missing or duplicate test file: $file"
+              exit 1
+            fi
+            seen[$file]=1
+            tests+=("$file")
+          done
+
+          for file in .env serviceAccountKey.json ../.env; do
+            if [[ -e "$file" || -L "$file" ]]; then
+              echo "Unexpected configuration file: $file"
+              exit 1
+            fi
+          done
+
+          empty_home="$(mktemp -d)"
+          trap 'rmdir "$empty_home"' EXIT
+          # Configure a fresh network namespace, then drop privileges and inherited environment.
+          sudo unshare --net -- bash -euo pipefail -c '
+            caller_net=$1
+            uid=$2
+            gid=$3
+            empty_home=$4
+            node=$5
+            shift 5
+            ip link set lo up
+            if [[ "$(readlink /proc/self/ns/net)" == "$caller_net" ||
+                  "$(ip -o link show | cut -d: -f2 | tr -d " ")" != lo ||
+                  -n "$(ip route show table main)" ||
+                  -n "$(ip -6 route show table main)" ]]; then
+              echo "Backend test network isolation check failed."
+              exit 1
+            fi
+            echo "Verified private network namespace with loopback only."
+            exec setpriv --reuid "$uid" --regid "$gid" --clear-groups \
+              --no-new-privs --bounding-set=-all --inh-caps=-all --ambient-caps=-all \
+              env -i HOME="$empty_home" PATH=/usr/bin:/bin CI=true \
+              JWT_SECRET=ci-isolated-test-only \
+              "$node" --test --test-reporter=tap "$@"
+          ' _ "$(readlink /proc/self/ns/net)" "$(id -u)" "$(id -g)" \
+            "$empty_home" "$(command -v node)" "${tests[@]}"
