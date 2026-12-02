@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { homePathForRole } from './api/authApi';
 import { Login } from './pages/Login';
+import { MobileDownload } from './pages/MobileDownload';
 import { Unauthorized } from './pages/Unauthorized';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminProfile } from './pages/admin/profile/AdminProfile';
@@ -50,6 +51,7 @@ export const App: React.FC = () => {
         <Routes>
           <Route path="/" element={<RootRedirect />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/mobile" element={<MobileDownload />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
 
           {                    }
