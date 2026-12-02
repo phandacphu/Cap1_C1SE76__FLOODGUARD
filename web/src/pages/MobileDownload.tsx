@@ -53,14 +53,6 @@ export function MobileDownload() {
             >
               Tải ứng dụng Android
             </a>
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-              <a href={`${releaseRoot}/tag/${releaseTag}`} className={`rounded text-water underline underline-offset-4 ${focus}`}>
-                Xem GitHub Release
-              </a>
-              <a href={`${apkUrl}.sha256`} className={`rounded text-water underline underline-offset-4 ${focus}`}>
-                Tải tệp SHA-256
-              </a>
-            </div>
           </div>
           <dl className="divide-y divide-border rounded-2xl border border-border bg-bg/70 px-5">
             {requirements.map(({ label, value }) => (
@@ -72,27 +64,17 @@ export function MobileDownload() {
           </dl>
         </section>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
-          <section aria-labelledby="install-title" className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-            <h2 id="install-title" className="text-xl font-bold">Cách cài đặt APK</h2>
-            <ol className="mt-5 list-decimal space-y-4 pl-6 marker:font-semibold marker:text-water">
-              {installSteps.map(({ title, detail }) => (
-                <li key={title} className="pl-2">
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">{detail}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <aside aria-labelledby="source-title" className="rounded-2xl border border-water/25 bg-water/5 p-6">
-            <h2 id="source-title" className="font-bold text-water">Nguồn tải chính thức</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              Chỉ tải APK từ GitHub Releases chính thức của FLOODGUARD. Bạn có thể đối chiếu mã SHA-256
-              của tệp APK với tệp kiểm tra trước khi cài đặt.
-            </p>
-          </aside>
-        </div>
+        <section aria-labelledby="install-title" className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <h2 id="install-title" className="text-xl font-bold">Cách cài đặt APK</h2>
+          <ol className="mt-5 list-decimal space-y-4 pl-6 marker:font-semibold marker:text-water">
+            {installSteps.map(({ title, detail }) => (
+              <li key={title} className="pl-2">
+                <h3 className="font-semibold">{title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{detail}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
       </main>
     </div>
   );
