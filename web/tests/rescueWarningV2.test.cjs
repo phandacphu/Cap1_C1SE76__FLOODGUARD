@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, "../src");
 const fixture = JSON.parse(
   readFileSync(path.join(root, "pages/rescue/warnings/warningFixtures.json")),
 );
-const { loader } = require("./helpers/rescue-warning-loader.cjs");
+const { loader, refreshHarness } = require("./helpers/rescue-warning-loader.cjs");
 const load = loader(),
   data = load("pages/rescue/warnings/warningData.ts");
 const clone = (value) => structuredClone(value);
@@ -64,7 +64,11 @@ function harness(file, name, initialProps, stubs = {}) {
       }
     },
   };
-  const component = loader({ ...stubs, react: hooks })(file)[name];
+  const refresh = refreshHarness(hooks);
+  const component = loader(
+    { "./dataRefreshApi": refresh.settingsApi, ...stubs, react: hooks },
+    refresh.globals,
+  )(file)[name];
   return {
     render(next = props) {
       props = next;
@@ -414,7 +418,7 @@ test("actual list handlers filter all/active/inactive with no mutation actions",
   ])
     assert.equal(text(view.result).includes(forbidden), false);
 });
-test("banner shows total active, newest, null endAt and link to all", () => {
+test("dashboard banner summarizes the newest active bulletin with null endAt and links to all", () => {
   const list = {
     data: data.parseWarningList(clone(fixture.list)),
     error: null,
@@ -431,7 +435,10 @@ test("banner shows total active, newest, null endAt and link to all", () => {
   );
   assert.match(text(view.render()), /2\s+bản tin đang bật/);
   assert.match(text(view.result), /Bản tin đang bật thứ hai/);
-  assert.match(text(view.result), /Chưa kết thúc/);
+  const latest = data.filterWarnings(list.data, "active", "")[0];
+  assert.equal(latest.endAt, null);
+  assert.ok(text(view.result).includes(latest.content));
+  assert.doesNotMatch(text(view.result), /Chưa kết thúc/);
   assert.equal(
     find(view.result, "a", "Xem đầy đủ").props.to,
     "/rescue/flood-warnings",
