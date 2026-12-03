@@ -10,12 +10,11 @@ export interface ManagedAreaSummary {
 
 export interface FloodAreaStatistics {
   total: number;
-  historicalPolygons: number;
-  radarAreas: number;
-  managed: ManagedAreaSummary;
+  flood: number;
+  lowLying: number;
 }
 
-async function fetchMapAreaCounts(): Promise<Pick<FloodAreaStatistics, "historicalPolygons" | "radarAreas">> {
+async function fetchMapAreaCounts() {
   const [history, radar] = await Promise.all([fetchHistoricalAreas(), fetchHistoricalRadar()]);
   const historicalIds = new Set(history.features.map(({ properties }) => {
     const id = properties?.id;
@@ -49,12 +48,9 @@ async function fetchManagedAreaReport(token: string): Promise<ManagedAreaSummary
   return parseManagedAreaSummary(await apiGet<unknown>("/admin/flood-areas/summary", token));
 }
 
-export function fetchFloodAreaStatistics(token: string) {
-  const managed = fetchManagedAreaReport(token);
-  const combined = Promise.all([fetchMapAreaCounts(), managed]).then(([map, admin]): FloodAreaStatistics => ({
-    ...map,
-    managed: admin,
-    total: map.historicalPolygons + map.radarAreas + admin.total,
-  }));
-  return { managed, combined };
+export async function fetchFloodAreaStatistics(token: string): Promise<FloodAreaStatistics> {
+  const [map, admin] = await Promise.all([fetchMapAreaCounts(), fetchManagedAreaReport(token)]);
+  const flood = map.historicalPolygons + admin.flood;
+  const lowLying = map.radarAreas + admin.lowLying;
+  return { total: flood + lowLying, flood, lowLying };
 }

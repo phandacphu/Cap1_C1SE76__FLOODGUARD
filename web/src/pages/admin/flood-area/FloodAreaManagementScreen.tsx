@@ -4,12 +4,11 @@ import { AppShell } from "../../../components/layout/AppShell";
 import { ADMIN_NAV } from "../../../components/layout/navConfig";
 import { ConfirmDialog } from "../../../components/ui/ConfirmDialog";
 import { useAuth } from "../../../context/AuthContext";
-import { KpiCard } from "../components/KpiCard";
 import { MockTag, Panel } from "../components/Panel";
 import { AreaFormModal } from "./components/AreaFormModal";
 import { DATA_SOURCE } from "./floodAreaService";
 import { fetchHistoricalPoints } from "./historicalMapService";
-import { fetchFloodAreaStatistics, type FloodAreaStatistics, type ManagedAreaSummary } from "./floodAreaStatistics";
+import { fetchFloodAreaStatistics, type FloodAreaStatistics } from "./floodAreaStatistics";
 import { FloodAreaTotals } from "./components/FloodAreaTotals";
 import { listHistoricalAreas, getHistoricalArea, updateHistoricalArea, deleteHistoricalArea, type HistoricalFloodArea } from "./historicalFloodAreaService";
 import { formatAreaId } from "./areaId";
@@ -46,7 +45,7 @@ type Dialog =
   | { kind: "history-delete"; area: HistoricalFloodArea }
   | null;
 
-type StatisticsLoad<T> = { key: string; data: T | null; error: string | null };
+type StatisticsLoad = { key: string; data: FloodAreaStatistics | null; error: string | null };
 
 export default function FloodAreaManagementScreen() {
   const { token } = useAuth();
@@ -60,11 +59,9 @@ export default function FloodAreaManagementScreen() {
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [historyRound, setHistoryRound] = useState(0);
-  const [systemStats, setSystemStats] = useState<StatisticsLoad<FloodAreaStatistics> | null>(null);
-  const [adminStats, setAdminStats] = useState<StatisticsLoad<ManagedAreaSummary> | null>(null);
+  const [systemStats, setSystemStats] = useState<StatisticsLoad | null>(null);
   const statisticsKey = JSON.stringify([token, revision, historyRound]);
   const systemResult = systemStats?.key === statisticsKey ? systemStats : null;
-  const adminResult = adminStats?.key === statisticsKey ? adminStats : null;
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<AreaType | "all" | "unclassified" | "history">("all");
@@ -96,21 +93,16 @@ export default function FloodAreaManagementScreen() {
   useEffect(() => {
     if (!token) return;
     let current = true;
-    const { managed, combined } = fetchFloodAreaStatistics(token);
-    function track<T>(request: Promise<T>, setResult: (result: StatisticsLoad<T>) => void) {
-      void request.then(
-        (data) => { if (current) setResult({ key: statisticsKey, data, error: null }); },
-        (cause: unknown) => {
-          if (current) setResult({
-            key: statisticsKey,
-            data: null,
-            error: cause instanceof Error ? cause.message : "Không tải được số liệu.",
-          });
-        },
-      );
-    }
-    track(managed, setAdminStats);
-    track(combined, setSystemStats);
+    void fetchFloodAreaStatistics(token).then(
+      (data) => { if (current) setSystemStats({ key: statisticsKey, data, error: null }); },
+      (cause: unknown) => {
+        if (current) setSystemStats({
+          key: statisticsKey,
+          data: null,
+          error: cause instanceof Error ? cause.message : "Không tải được số liệu.",
+        });
+      },
+    );
     return () => { current = false; };
   }, [statisticsKey, token]);
 
@@ -152,7 +144,6 @@ export default function FloodAreaManagementScreen() {
   }, [historicalAreas, search, typeFilter]);
 
   const totalRows = filteredAreas.length + filteredHistory.length;
-  const kpi = (count: number | undefined) => count?.toLocaleString("vi-VN") ?? "—";
 
   const closeDialog = () => {
     if (busy) return;
@@ -315,18 +306,6 @@ export default function FloodAreaManagementScreen() {
           {!systemResult && <p role="status" className="text-sm text-muted">Đang tải thống kê toàn hệ thống…</p>}
           {systemResult?.error && <p role="alert" className={BANNER_WARN}>Không tải đủ thống kê toàn hệ thống: {systemResult.error}</p>}
           <FloodAreaTotals data={systemResult?.data ?? null} />
-        </section>
-        <section className="space-y-3" aria-labelledby="admin-area-stats">
-          <h2 id="admin-area-stats" className="text-lg font-semibold">Thống kê vùng Admin</h2>
-          <p className="text-sm text-muted">Phân loại theo dữ liệu vùng Admin, không gồm lớp lịch sử và radar.</p>
-          {!adminResult && <p role="status" className="text-sm text-muted">Đang tải thống kê vùng Admin…</p>}
-          {adminResult?.error && <p role="alert" className={BANNER_WARN}>Không tải được thống kê vùng Admin: {adminResult.error}</p>}
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <KpiCard label="Tổng vùng Admin" icon="flood" tone="water" value={kpi(adminResult?.data?.total)} />
-            <KpiCard label="Vùng ngập Admin" icon="flood" tone="water" value={kpi(adminResult?.data?.flood)} />
-            <KpiCard label="Vùng trũng Admin" icon="flood" tone="water" value={kpi(adminResult?.data?.lowLying)} />
-            <KpiCard label="Chưa phân loại" icon="alert" tone="warn" value={kpi(adminResult?.data?.unclassified)} />
-          </div>
         </section>
         {list.some((a) => a.areaType === null) && (
           <div role="note" className={BANNER_WARN}>

@@ -22,7 +22,7 @@ function statistics({ history = [], radar = [], managed = summary(0, 0, 0) } = {
       fetchHistoricalRadar: async () => ({ features: await radar }),
     },
   })('pages/admin/flood-area/floodAreaStatistics.ts');
-  return { ...fetchFloodAreaStatistics('test-token'), requests };
+  return { result: fetchFloodAreaStatistics('test-token'), requests };
 }
 
 test('SOS summary uses server from/to while warning summary has no date query', () => {
@@ -41,18 +41,18 @@ test('V2 schema validates global counts without converting errors to zero', () =
 });
 
 test('both screens use the same area request and total cards independent of SOS range', () => {
-  assert.match(screen, /fetchFloodAreaStatistics\(token\)\.combined/);
+  assert.match(screen, /const areaRequest = fetchFloodAreaStatistics\(token\)/);
   assert.match(screen, /<FloodAreaTotals data=\{areas\.data\}/);
   assert.match(management, /fetchFloodAreaStatistics\(token\)/);
   assert.match(management, /<FloodAreaTotals data=\{systemResult\?\.data \?\? null\}/);
   assert.match(management, /onClick=\{\(\) => \{ refresh\(\); refreshHistory\(\); \}\}/);
   assert.match(management, /JSON\.stringify\(\[token, revision, historyRound\]\)/);
-  assert.match(totals, /label="Vùng phân tích radar"/);
-  assert.doesNotMatch(totals, /label="Vùng trũng"/);
-  assert.match(totals, /\?\? "—"/);
+  assert.doesNotMatch(management, /Thống kê vùng Admin|admin-area-stats/);
+  assert.match(totals, /Tổng vùng không bao gồm vùng Admin chưa phân loại/);
+  assert.match(screen, /if \(allowed\(\)\) setAreas\(\{ data: null, loading: false, error: failed\(cause\), stale: false \}\)/);
 });
 
-test('area summary includes unclassified Admin records and deduplicates each map source', async () => {
+test('area statistics deduplicate map records, add Admin records by type and exclude unclassified', async () => {
   const historical = { properties: { id: 'test-history' } };
   const geometry = { type: 'Polygon', coordinates: [[[1, 1], [2, 1], [1, 2], [1, 1]]] };
   const result = statistics({
@@ -60,14 +60,23 @@ test('area summary includes unclassified Admin records and deduplicates each map
     radar: [{ geometry }, { geometry, properties: { name: 'Duplicate' } }],
     managed: summary(1, 2, 3),
   });
-  const [managed, combined] = await Promise.all([result.managed, result.combined]);
+  const combined = await result.result;
   assert.deepEqual(result.requests, [['/admin/flood-areas/summary', 'test-token']]);
-  assert.equal(combined.managed, managed);
-  assert.deepEqual({ ...managed }, { total: 6, flood: 1, lowLying: 2, unclassified: 3 });
-  assert.deepEqual({ ...combined, managed: { ...managed } }, {
-    total: 8, historicalPolygons: 1, radarAreas: 1,
-    managed: { total: 6, flood: 1, lowLying: 2, unclassified: 3 },
-  });
+  assert.deepEqual({ ...combined }, { total: 5, flood: 2, lowLying: 3 });
+});
+
+test('the shared summary renders exactly three cards and distinguishes zero from unavailable', () => {
+  const { FloodAreaTotals } = loader({
+    '../../components/KpiCard': { KpiCard: 'test-kpi' },
+  })('pages/admin/flood-area/components/FloodAreaTotals.tsx');
+  const cards = (data) => Array.from(FloodAreaTotals({ data }).props.children[1].props.children,
+    ({ props }) => [props.label, props.value]);
+  assert.deepEqual(cards({ total: 5, flood: 2, lowLying: 3 }),
+    [['Tổng vùng', '5'], ['Vùng ngập', '2'], ['Vùng trũng', '3']]);
+  assert.deepEqual(cards({ total: 0, flood: 0, lowLying: 0 }),
+    [['Tổng vùng', '0'], ['Vùng ngập', '0'], ['Vùng trũng', '0']]);
+  assert.deepEqual(cards(null),
+    [['Tổng vùng', '—'], ['Vùng ngập', '—'], ['Vùng trũng', '—']]);
 });
 
 test('report removes stale data on range change and blocks late responses and access denial', () => {
@@ -78,22 +87,17 @@ test('report removes stale data on range change and blocks late responses and ac
 });
 
 test('empty Admin list can coexist with historical records', async () => {
-  const { combined } = statistics({ history: [{ properties: { id: 'test-history' } }] });
-  const result = await combined;
-  assert.equal(result.managed.total, 0);
-  assert.equal(result.historicalPolygons, 1);
-  assert.equal(result.total, 1);
+  const { result } = statistics({ history: [{ properties: { id: 'test-history' } }] });
+  assert.deepEqual({ ...await result }, { total: 1, flood: 1, lowLying: 0 });
 });
 
-test('a failed map layer leaves Admin counts available, while missing Admin counts reject the total', async () => {
+test('a failed map layer or missing Admin counts rejects the total', async () => {
   const unavailable = statistics({ radar: Promise.reject(new Error('Radar unavailable')) });
-  await assert.rejects(unavailable.combined, /Radar unavailable/);
-  assert.equal((await unavailable.managed).total, 0);
+  await assert.rejects(unavailable.result, /Radar unavailable/);
   const missing = statistics({ managed: { total: 0, byAreaType: { flood: 0, low_lying: 0 } } });
-  await assert.rejects(missing.combined, /không khớp/);
-  await assert.rejects(missing.managed, /không khớp/);
+  await assert.rejects(missing.result, /không khớp/);
   const invalidHistory = statistics({ history: [{ properties: {} }] });
-  await assert.rejects(invalidHistory.combined, /thiếu mã định danh/);
+  await assert.rejects(invalidHistory.result, /thiếu mã định danh/);
 });
 
 test('safe location counts derive only from authenticated Admin catalogue and known type labels', () => {
