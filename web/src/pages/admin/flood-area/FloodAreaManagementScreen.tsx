@@ -139,7 +139,7 @@ export default function FloodAreaManagementScreen() {
     const q = search.trim().toLowerCase();
     return (historicalAreas ?? []).filter((area) =>
       (q === "" || area.name.toLowerCase().includes(q) || area.id.toLowerCase().includes(q)) &&
-      (typeFilter === "all" || typeFilter === "history")
+      (typeFilter === "all" || typeFilter === "flood" || typeFilter === "history")
     );
   }, [historicalAreas, search, typeFilter]);
 

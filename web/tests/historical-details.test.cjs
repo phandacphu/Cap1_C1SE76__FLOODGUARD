@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
+const { loader } = require('./helpers/rescue-warning-loader.cjs');
 const api = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/pages/map/historicalDetails.ts'),'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -12,6 +13,84 @@ const point = (id='HIST-TEST', description='Mô tả Admin') => ({ type:'Feature
 const polygon = (id='HIST-TEST') => ({ ...point(id), geometry:{type:'Polygon',coordinates:[[[108,16],[109,16],[109,17],[108,16]]]} });
 const collection = features => ({type:'FeatureCollection',features});
 const fields = feature => Object.fromEntries(api.historicalDetails(feature,new Map()));
+
+test('Admin region filters include history in Flood without changing the other filters or search', async () => {
+  const referencePoint = { latitude: 16, longitude: 108 };
+  const areas = [
+    ['ADMIN-FLOOD-01', 'Đông Admin', 'flood'],
+    ['ADMIN-FLOOD-02', 'Tây Admin', 'flood'],
+    ['ADMIN-LOW-01', 'Vùng trũng Admin', 'low_lying'],
+    ['ADMIN-OTHER-01', 'Vùng chưa phân loại', null],
+  ].map(([id, name, areaType]) => ({ id, name, areaType, source: 'TEST', geometry: { points: [referencePoint] } }));
+  const history = [
+    ['HIST-01', 'Đông lịch sử'],
+    ['HIST-02', 'Tây lịch sử'],
+    ['HIST-03', 'Nam lịch sử'],
+  ].map(([id, name]) => ({ id, name, referencePoint }));
+  const state = [];
+  const effects = [];
+  let cursor = 0;
+  const Screen = loader({
+    react: {
+      useState(initial) {
+        const index = cursor++;
+        if (!(index in state)) state[index] = initial;
+        return [state[index], value => { state[index] = value; }];
+      },
+      useMemo: compute => compute(),
+      useEffect: effect => effects.push(effect),
+    },
+    '../../../components/layout/AdminHeader': { AdminHeader: 'AdminHeader' },
+    '../../../components/layout/AppShell': { AppShell: 'AppShell' },
+    '../../../components/ui/ConfirmDialog': { ConfirmDialog: 'ConfirmDialog' },
+    '../../../context/AuthContext': { useAuth: () => ({ token: 'test-token' }) },
+    './components/AreaFormModal': { AreaFormModal: 'AreaFormModal' },
+    './historicalMapService': { fetchHistoricalPoints: async () => ({ features: [] }) },
+    './historicalFloodAreaService': { listHistoricalAreas: async () => history },
+    './floodAreaStatistics': { fetchFloodAreaStatistics: async () => ({ total: 0, flood: 0, lowLying: 0 }) },
+    './useFloodAreas': { useFloodAreas: () => ({ areas, loading: false, error: null, revision: 0 }) },
+  })('pages/admin/flood-area/FloodAreaManagementScreen.tsx').default;
+
+  const render = () => { cursor = 0; return Screen(); };
+  const nodes = (node, predicate) => {
+    if (Array.isArray(node)) return node.flatMap(child => nodes(child, predicate));
+    if (!node?.props) return [];
+    return [...(predicate(node) ? [node] : []), ...nodes(node.props.children, predicate)];
+  };
+  render();
+  effects.splice(0).forEach(effect => effect());
+  await new Promise(resolve => setImmediate(resolve));
+
+  const control = label => nodes(render(), node => node.props['aria-label'] === label)[0];
+  const select = value => control('Lọc theo loại vùng').props.onChange({ target: { value } });
+  const search = value => control('Tìm vùng ngập').props.onChange({ target: { value } });
+  const rows = () => nodes(render(), node => node.type === 'tr' && node.key !== null).map(node => node.key);
+  const adminFlood = ['area-ADMIN-FLOOD-01', 'area-ADMIN-FLOOD-02'];
+  const adminLow = ['area-ADMIN-LOW-01'];
+  const historic = ['hist-HIST-01', 'hist-HIST-02', 'hist-HIST-03'];
+
+  assert.deepEqual(nodes(control('Lọc theo loại vùng'), node => node.type === 'option')
+    .map(node => [node.props.value, node.props.children]), [
+    ['all', 'Tất cả'], ['flood', 'Vùng ngập'], ['low_lying', 'Vùng trũng'], ['history', 'Vùng ngập lịch sử'],
+  ]);
+  for (const [filter, expected] of [
+    ['all', [...adminFlood, ...adminLow, 'area-ADMIN-OTHER-01', ...historic]],
+    ['flood', [...adminFlood, ...historic]],
+    ['low_lying', adminLow],
+    ['history', historic],
+  ]) {
+    select(filter);
+    assert.deepEqual(rows(), expected, filter);
+  }
+  select('flood');
+  search('đông');
+  assert.deepEqual(rows(), ['area-ADMIN-FLOOD-01', 'hist-HIST-01']);
+  search('hist-02');
+  assert.deepEqual(rows(), ['hist-HIST-02']);
+  select('history');
+  search('admin-flood-01');
+  assert.deepEqual(rows(), []);
+});
 
 test('HIST popup preserves metadata and uses fallback only for missing or blank description', () => {
   const data=fields(point());
