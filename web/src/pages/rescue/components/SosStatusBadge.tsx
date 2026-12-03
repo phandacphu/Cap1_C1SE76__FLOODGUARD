@@ -13,7 +13,7 @@ interface Props {
   status: SosStatus;
 }
 
-/** Request status pill. */
+
 export function SosStatusBadge({ status }: Props) {
   return (
     <span

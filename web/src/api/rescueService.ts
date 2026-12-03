@@ -6,6 +6,7 @@ const RAW_API_URL =
   'https://floodguard-backend-demo.onrender.com/api/';
 const API_BASE = RAW_API_URL.replace(/\/+$/, '');
 const TIMEOUT_MS = 70_000;
+export const SOS_COMPLETION_NOTE_LIMIT = 200;
 
 export class RescueApiError extends Error {
   status: number;
@@ -89,7 +90,9 @@ export const rescueService = {
   },
   async completeRequest(id: string, note: string) {
     const trimmed = note.trim();
-    if (trimmed.length > 200) throw new RescueApiError('Ghi chú tối đa 200 đơn vị UTF-16 sau khi bỏ khoảng trắng đầu/cuối.', 400);
+    if (trimmed.length > SOS_COMPLETION_NOTE_LIMIT) {
+      throw new RescueApiError(`Ghi chú vượt quá giới hạn ${SOS_COMPLETION_NOTE_LIMIT}.`, 400);
+    }
     const data = await request('/rescue-requests/' + encodeURIComponent(id) + '/status', {
       method: 'PATCH',
       body: JSON.stringify({ status: 'assisted', note: trimmed || null }),

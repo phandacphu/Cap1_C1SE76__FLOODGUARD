@@ -85,6 +85,7 @@ export const App: React.FC = () => {
             <Route path="/rescue/profile" element={<RescueProfile />} />
             <Route path="/rescue/sos" element={<RescueSosList />} />
             <Route path="/rescue/history" element={<RescueHistory />} />
+            <Route path="/rescue/history/:id" element={<RescueSosDetail fromHistory />} />
             <Route path="/rescue/sos/:id" element={<RescueSosDetail />} />
           </Route>
           <Route path="/rescue" element={<Navigate to="/rescue/dashboard" replace />} />

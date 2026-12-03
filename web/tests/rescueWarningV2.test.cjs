@@ -459,7 +459,7 @@ test("feedback distinguishes first error, stale refresh and retry", () => {
   assert.equal(text(tree).includes("Đang hiển thị dữ liệu"), false);
 });
 
-test("detail loads selected ID, refreshes without false fallback, and marks inactive map as current", async () => {
+test("detail loads the selected bulletin, refreshes, and leaves the shared map on the list page", async () => {
   let current = clone(fixture.list.data.floodAlerts[0]);
   const selected = [],
     source = {
@@ -489,10 +489,8 @@ test("detail loads selected ID, refreshes without false fallback, and marks inac
   view.render();
   await tick();
   assert.match(text(view.render()), /Chưa kết thúc/);
-  assert.equal(
-    find(view.result, "a", "Xem vùng trên bản đồ").props.to,
-    `/map?warning=${encodeURIComponent(current.id)}`,
-  );
+  assert.doesNotMatch(text(view.result), /Xem vùng trên bản đồ/);
+  assert.match(text(view.result), /Bản đồ chung nằm ở trang danh sách/);
   current = { ...current, status: "inactive", endAt: "2026-11-22T03:00:00Z" };
   view.render({ id: current.id, refreshKey: 1 });
   await tick();

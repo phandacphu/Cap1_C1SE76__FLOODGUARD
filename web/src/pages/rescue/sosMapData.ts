@@ -17,8 +17,8 @@ export function groupMapLocations(items: DirectSosRequest[]) {
   const groups = new Map<string, { latitude: number; longitude: number; items: DirectSosRequest[] }>();
   items.filter(hasMapLocation).forEach(item => {
     const { latitude, longitude } = item.location!;
-    const key = JSON.stringify([latitude, longitude]);
-    const group = groups.get(key);
+      const key = JSON.stringify([latitude, longitude]);
+      const group = groups.get(key);
     if (group) group.items.push(item);
     else groups.set(key, { latitude, longitude, items: [item] });
   });

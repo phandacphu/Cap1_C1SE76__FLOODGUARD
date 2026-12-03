@@ -41,8 +41,7 @@
   letter-spacing: 0.16em;
   font-weight: 700;
 }
-.rw-page button,
-.rw-primary {
+.rw-page button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -419,11 +418,6 @@
   color: #a7d9e8;
   font-size: 0.88rem;
 }
-.rw-primary {
-  background: #124957;
-  border-color: #26758a;
-  color: #a5f3fc;
-}
 .rw-footer {
   margin-top: 30px;
   border-top: 1px solid #26344a;
@@ -551,19 +545,15 @@
 .rw-map-preview .rw-panel-heading { align-items: flex-start; }
 .rw-map-preview .rw-panel-heading > svg { flex-shrink: 0; margin-top: 4px; color: #67e8f9; }
 .rw-embedded-map { padding: 16px; }
-.rw-embedded-actions {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
-}
-.rw-embedded-actions button, .rw-open-full-map { font-size: .78rem; }
-.rw-open-full-map { color: #67e8f9; font-weight: 600; text-decoration: none; }
-.rw-open-full-map:hover { text-decoration: underline; }
 .rw-embedded-map > .space-y-4 { padding-bottom: 0; }
 .rw-embedded-map .floodguard-map { min-width: 0; }
 .rw-embedded-map .leaflet-control-zoom a { color: #182334; }
 .rw-embedded-map .leaflet-control-attribution a { color: #0369a1; }
 .rw-embedded-map .leaflet-popup-content { color: #0f172a; }
 .rw-map-preview > .rw-map-note { margin: 0; padding: 0 16px 18px; line-height: 1.65; }
+@media (min-width: 1101px) and (min-height: 680px) {
+  .rw-map-aside { position: sticky; top: 84px; }
+}
 @media (max-width: 1100px) {
   .rw-layout:has(.rw-map-aside) { grid-template-columns: minmax(0, 1fr); }
 }

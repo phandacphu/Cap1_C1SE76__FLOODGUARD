@@ -29,3 +29,8 @@ export const sosCode = (id: string) => 'SOS-' + id.slice(0, 8).toUpperCase();
 export function sourceLabel(source: unknown): string {
   return source === 'sms' ? 'Qua SMS' : source === 'api' ? 'Qua ứng dụng' : 'Không rõ nguồn';
 }
+
+export function actorLabel(id: string | null, user?: { id: string; fullName?: string | null } | null): string {
+  if (!id) return MISSING;
+  return id === user?.id ? user.fullName?.trim() || id : id;
+}

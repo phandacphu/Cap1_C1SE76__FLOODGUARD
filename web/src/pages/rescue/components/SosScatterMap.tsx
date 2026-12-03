@@ -16,10 +16,7 @@ interface Props {
   requests: RescueRequest[];
 }
 
-/**
- * Schematic plot of the open SOS positions (latitude/longitude only).
- * The real Google Map replaces this frame in CCF-105.
- */
+
 export function SosScatterMap({ requests }: Props) {
   const open = requests.filter((r) => isOpen(r.status));
 

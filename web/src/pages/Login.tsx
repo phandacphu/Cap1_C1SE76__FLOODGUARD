@@ -9,7 +9,7 @@ import {
   isWebRole,
   loginRequest,
 } from '../api/authApi'
-import logo from '../assets/floodguard-logo.png'
+import logo from '../assets/floodguard-logo.webp'
 
 /**
  * CCF-38: UI khớp Figma frame "Đăng nhập - FLOODGUARD".

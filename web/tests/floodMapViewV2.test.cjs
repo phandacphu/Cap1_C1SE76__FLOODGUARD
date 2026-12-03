@@ -12,7 +12,7 @@ const tick = () => new Promise(r=>setImmediate(r));
 // Mount the actual exported map wrapper and its actual child component/hooks.
 // Only browser/Leaflet surfaces and the existing historical hook are replaced;
 // warning HTTP adapter, parser, resource hook and area service are real modules.
-function mount(fetchActive, embedded = true, role = 'RESCUE_STAFF') {
+function mount(fetchActive, embedded = true, role = 'RESCUE_STAFF', areas = [area]) {
  let session={token:'TOKEN-A',user:{id:'RESCUE-A',role}}, slots=[], cursor=0, effects=[], tree, key;
  const calls=[],maps=[],popups=[];
  const equal=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]));
@@ -26,15 +26,15 @@ function mount(fetchActive, embedded = true, role = 'RESCUE_STAFF') {
  };
  const leaflet={
   divIcon(options){return options;},
-  map(){const map={layers:[],removed:false,createPane(){return {style:{}}},closePopup(){},invalidateSize(){},fitBounds(){},
+  map(){const map={layers:[],removed:false,createPane(){return {style:{}}},closePopup(){},invalidateSize(){},fitBounds(){},on(){},
     remove(){this.removed=true},removeLayer(){}};maps.push(map);return map;},
-  layerGroup(){const group={layers:[],clearLayers(){this.layers=[]},addLayer(layer){this.layers.push(layer)},addTo(){return group}};return group;},
+  featureGroup(){const group={layers:[],clearLayers(){this.layers=[]},addLayer(layer){this.layers.push(layer)},addTo(){return group}};return group;},
   polygon(points,options){return {points,options,bindPopup(html){popups.push(html);return this},on(){return this}};},
  };
  leaflet.default=leaflet;
  const fetcher=async(url,init={})=>{
   calls.push({url,init});
-  if(url.endsWith('/flood-areas'))return response({success:true,data:{floodAreas:[area]}});
+  if(url.endsWith('/flood-areas'))return response({success:true,data:{floodAreas:areas}});
   if(url.endsWith('/flood-alerts/active'))return fetchActive(url,init);
   throw new Error('Unexpected network request: '+url);
  };
@@ -88,6 +88,16 @@ for(const embedded of [true,false]) test(`actual ${embedded?'embedded':'full'} m
   assert(!popup.includes('Mức độ:'));
  }
  h.unmount();
+});
+test('Rescue map defaults to visible layers and explains missing published data after a successful read', async t => {
+ const h=mount(async()=>response(list()),false,'RESCUE_STAFF',[]);
+ t.after(()=>h.unmount());
+ h.render();
+ assert.doesNotMatch(h.text,/Chưa có dữ liệu vùng ngập/);
+ await h.settle();
+ assert.match(h.text,/Chưa có dữ liệu vùng ngập và vùng trũng được công bố/);
+ h.toggle();
+ assert.doesNotMatch(h.text,/Chưa có dữ liệu vùng ngập/);
 });
 for(const status of [401,403]) test(`actual map clears prior bulletin content on ${status} and recovers on refresh`,async(t)=>{
  let fail=false;const raw=list();raw.data.floodAlerts=raw.data.floodAlerts.filter(x=>x.status==='active');

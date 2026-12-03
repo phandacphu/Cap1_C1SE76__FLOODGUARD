@@ -76,7 +76,7 @@ test('history uses existing rescued endpoint only, defaults table, preserves mis
   assert.equal(query.from, undefined);
   assert.match(html, /Số người trong yêu cầu: 0/);
   assert.match(html, /Chưa có tọa độ hợp lệ/);
-  assert.match(html, /TEST-%3Cscript%3E\?from=history/);
+  assert.match(html, /\/rescue\/history\/TEST-%3Cscript%3E/);
   assert.match(html, /&lt;img/);
   assert.doesNotMatch(html, /<img src=x/);
 });

@@ -1,29 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet';
 import { Link } from 'react-router-dom';
+import { latLngBounds } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import '../../map/floodMap.css';
 import type { DirectSosRequest } from '../../../types/rescueDirect';
 import { sosCode, sourceLabel, timeLabel } from '../sosDirect';
+import { hasMapLocation } from '../sosMapData';
 
-function MapControls({ focus }: { focus: [number, number] }) {
+function MapControls({ focus, points, detail }: { focus: [number, number]; points: [number, number][]; detail: boolean }) {
   const map = useMap();
+  const fitted = useRef(false);
   useEffect(() => {
     const observer = new ResizeObserver(() => map.invalidateSize());
     observer.observe(map.getContainer());
     map.invalidateSize();
     return () => observer.disconnect();
   }, [map]);
+  useEffect(() => {
+    if (detail || fitted.current || !points.length) return;
+    fitted.current = true;
+    map.fitBounds(latLngBounds(points), { padding: [28, 28], maxZoom: 15, animate: false });
+  }, [detail, map, points]);
   return (
-    <button type="button" onClick={() => map.setView(focus, 15)}
+    <button type="button" onClick={() => {
+      if (detail) map.setView(focus, 15);
+      else map.fitBounds(latLngBounds(points), { padding: [28, 28], maxZoom: 15 });
+    }}
       className="absolute bottom-8 left-3 z-[1000] rounded bg-slate-950 px-3 py-2 text-xs text-white">
-      Đưa về vị trí SOS
+      {detail ? 'Đưa về vị trí SOS' : 'Xem toàn bộ SOS'}
     </button>
   );
 }
 
 export function DirectSosMap({ items, detail = false }: { items: DirectSosRequest[] | null; detail?: boolean }) {
-  const located = (items ?? []).filter(item => item.location !== null);
+  const located = (items ?? []).filter(hasMapLocation);
   const key = (import.meta.env.VITE_MAPTILER_KEY ?? '').trim();
   const [tileError, setTileError] = useState(false);
   const [tileRound, setTileRound] = useState(0);
@@ -54,15 +65,19 @@ export function DirectSosMap({ items, detail = false }: { items: DirectSosReques
               <Popup>
                 <strong>{sosCode(item.id)}</strong>
                 <p>{sourceLabel(item.source)}</p>
-                <p>Backend nhận vị trí lúc: {timeLabel(item.locationReceivedAt)}</p>
+                <p>Hệ thống nhận vị trí lúc: {timeLabel(item.locationReceivedAt)}</p>
                 <Link to={`/rescue/sos/${encodeURIComponent(item.id)}`}>Xem chi tiết</Link>
               </Popup>
             </CircleMarker>
           ))}
-          {located.length > 0 && <MapControls focus={focus} />}
+          {located.length > 0 && <MapControls focus={focus} detail={detail}
+            points={located.map(item => [item.location!.latitude, item.location!.longitude])} />}
         </MapContainer>
       </div>
       {detail && located.length === 0 && <p className="text-sm text-muted">Chưa có thông tin vị trí hợp lệ.</p>}
+      {!detail && items && items.length > located.length && (
+        <p className="text-sm text-muted">{items.length - located.length} SOS chưa có vị trí hợp lệ để hiển thị trên bản đồ.</p>
+      )}
     </div>
   );
 }

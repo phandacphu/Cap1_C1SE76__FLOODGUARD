@@ -1,28 +1,32 @@
 import { useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { RescueLayout } from '../../components/layout/RescueLayout';
 import { useAuth } from '../../context/AuthContext';
-import { confirmRescued, RescueApiError } from '../../api/rescueService';
+import { confirmRescued, RescueApiError, SOS_COMPLETION_NOTE_LIMIT } from '../../api/rescueService';
 import { applySosCompletion } from './sosDetailData';
 import { DirectSosFeedback } from './components/DirectSosFeedback';
 import { DirectSosFacts } from './components/DirectSosFacts';
 import { DirectSosMap } from './components/DirectSosMap';
-import { MISSING, STATE_LABEL, sosCode, timeLabel } from './sosDirect';
+import { actorLabel, MISSING, STATE_LABEL, sosCode, timeLabel } from './sosDirect';
 import { useRescueDetail } from './useRescueDetail';
 
-export function RescueSosDetail() {
+export function RescueSosDetail({ fromHistory = false }: { fromHistory?: boolean } = {}) {
   const { id } = useParams<{ id: string }>();
+  const [query] = useSearchParams();
   const { token } = useAuth();
-  // Reset completion/note state on navigation and authentication changes.
-  return <SosDetail key={JSON.stringify([id, token])} id={id} />;
+
+  if (id && !fromHistory && query.get('from') === 'history') {
+    return <Navigate to={`/rescue/history/${encodeURIComponent(id)}`} replace />;
+  }
+  return <SosDetail key={JSON.stringify([id, token])} id={id} fromHistory={fromHistory} />;
 }
 
-function SosDetail({ id }: { id: string | undefined }) {
-  const [query] = useSearchParams();
-  const fromHistory = query.get('from') === 'history';
+function SosDetail({ id, fromHistory }: { id: string | undefined; fromHistory: boolean }) {
   const result = useRescueDetail(id);
   const { user } = useAuth();
   const [note, setNote] = useState('');
+  const noteLength = note.trim().length;
+  const noteTooLong = noteLength > SOS_COMPLETION_NOTE_LIMIT;
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
 
@@ -40,7 +44,7 @@ function SosDetail({ id }: { id: string | undefined }) {
     (!needsRefresh || reconciledByRefresh);
 
   const complete = async () => {
-    if (!id || !canComplete || locked.current || note.trim().length > 200) return;
+    if (!id || !canComplete || locked.current || noteTooLong) return;
     if (!window.confirm('Bạn xác nhận đã hoàn tất cứu hộ cho yêu cầu này?')) return;
     locked.current = true;
     setBusy(true);
@@ -99,17 +103,20 @@ function SosDetail({ id }: { id: string | undefined }) {
                   </a>
                 )}
                 {item.state === 'rescued' && <div className="rounded border border-safe p-4">
-                  <p>Người xác nhận: {item.completedBy ?? MISSING}</p>
+                  <p>Người xác nhận: {actorLabel(item.completedBy, user)}</p>
                   <p>Hoàn tất lúc: {timeLabel(item.completedAt)}</p>
                   <Link to="/rescue/sos?state=rescued" className="mt-2 inline-block text-water underline">Xem nhóm Đã cứu</Link>
                 </div>}
                 {item.state === 'active' && <div className="space-y-3 rounded-xl border border-border bg-card p-4">
                   <label className="block text-sm">Ghi chú hoàn tất (không bắt buộc)
                     <textarea value={note} disabled={busy} onChange={event => setNote(event.target.value)}
+                      aria-describedby="sos-note-length" aria-invalid={noteTooLong}
                       className="mt-2 block w-full rounded border border-border bg-bg p-2" rows={3} />
                   </label>
-                  <p className={`text-xs ${note.trim().length > 200 ? 'text-red-300' : 'text-muted'}`}>{note.trim().length}/200 đơn vị UTF-16 sau khi trim</p>
-                  <button type="button" onClick={() => void complete()} disabled={!canComplete || busy || note.trim().length > 200}
+                  <p id="sos-note-length" className={`text-xs ${noteTooLong ? 'text-red-300' : 'text-muted'}`}>
+                    Độ dài ghi chú: {noteLength}/{SOS_COMPLETION_NOTE_LIMIT}. Bỏ qua khoảng trắng ở đầu và cuối. Emoji có thể chiếm nhiều đơn vị.
+                  </p>
+                  <button type="button" onClick={() => void complete()} disabled={!canComplete || busy || noteTooLong}
                     className="rounded bg-safe px-4 py-2 font-semibold text-slate-950 disabled:opacity-40">
                     {busy ? 'Đang xác nhận…' : 'Xác nhận đã cứu'}
                   </button>
@@ -123,8 +130,9 @@ function SosDetail({ id }: { id: string | undefined }) {
               {events?.length === 0 && <p className="text-muted">Chưa có sự kiện lịch sử được cung cấp.</p>}
               <ol className="space-y-3">{events?.map(event => <li key={event.id} className="border-l-2 border-water pl-3 text-sm">
                 <strong>{event.newStatus ? eventLabel[event.newStatus] ?? event.newStatus : MISSING}</strong>
-                <p>{timeLabel(event.changedAt)} · Người ghi nhận: {event.changedBy ?? MISSING}</p>
-                <p className="whitespace-pre-wrap">{event.note ?? MISSING}</p>
+                <p>{timeLabel(event.changedAt)} · Người ghi nhận: {actorLabel(event.changedBy, user)}</p>
+                <p className="whitespace-pre-wrap">{event.newStatus === 'submitted' && event.note === 'SOS request submitted'
+                  ? 'Yêu cầu SOS đã được gửi.' : event.note ?? MISSING}</p>
               </li>)}</ol>
             </section>
           </>

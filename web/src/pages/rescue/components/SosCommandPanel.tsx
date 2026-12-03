@@ -3,7 +3,7 @@ import type { RescueRequest } from "../../../types/rescue";
 
 interface Props {
   request: RescueRequest;
-  /** True when this rescuer may move the request forward (assigned to them or unknown). */
+  
   canProgress: boolean;
   busy: boolean;
   onAccept: () => Promise<boolean>;
