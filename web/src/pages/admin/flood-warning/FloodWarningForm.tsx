@@ -23,7 +23,7 @@ export function FloodWarningForm({ warning, initial, busy, locked, error, onClos
   };
   return <dialog ref={dialog} className="m-auto max-h-[90dvh] w-[min(94vw,44rem)] overflow-y-auto rounded-2xl border border-border bg-card p-0 text-text backdrop:bg-black/70"
     onCancel={(e) => { e.preventDefault(); if (!busy) onClose(); }} aria-labelledby="warning-dialog-title">
-    <div className="border-b border-border p-5"><p className="text-xs tracking-widest text-water">CẢNH BÁO V2</p>
+    <div className="border-b border-border p-5"><p className="text-xs tracking-widest text-water">CẢNH BÁO LŨ</p>
       <h2 id="warning-dialog-title" className="mt-1 text-xl font-bold">{warning ? "Chỉnh sửa bản tin đang bật" : "Tạo bản tin cảnh báo"}</h2></div>
     <form className="space-y-4 p-5" onSubmit={submit}>
       <fieldset disabled={busy || locked || confirmed} className="space-y-4 disabled:opacity-70">

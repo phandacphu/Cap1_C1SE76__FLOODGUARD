@@ -71,7 +71,7 @@ const date = (v: unknown): v is string =>
 const nullableText = (v: unknown) => v === null || typeof v === "string";
 function invalid(): never {
   throw new WarningReadError(
-    "Dữ liệu không đúng contract V2. Không thể xem là danh sách trống.",
+    "Dữ liệu cảnh báo không đúng định dạng. Không thể xác nhận danh sách trống.",
   );
 }
 function envelope(v: unknown): Record<string, unknown> {

@@ -34,7 +34,7 @@ function describe(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 401) return "Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại.";
     if (error.status === 403) return "Bạn không có quyền quản lý cảnh báo.";
-    if (error.status === 404) return "Không tìm thấy bản tin V2 này.";
+    if (error.status === 404) return "Không tìm thấy bản tin cảnh báo này.";
     return error.message;
   }
   return "Không thể cập nhật dữ liệu. Vui lòng thử lại sau.";
@@ -321,19 +321,19 @@ export default function FloodWarningManagementScreen({ source }: { source: Warni
       {notice && <p role="status" className="rounded-lg border border-water/30 bg-water/10 p-3 text-sm">{notice}</p>}
       {error && <section role="alert" className="rounded-lg border border-sos/35 bg-sos/10 p-4 text-sm"><strong>{rows ? "Chưa thể cập nhật — đang giữ dữ liệu lần đọc trước" : "Không tải được dữ liệu"}</strong><p>{error}</p>
         {authError ? <button className={button} onClick={() => { guard.current.lock(); logout(); navigate("/login", { replace: true }); }}>Đăng nhập lại</button> : <button className={button} disabled={loading} onClick={() => void refresh()}>Thử lại</button>}</section>}
-      {loading && <p role="status" className="text-sm text-muted">{rows ? "Đang cập nhật…" : "Đang tải dữ liệu V2…"}</p>}
+      {loading && <p role="status" className="text-sm text-muted">{rows ? "Đang cập nhật…" : "Đang tải dữ liệu cảnh báo…"}</p>}
   </>;
   return <AppShell nav={ADMIN_NAV} brandSub="Quản trị hệ thống" brandTag="ADMIN" roleLabel="QUẢN TRỊ VIÊN" accent="water" header={<AdminHeader title="Quản lý cảnh báo lũ" />}>
     <div className="mx-auto max-w-[96rem] space-y-5">
       <section className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6">
-        <div><p className="font-mono text-xs tracking-widest text-water">ADMIN · CẢNH BÁO V2</p><h1 className="mt-2 text-2xl font-bold">Quản lý cảnh báo mưa lớn và nguy cơ ngập</h1>
+        <div><p className="font-mono text-xs tracking-widest text-water">ADMIN · CẢNH BÁO LŨ</p><h1 className="mt-2 text-2xl font-bold">Quản lý cảnh báo mưa lớn và nguy cơ ngập</h1>
           <p className="mt-2 text-sm text-muted">Bản tin áp dụng cho tất cả vùng công bố của hệ thống · Giờ hiển thị GMT+7.</p></div>
         <div className="flex gap-2"><button className={button} disabled={loading || busy || authError} onClick={() => void refresh()}>Làm mới</button>
           <button className="rounded-lg bg-water px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50" disabled={busy || !!pending || !!pendingEdit || authError} onClick={() => { setFormError(""); setEditor(null); }}>+ Tạo cảnh báo</button></div>
       </section>
       {source.demo && <p className="rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm text-warn">TEST ONLY · Mọi bản tin trong chế độ mô phỏng không được gửi tới người dân.</p>}
       {!detailOpen && feedback}
-      {summary && <div className="grid gap-3 sm:grid-cols-3"><KpiCard label="Tổng bản tin V2" icon="alert" value={String(summary.total)} tone="text" />
+      {summary && <div className="grid gap-3 sm:grid-cols-3"><KpiCard label="Tổng bản tin" icon="alert" value={String(summary.total)} tone="text" />
         <KpiCard label="Đang bật" icon="pulse" value={String(summary.active)} tone="safe" />
         <KpiCard label="Đã tắt" icon="history" value={String(summary.inactive)} tone="warn" /></div>}
       <section className="space-y-4 rounded-2xl border border-border bg-card p-4">
@@ -343,7 +343,7 @@ export default function FloodWarningManagementScreen({ source }: { source: Warni
           <div className="flex gap-1" aria-label="Trạng thái cảnh báo">{([{ value: "", label: "Tất cả" }, { value: "active", label: "Đang bật" }, { value: "inactive", label: "Đã tắt" }] as const).map((tab) =>
             <button key={tab.value} type="button" aria-pressed={status === tab.value} className={`${button} ${status === tab.value ? "border-water text-water" : ""}`} onClick={() => setStatus(tab.value)}>{tab.label}</button>)}</div>
         </form>
-        {rows && (rows.length === 0 ? <p className="p-8 text-center text-sm text-muted">Không có bản tin V2 phù hợp.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[44rem] text-left text-sm"><thead className="border-b border-border text-xs text-muted"><tr>
+        {rows && (rows.length === 0 ? <p className="p-8 text-center text-sm text-muted">Không có bản tin cảnh báo phù hợp.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[44rem] text-left text-sm"><thead className="border-b border-border text-xs text-muted"><tr>
           <th className="p-3">Bản tin</th><th className="p-3">Trạng thái</th><th className="p-3">Bắt đầu (GMT+7)</th><th className="p-3">Kết thúc (GMT+7)</th><th className="p-3">Thao tác</th></tr></thead>
           <tbody className="divide-y divide-border">{rows.map((row) => <tr key={row.id}><td className="max-w-xs p-3"><strong>{row.title}</strong><p className="mt-1 line-clamp-2 text-xs text-muted">{row.content}</p></td>
             <td className="p-3">{row.status === "active" ? <span className="text-safe">Đang bật</span> : <span className="text-muted">Đã tắt</span>}</td>

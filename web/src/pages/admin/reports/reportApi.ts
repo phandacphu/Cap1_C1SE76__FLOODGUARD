@@ -26,12 +26,12 @@ export function reportWindow(range: ReportRange, now = new Date()): { from: stri
 }
 
 export function parseWarningSummary(value: unknown): WarningSummary {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("Thống kê cảnh báo V2 sai cấu trúc.");
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("Dữ liệu thống kê cảnh báo lũ không đúng định dạng.");
   const data = value as Record<string, unknown>;
   const valid = (n: unknown) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
   if (data.schemaVersion !== 2 || !valid(data.total) || !valid(data.active) || !valid(data.inactive) ||
     (data.total as number) !== (data.active as number) + (data.inactive as number)) {
-    throw new Error("Thống kê cảnh báo V2 sai schema hoặc tổng không khớp.");
+    throw new Error("Dữ liệu thống kê cảnh báo lũ không đúng định dạng hoặc tổng số bản tin không khớp.");
   }
   return { total: data.total as number, active: data.active as number, inactive: data.inactive as number };
 }

@@ -94,7 +94,7 @@ export function createRescueWarningApi(
     async list(signal, filters) {
       const rows = parseWarningList(await get(query(filters), signal));
       if (filters?.status && rows.some((row) => row.status !== filters.status))
-        throw new WarningReadError("Phản hồi không khớp bộ lọc trạng thái V2.");
+        throw new WarningReadError("Dữ liệu cảnh báo trả về không khớp bộ lọc trạng thái.");
       return rows;
     },
     async active(signal) {

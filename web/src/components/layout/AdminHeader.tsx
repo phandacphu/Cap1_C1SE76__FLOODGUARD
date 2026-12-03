@@ -34,7 +34,7 @@ export function AdminHeader({ alertCount, title = "Tổng quan" }: AdminHeaderPr
           <span>{formatClock(now)} ICT</span>
         </div>
         <div className="relative">
-          <button type="button" aria-label={alertCount === undefined ? "Mở bảng cảnh báo và SOS" : `Mở bảng cảnh báo và SOS. ${alertCount} cảnh báo V2 đang bật`} aria-expanded={notificationsOpen}
+          <button type="button" aria-label={alertCount === undefined ? "Mở bảng cảnh báo và SOS" : `Mở bảng cảnh báo và SOS. ${alertCount} cảnh báo đang bật`} aria-expanded={notificationsOpen}
             aria-controls="admin-notifications" onClick={() => setNotificationsOpen((value) => !value)}
             className="flex items-center gap-2 rounded-lg p-2 text-muted hover:bg-card hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-water">
             <Icon name="bell" className="h-5 w-5 shrink-0" />
@@ -47,7 +47,7 @@ export function AdminHeader({ alertCount, title = "Tổng quan" }: AdminHeaderPr
           {notificationsOpen && <div id="admin-notifications" role="region" aria-label="Cảnh báo và SOS"
             className="absolute right-0 top-full z-50 mt-2 w-[min(18rem,calc(100vw-6rem))] rounded-xl border border-border bg-card p-4 text-sm text-text shadow-xl">
             <h2 className="mb-2 font-semibold">Cảnh báo và SOS</h2>
-            <p className="mb-3 text-xs text-muted">{alertCount !== undefined ? `${alertCount} cảnh báo V2 đang bật.` : "Xem danh sách cảnh báo lũ và yêu cầu SOS."}</p>
+            <p className="mb-3 text-xs text-muted">{alertCount !== undefined ? `${alertCount} cảnh báo đang bật.` : "Xem danh sách cảnh báo lũ và yêu cầu SOS."}</p>
             <div className="flex flex-col gap-2">
               <Link to="/admin/flood-warnings" onClick={() => setNotificationsOpen(false)} className="text-water hover:underline">Xem cảnh báo lũ</Link>
               <Link to="/admin/sos" onClick={() => setNotificationsOpen(false)} className="text-water hover:underline">Xem yêu cầu SOS</Link>
