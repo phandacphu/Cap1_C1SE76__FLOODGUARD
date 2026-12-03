@@ -268,6 +268,10 @@ fun FloodMapScreen(
                 .fillMaxSize()
                 .background(MapBackground)
                 .padding(innerPadding)
+                .verticalScroll(
+                    state = rememberScrollState(),
+                    enabled = !isTouchingMap
+                )
         ) {
             FloodGoogleMap(
                 state = state,
@@ -1273,7 +1277,7 @@ private fun FloodGoogleMap(
             )
         ) {
             Text(
-                text = "Xem toàn vùng dữ liệu",
+                text = "Xem toàn vùng",
                 fontSize = 11.sp
             )
         }
@@ -1292,7 +1296,7 @@ private fun FloodGoogleMap(
             )
         ) {
             Text(
-                text = if (busy) "Đang tải..." else "Làm mới dữ liệu",
+                text = if (busy) "Đang tải..." else "Làm mới",
                 fontSize = 11.sp
             )
         }
@@ -1639,7 +1643,15 @@ private fun HistoricalPointDetailsSheet(
                 CitizenInfoLine("Nguồn tham chiếu vị trí", point.locationRefUrl)
                 CitizenInfoLine("Giai đoạn dữ liệu", point.dataPeriod)
                 CitizenInfoLine("Thông tin tọa độ", coordinateLabel)
-                CitizenInfoLine("Tọa độ", "${point.latitude}, ${point.longitude}")
+                CitizenInfoLine(
+                    "Tọa độ",
+                    String.format(
+                        Locale.US,
+                        "%.6f, %.6f",
+                        point.latitude,
+                        point.longitude
+                    )
+                )
                 Text(
                     text = "Dữ liệu lịch sử phục vụ tham khảo, " +
                             "không xác nhận khu vực đang ngập hoặc an toàn.",
