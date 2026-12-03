@@ -349,12 +349,6 @@ fun FloodWarningV2DetailContent(
                                 color = WarningSecondaryText
                             )
                         }
-                        OutlinedButton(
-                            onClick = onMap,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Xem vùng trên bản đồ", color = WarningAccent)
-                        }
                     }
                 }
                 item {

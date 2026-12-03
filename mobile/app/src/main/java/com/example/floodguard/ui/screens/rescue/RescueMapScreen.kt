@@ -1,7 +1,9 @@
 package com.example.floodguard.ui.screens.rescue
+
 import com.example.floodguard.core.refresh.AutomaticDataRefresh
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -26,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +54,7 @@ import androidx.compose.ui.unit.IntSize
 import com.example.floodguard.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import android.Manifest
 import com.example.floodguard.core.network.ApiClient
 import com.example.floodguard.data.repository.FloodAreaRepository
 import com.google.android.gms.maps.model.CameraPosition
@@ -93,6 +98,18 @@ internal fun RescueMapScreen(
 ) {
     BackHandler(enabled = !embedded, onBack = onBack)
     val context = LocalContext.current
+    val hasLocationPermission =
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+
+    val canShowUserLocation =
+        hasLocationPermission && location.state.fix != null
     val dataViewModel: RescueMapDataViewModel = viewModel(
         key = "rescue-map-areas:$accountKey"
     ) {
@@ -414,7 +431,9 @@ internal fun RescueMapScreen(
                         GoogleMap(
                             modifier = Modifier.fillMaxSize().onSizeChanged { mapSize = it },
                             cameraPositionState = camera,
-                            properties = MapProperties(isMyLocationEnabled = false),
+                            properties = MapProperties(
+                                isMyLocationEnabled = canShowUserLocation
+                            ),
                             uiSettings = MapUiSettings(
                                 zoomControlsEnabled = true,
                                 zoomGesturesEnabled = true,
@@ -502,33 +521,53 @@ internal fun RescueMapScreen(
                                         )
                                     }
                                 }
-                            val freshFix = location.state.fix
-                            (freshFix ?: location.state.lastKnownFix)?.let { fix ->
-                                val point = LatLng(fix.latitude, fix.longitude)
-                                fix.accuracyMeters?.takeIf { it > 0f && freshFix != null }?.let { accuracy ->
-                                    Circle(
-                                        center = point,
-                                        radius = accuracy.toDouble(),
-                                        fillColor = MapCyan.copy(alpha = 0.15f),
-                                        strokeColor = MapCyan,
-                                        strokeWidth = 2f,
-                                        zIndex = 30f
+                            if (location.state.fix == null) {
+                                location.state.lastKnownFix?.let { fix ->
+                                    Marker(
+                                        state = rememberUpdatedMarkerState(
+                                            position = LatLng(fix.latitude, fix.longitude)
+                                        ),
+                                        title = "GPS cuối (chưa cập nhật)",
+                                        snippet = "Vị trí đã lưu · Không dùng như vị trí hiện tại",
+                                        icon = BitmapDescriptorFactory.defaultMarker(
+                                            BitmapDescriptorFactory.HUE_YELLOW
+                                        )
                                     )
                                 }
-                                Marker(
-                                    state = rememberUpdatedMarkerState(position = point),
-                                    title = if (freshFix == null) "GPS cuối (chưa cập nhật)" else "Vị trí cứu hộ (lần lấy gần nhất)",
-                                    snippet = if (freshFix == null) "Mất kết nối GPS · Không dùng như vị trí hiện tại"
-                                        else if (fix.isApproximate) "Vị trí gần đúng" else "Vị trí từ thiết bị",
-                                    icon = BitmapDescriptorFactory.defaultMarker(
-                                        if (freshFix == null) BitmapDescriptorFactory.HUE_YELLOW
-                                        else BitmapDescriptorFactory.HUE_CYAN
-                                    )
-                                )
                             }
                         }
                     }
                     if (mapLoaded) {
+                        if (!embedded) {
+                            Surface(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(12.dp),
+                                color = Color(0xFFF1F5F5),
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+                                shadowElevation = 2.dp
+                            ) {
+                                IconButton(
+                                    onClick = location.locate,
+                                    enabled = !location.state.isLoading,
+                                    modifier = Modifier.size(48.dp)
+                                ) {
+                                    if (location.state.isLoading) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(22.dp),
+                                            color = Color(0xFF546E7A),
+                                            strokeWidth = 2.dp
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Default.MyLocation,
+                                            contentDescription = "Vị trí của tôi",
+                                            tint = Color(0xFF546E7A)
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         Column(modifier = Modifier.align(Alignment.TopStart).padding(12.dp)) {
                             Button(
                                 onClick = {

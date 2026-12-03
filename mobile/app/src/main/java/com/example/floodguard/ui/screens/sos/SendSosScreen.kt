@@ -424,13 +424,17 @@ fun SendSosScreen(
                         Row(
                             horizontalArrangement =
                                 Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min)
                         ) {
                             rowItems.forEach { level ->
                                 SosWaterLevelCard(
                                     level = level,
                                     selected = uiState.waterLevel == level,
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight(),
                                     enabled = formEnabled,
                                     onClick = {
                                         viewModel.selectWaterLevel(level)
@@ -609,7 +613,7 @@ fun SendSosScreen(
 
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(94.dp),
+                        .heightIn(min = 94.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SosPink,
@@ -632,6 +636,11 @@ fun SendSosScreen(
                                     "TIẾP TỤC GỬI SOS"
                                 else -> "GỬI TÍN HIỆU SOS"
                             },
+                            color = if (actionEnabled) {
+                                Color(0xFF751010)
+                            } else {
+                                Color(0xFFDDF7FF)
+                            },
                             fontSize = if (uiState.submittedSosId != null) 16.sp else 23.sp,
                             textAlign = TextAlign.Center,
                             fontWeight = FontWeight.Black
@@ -645,8 +654,10 @@ fun SendSosScreen(
 
             item {
                 Row(
-                    horizontalArrangement =
-                        Arrangement.spacedBy(8.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
                         onClick = {
@@ -656,7 +667,9 @@ fun SendSosScreen(
                             )
                             context.startActivity(intent)
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(
                             1.dp,
@@ -684,6 +697,10 @@ fun SendSosScreen(
                         },
                         enabled = formEnabled,
                         modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(
+                            horizontal = 8.dp,
+                            vertical = 12.dp
+                        ),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Icon(
@@ -695,6 +712,8 @@ fun SendSosScreen(
                         Spacer(Modifier.width(5.dp))
                         Text(
                             text = "Xóa thông tin chưa gửi",
+                            modifier = Modifier.weight(1f),
+                            textAlign = TextAlign.Center,
                             color = SosCyan,
                             fontSize = 13.sp
                         )
@@ -1134,14 +1153,14 @@ private fun SosWaterLevelCard(
 
     Column(
         modifier = modifier
-            .height(110.dp)
+            .heightIn(min = 110.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(
                 if (selected) SosCardSelected else SosCard
             )
             .clickable(enabled = enabled, onClick = onClick)
             .padding(12.dp),
-        verticalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

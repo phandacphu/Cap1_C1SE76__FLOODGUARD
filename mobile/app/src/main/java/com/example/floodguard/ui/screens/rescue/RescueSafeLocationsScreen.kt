@@ -195,18 +195,20 @@ internal fun RescueSafeLocationsScreen(
                                 Text("Làm mới")
                             }
 
-                            OutlinedButton(
-                                onClick = {
-                                    rescueLocation?.locate?.invoke()
-                                },
-                                enabled = rescueLocation != null,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(
-                                    text = controllerState?.actionLabel
-                                        ?: "Vị trí của tôi",
-                                    maxLines = 1
-                                )
+                            if (!showMap) {
+                                OutlinedButton(
+                                    onClick = {
+                                        rescueLocation?.locate?.invoke()
+                                    },
+                                    enabled = rescueLocation != null,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(
+                                        text = controllerState?.actionLabel
+                                            ?: "Vị trí của tôi",
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                     }
