@@ -64,7 +64,7 @@ export default function FloodAreaManagementScreen() {
   const systemResult = systemStats?.key === statisticsKey ? systemStats : null;
 
   const [search, setSearch] = useState("");
-  const [typeFilter, setTypeFilter] = useState<AreaType | "all" | "unclassified" | "history">("all");
+  const [typeFilter, setTypeFilter] = useState<AreaType | "all" | "history">("all");
   const [dialog, setDialog] = useState<Dialog>(null);
   const [busy, setBusy] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
@@ -131,7 +131,7 @@ export default function FloodAreaManagementScreen() {
     return list.filter((a) =>
       (q === "" || a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q) ||
         formatAreaId(a.id).toLowerCase().includes(q)) &&
-      (typeFilter === "all" || (typeFilter === "unclassified" ? a.areaType === null : a.areaType === typeFilter))
+      (typeFilter === "all" || a.areaType === typeFilter)
     );
   }, [list, search, typeFilter]);
 
@@ -301,11 +301,11 @@ export default function FloodAreaManagementScreen() {
           </div>
         )}
 
-        <section className="space-y-3" aria-labelledby="system-area-stats">
+        <section className="space-y-4" aria-labelledby="system-area-stats">
           <h2 id="system-area-stats" className="text-lg font-semibold">Thống kê toàn hệ thống</h2>
           {!systemResult && <p role="status" className="text-sm text-muted">Đang tải thống kê toàn hệ thống…</p>}
           {systemResult?.error && <p role="alert" className={BANNER_WARN}>Không tải đủ thống kê toàn hệ thống: {systemResult.error}</p>}
-          <FloodAreaTotals data={systemResult?.data ?? null} />
+          <FloodAreaTotals data={systemResult?.data ?? null} showDescription={false} />
         </section>
         {list.some((a) => a.areaType === null) && (
           <div role="note" className={BANNER_WARN}>
@@ -321,10 +321,9 @@ export default function FloodAreaManagementScreen() {
             onChange={(e) => setSearch(e.target.value)}
             className={`${SELECT} min-w-56 flex-1`}
           />
-          <select aria-label="Lọc theo loại vùng" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as AreaType | "all" | "unclassified" | "history")} className={SELECT}>
-            <option value="all">Tất cả loại vùng và điểm lịch sử</option>
+          <select aria-label="Lọc theo loại vùng" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)} className={SELECT}>
+            <option value="all">Tất cả</option>
             {AREA_TYPES.map((type) => <option key={type} value={type}>{AREA_TYPE_LABEL[type]}</option>)}
-            <option value="unclassified">Chưa phân loại</option>
             <option value="history">Vùng ngập lịch sử</option>
           </select>
           <button type="button" onClick={() => { refresh(); refreshHistory(); }}
