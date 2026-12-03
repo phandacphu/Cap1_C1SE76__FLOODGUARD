@@ -87,21 +87,26 @@ export default function AdminReportsUiScreen() {
   const total = sos.data?.total ?? 0;
   const completion = total ? Math.round((100 * (sos.data?.rescued ?? 0)) / total) : 0;
   const other = sos.data?.legacyOther ?? 0;
-  const sectionLink = (path: string, title: string) => <Link to={path} className="text-sm font-semibold text-water hover:underline">{title} →</Link>;
+  const sectionLink = (path: string, title: string) => <Link to={path} className="shrink-0 text-sm font-semibold text-water hover:underline">{title} →</Link>;
 
   return <AdminUiPreview preview={false} title="Báo cáo & thống kê"
     subtitle="Tổng hợp tình hình cứu hộ, cảnh báo lũ, vùng ngập và điểm an toàn."
-    action={<div className="flex gap-2"><button type="button" className={previewSecondaryButton} disabled={locked || sos.loading || warning.loading || areas.loading || locations.loading} onClick={refresh}>Làm mới</button>
-      <button type="button" disabled title="Chưa có chức năng xuất báo cáo được duyệt" className={`${previewSecondaryButton} inline-flex cursor-not-allowed items-center gap-2 opacity-50`}>
-        <Icon name="download" className="h-4 w-4" /> Xuất báo cáo
-      </button></div>}>
+    action={<div className="flex flex-wrap items-start gap-2">
+      <button type="button" className={previewSecondaryButton} disabled={locked || sos.loading || warning.loading || areas.loading || locations.loading} onClick={refresh}>Làm mới</button>
+      <button type="button" disabled className={`${previewSecondaryButton} inline-flex cursor-not-allowed items-center gap-2 text-muted`}>
+        <Icon name="download" className="h-4 w-4 shrink-0" /> Xuất báo cáo (chưa khả dụng)
+      </button>
+    </div>}>
     {locked && <p role="alert" className="rounded-xl border border-red-500/40 p-4 text-sm">Phiên hoặc quyền Admin không hợp lệ. Dữ liệu báo cáo đã bị khóa.</p>}
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-4">
-      <div><p className="text-sm font-semibold text-white">Khoảng thời gian SOS</p></div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Chọn khoảng thời gian báo cáo">
+      <div>
+        <h2 id="report-sos-range" className="text-sm font-semibold text-white">Khoảng thời gian thống kê SOS</h2>
+        <p className="mt-1 text-sm text-muted">Chỉ áp dụng cho số liệu SOS.</p>
+      </div>
+      <div className="flex flex-wrap gap-2" role="group" aria-labelledby="report-sos-range">
         {([["7d", "7 ngày"], ["30d", "30 ngày"], ["90d", "90 ngày"]] as const).map(([key, label]) => <button type="button" key={key}
           aria-pressed={range === key} disabled={locked} onClick={() => chooseRange(key)}
-          className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 ${range === key ? "bg-water text-slate-950" : "bg-slate-800 text-slate-400 hover:text-white"}`}>{label}</button>)}
+          className={`min-h-11 rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 ${range === key ? "bg-water text-slate-950" : "bg-slate-800 text-slate-400 hover:text-white"}`}>{label}</button>)}
       </div>
     </div>
     {sos.loading && <p role="status" className="text-sm text-slate-400">Đang tải thống kê SOS…</p>}
@@ -117,7 +122,7 @@ export default function AdminReportsUiScreen() {
       <PreviewStat title="Đã cứu" value={value(sos.data?.rescued)} detail="Trong kỳ đã chọn" tone="safe" />
       <PreviewStat title="SOS đang hoạt động" value={value(sos.data?.active)} detail="Trong kỳ đã chọn" tone="warn" />
     </div>
-    <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Theo dõi SOS · Trong kỳ</h2>{sectionLink("/admin/sos", "Xem SOS")}</div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Theo dõi SOS · Trong kỳ</h2>{sectionLink("/admin/sos", "Xem SOS")}</div>
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(300px,0.7fr)]">
       <PreviewPanel title="Phân loại SOS trong kỳ" extra={<PreviewBadge tone="muted">Theo trạng thái</PreviewBadge>}>
         {sos.data ? <div className="space-y-4 p-6">
@@ -138,29 +143,41 @@ export default function AdminReportsUiScreen() {
           : <p className="p-6 text-sm text-slate-400">Chưa xác định tiến độ.</p>}
       </PreviewPanel>
     </div>
-    <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Quản lý cảnh báo lũ · Toàn hệ thống</h2>{sectionLink("/admin/flood-warnings", "Xem cảnh báo lũ")}</div>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="text-lg font-semibold">Quản lý cảnh báo lũ</h2>
+        <p className="mt-1 text-sm text-muted">Bản tin đang bật và đã tắt trên toàn hệ thống.</p></div>
+      {sectionLink("/admin/flood-warnings", "Xem cảnh báo lũ")}
+    </div>
     <PreviewPanel title="Cảnh báo lũ">
       {warning.data ? <div className="grid gap-4 p-5 sm:grid-cols-3"><PreviewStat title="Tổng bản tin" value={warning.data.total} detail="Toàn hệ thống" />
         <PreviewStat title="Đang bật" value={warning.data.active} detail="Cảnh báo đang hiệu lực" tone="safe" />
         <PreviewStat title="Đã tắt" value={warning.data.inactive} detail="Lịch sử cảnh báo" tone="warn" /></div>
         : <p className="p-5 text-sm text-slate-400">Chưa có số liệu cảnh báo lũ.</p>}
     </PreviewPanel>
-    <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Quản lý vùng ngập</h2>{sectionLink("/admin/flood-areas", "Xem vùng ngập")}</div>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="text-lg font-semibold">Quản lý vùng ngập</h2>
+        <p className="mt-1 text-sm text-muted">Tổng hợp dữ liệu bản đồ lịch sử và danh sách vùng quản lý.</p></div>
+      {sectionLink("/admin/flood-areas", "Xem vùng ngập")}
+    </div>
     <PreviewPanel title="Thống kê vùng ngập và vùng trũng">
       {areas.data ? <div className="space-y-5 p-5">
         <div className="grid gap-4 sm:grid-cols-3">
-          <PreviewStat title="Tổng vùng" value={areas.data.total} detail="Toàn hệ thống" />
-          <PreviewStat title="Vùng ngập" value={areas.data.flood} detail="Toàn hệ thống" tone="warn" />
-          <PreviewStat title="Vùng trũng" value={areas.data.lowLying} detail="Toàn hệ thống" tone="water" />
+          <PreviewStat title="Tổng vùng" value={areas.data.total} detail="Vùng ngập và vùng trũng" />
+          <PreviewStat title="Vùng ngập" value={areas.data.flood} detail="Tổng hợp từ hai nguồn" tone="warn" />
+          <PreviewStat title="Vùng trũng" value={areas.data.lowLying} detail="Tổng hợp từ hai nguồn" tone="water" />
         </div>
         {([ ["Vùng ngập", areas.data.flood, "bg-warn"], ["Vùng trũng", areas.data.lowLying, "bg-water"] ] as const).map(([label, count, color]) =>
           <div key={label}><div className="mb-2 flex justify-between text-sm"><span>{label}</span><strong>{count}</strong></div><div className="h-3 overflow-hidden rounded-full bg-slate-800"><div className={`h-full ${color}`} style={{ width: `${areas.data!.total ? count / areas.data!.total * 100 : 0}%` }} /></div></div>)}
       </div> : <p className="p-5 text-sm text-slate-400">Chưa có số liệu vùng ngập.</p>}
     </PreviewPanel>
-    <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Quản lý điểm an toàn · Toàn hệ thống</h2>{sectionLink("/admin/safe-locations", "Xem điểm an toàn")}</div>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="text-lg font-semibold">Quản lý điểm an toàn</h2>
+        <p className="mt-1 text-sm text-muted">Tất cả điểm trong danh sách quản lý.</p></div>
+      {sectionLink("/admin/safe-locations", "Xem điểm an toàn")}
+    </div>
     <PreviewPanel title="Phân loại điểm an toàn">
       {locations.data ? <div className="space-y-5 p-5">
-        <PreviewStat title="Tổng điểm an toàn" value={locations.data.total} detail="Toàn hệ thống" />
+        <PreviewStat title="Tổng điểm an toàn" value={locations.data.total} detail="Danh sách quản lý" />
         {(Object.entries({ ...locationTypeLabels, unclassified: "Chưa phân loại" }) as [keyof SafeLocationSummary["byType"], string][]).map(([key, label]) => {
           const count = locations.data!.byType[key];
           return <div key={key}><div className="mb-2 flex justify-between text-sm"><span>{label}</span><strong>{count}</strong></div>

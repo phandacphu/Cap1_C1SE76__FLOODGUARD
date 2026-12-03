@@ -25,39 +25,6 @@ const ICON = {
   strokeLinejoin: 'round' as const,
 }
 
-const FEATURES = [
-  {
-    title: 'Bản đồ vùng ngập',
-    desc: 'Mô phỏng đo đạc thủy văn',
-    tag: 'Giám sát 24/7',
-    iconClass: 'text-water',
-    tagClass: 'bg-water/10 text-water',
-    icon: (
-      <>
-        <path d="M2 14c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" />
-        <path d="M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" />
-        <path d="M4 10c2-4 5-6 9-6 3 0 4 2 4 4" />
-      </>
-    ),
-  },
-  {
-    title: 'Quản lý SOS',
-    desc: 'Xử lý tín hiệu khẩn cấp',
-    tag: 'Tác chiến tức thì',
-    iconClass: 'text-sos',
-    tagClass: 'bg-border/50 text-sos',
-    icon: <path strokeWidth={3} d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" />,
-  },
-  {
-    title: 'Điểm sơ tán',
-    desc: 'Hành lang di dời dân cư',
-    tag: 'Tuyến an toàn',
-    iconClass: 'text-safe',
-    tagClass: 'bg-safe/10 text-safe',
-    icon: <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" />,
-  },
-]
-
 export function Login() {
   const { user, isAuthenticated, login } = useAuth()
   const navigate = useNavigate()
@@ -109,117 +76,24 @@ export function Login() {
   }
 
   return (
-    <div className="grid min-h-screen bg-bg text-text lg:grid-cols-2">
-      {                                                        }
-      <section className="relative hidden flex-col justify-center gap-6 overflow-hidden p-12 lg:flex xl:px-24">
-        {                          }
-        <svg
-          aria-hidden
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          viewBox="0 0 600 800"
-          preserveAspectRatio="none"
-          fill="none"
-        >
-          <path d="M215 0C190 120 230 260 245 380S230 640 250 800" stroke="#22d3ee" strokeOpacity=".35" strokeWidth="2" />
-          <path d="M210 0C185 120 225 260 240 380S225 640 245 800" stroke="#22d3ee" strokeOpacity=".12" strokeWidth="8" />
-          <path d="M240 260C330 300 420 330 600 420" stroke="#4ade80" strokeOpacity=".4" strokeWidth="1" strokeDasharray="4 5" />
-        </svg>
-
-        <div className="relative z-10 flex max-w-xl flex-col gap-6">
-          {                          }
-          <div className="space-y-1.5 rounded-lg bg-card px-4 py-3 font-mono text-[11px] tracking-widest">
-            <p className="flex items-center gap-2 text-safe">
-              <span className="h-2 w-2 rounded-full bg-safe" />
-              TRẠM VỆ TINH HYD-04
-            </p>
-            <p className="text-muted">
-              LAT: 16.0544° N <span className="mx-2 opacity-40">|</span> LON: 108.2022° E{' '}
-              <span className="mx-2 opacity-40">|</span>
-              <span className="text-water">MỰC NƯỚC: +3.82m</span>
-            </p>
-          </div>
-
-          {                  }
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-water/30 bg-card shadow-[0_0_20px_rgba(34,211,238,0.25)]">
-              <img src={logo} alt="FloodGuard" className="h-11 w-11 object-contain" />
-            </div>
-            <div>
-              <h1 className="text-4xl font-bold leading-none tracking-wide">
-                FLOOD<span className="ml-1 text-water">GUARD</span>
-              </h1>
-              <p className="mt-1.5 text-sm text-water">HỆ THỐNG CẢNH BÁO LŨ &amp; HỖ TRỢ CỨU HỘ</p>
-            </div>
-          </div>
-
-          <p className="text-base leading-relaxed text-muted">
-            Nền tảng điều phối chỉ huy tác chiến, định vị điểm ngập lụt và hỗ trợ lực lượng cứu nạn khẩn cấp thời gian thực trên toàn lưu vực.
+    <main className="flex min-h-dvh items-center justify-center bg-bg px-4 py-8 text-text sm:px-6 sm:py-12">
+      <div className="w-full max-w-md space-y-6">
+        <header className="flex flex-col items-center gap-3 text-center">
+          <img src={logo} alt="" className="size-14 rounded-xl object-contain sm:size-16" />
+          <h1 className="text-2xl font-bold tracking-wide sm:text-3xl">FLOODGUARD</h1>
+          <p className="max-w-xs text-sm leading-relaxed text-muted">
+            Quản lý cảnh báo ngập lụt, theo dõi SOS và hỗ trợ cứu hộ.
           </p>
+        </header>
 
-          {                   }
-          <div className="mt-2 space-y-3">
-            <p className="font-mono text-[11px] tracking-widest text-muted">CHỨC NĂNG CHỈ HUY TRỌNG YẾU</p>
-            <div className="grid grid-cols-3 gap-3">
-              {FEATURES.map((f) => (
-                <div
-                  key={f.title}
-                  className="flex flex-col gap-2 rounded-xl bg-card p-4 transition-colors hover:ring-1 hover:ring-water/40"
-                >
-                  <div className="flex items-start gap-2">
-                    <svg {...ICON} className={`h-6 w-6 shrink-0 ${f.iconClass}`}>
-                      {f.icon}
-                    </svg>
-                    <span className={`rounded px-2 py-0.5 font-mono text-[11px] leading-tight ${f.tagClass}`}>
-                      {f.tag}
-                    </span>
-                  </div>
-                  <h4 className="mt-1 text-sm font-semibold">{f.title}</h4>
-                  <p className="text-xs leading-snug text-muted">{f.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {                  }
-          <div className="mt-4 flex flex-wrap items-center gap-4 font-mono text-[11px] tracking-widest">
-            <span className="flex items-center gap-2 rounded-md bg-water/10 px-3 py-1.5 text-water">
-              <svg {...ICON} className="h-3.5 w-3.5">
-                <circle cx="12" cy="12" r="9" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-              DỮ LIỆU MÔ PHỎNG CHIẾN LƯỢC
-            </span>
-            <span className="flex items-center gap-2 text-muted">
-              <span className="h-2 w-2 rounded-full bg-safe" />
-              TRẠM TRUNG TÂM HOẠT ĐỘNG BÌNH THƯỜNG
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {                                                     }
-      <section className="flex flex-col items-center justify-center gap-6 bg-card/40 p-8">
         <form
           onSubmit={handleSubmit}
-          className="w-full max-w-md space-y-5 rounded-2xl bg-card p-10 shadow-2xl"
+          className="min-w-0 space-y-5 rounded-2xl border border-border bg-card p-4 shadow-xl sm:p-8"
           noValidate
+          aria-labelledby="login-title"
         >
-          {            }
-          <div className="space-y-3">
-            <span className="inline-flex items-center gap-2 rounded bg-bg/60 px-2.5 py-1.5 font-mono text-[11px] tracking-widest text-water">
-              <svg {...ICON} className="h-3.5 w-3.5">
-                <rect x="5" y="11" width="14" height="10" rx="2" />
-                <path d="M8 11V8a4 4 0 018 0v3" />
-              </svg>
-              CỔNG TRUY CẬP ĐIỀU HÀNH TÁC CHIẾN
-            </span>
-            <h2 className="text-4xl font-bold">Đăng nhập</h2>
-            <p className="text-sm leading-relaxed text-muted">
-              Nhập thông tin tài khoản được cấp quyền để truy cập hệ thống chỉ huy cứu hộ.
-            </p>
-          </div>
+          <h2 id="login-title" className="text-xl font-bold sm:text-2xl">Đăng nhập</h2>
 
-          {           }
           {error && (
             <div
               role="alert"
@@ -229,7 +103,7 @@ export function Login() {
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 8v4m0 4h.01" />
               </svg>
-              <span className="flex-1">{error}</span>
+              <span className="min-w-0 flex-1 break-words">{error}</span>
               <button
                 type="button"
                 onClick={() => setError('')}
@@ -243,7 +117,6 @@ export function Login() {
             </div>
           )}
 
-          {                                       }
           <label className="block space-y-2">
             <span className="text-sm font-medium">Email hoặc số điện thoại</span>
             <div className="relative">
@@ -259,14 +132,13 @@ export function Login() {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="Email hoặc số điện thoại"
-                className="w-full rounded-lg bg-bg py-3.5 pl-11 pr-3 text-sm outline-none ring-1 ring-transparent transition focus:ring-water"
+                className="w-full rounded-lg bg-bg py-3.5 pl-11 pr-3 text-base outline-none ring-1 ring-transparent transition focus:ring-water"
               />
             </div>
           </label>
 
-          {              }
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <label htmlFor="password" className="text-sm font-medium">
                 Mật khẩu
               </label>
@@ -288,7 +160,7 @@ export function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full rounded-lg bg-bg py-3.5 pl-11 pr-11 text-sm outline-none ring-1 ring-transparent transition focus:ring-water"
+                className="w-full rounded-lg bg-bg py-3.5 pl-11 pr-11 text-base outline-none ring-1 ring-transparent transition focus:ring-water"
               />
               <button
                 type="button"
@@ -312,7 +184,6 @@ export function Login() {
             </div>
           </div>
 
-          {                                  }
           <label className="flex cursor-pointer items-center gap-3 text-sm text-muted transition-colors hover:text-text">
             <input
               type="checkbox"
@@ -320,7 +191,7 @@ export function Login() {
               onChange={(e) => setRemember(e.target.checked)}
               className="peer sr-only"
             />
-            <span className="flex h-5 w-5 items-center justify-center rounded bg-bg ring-1 ring-border transition peer-checked:bg-water peer-checked:ring-water peer-focus-visible:ring-2 peer-focus-visible:ring-water">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-bg ring-1 ring-border transition peer-checked:bg-water peer-checked:ring-water peer-focus-visible:ring-2 peer-focus-visible:ring-water">
               <svg {...ICON} strokeWidth={3} className={`h-3.5 w-3.5 text-bg ${remember ? 'opacity-100' : 'opacity-0'}`}>
                 <path d="M5 12l5 5 9-10" />
               </svg>
@@ -328,52 +199,31 @@ export function Login() {
             Ghi nhớ phiên làm việc trên thiết bị này
           </label>
 
-          {            }
           <button
             type="submit"
             disabled={loading}
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-safe py-4 font-bold tracking-wide text-bg shadow-[0_8px_24px_rgba(74,222,128,0.25)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
-              'ĐANG ĐĂNG NHẬP…'
+              'Đang đăng nhập…'
             ) : (
               <>
                 <svg {...ICON} className="h-5 w-5">
                   <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" />
                   <path d="M9 12l2 2 4-4" />
                 </svg>
-                ĐĂNG NHẬP HỆ THỐNG
+                Đăng nhập
               </>
             )}
           </button>
 
           {loading && slow && (
             <p role="status" className="text-center text-xs text-muted">
-              Máy chủ demo đang khởi động, vui lòng chờ khoảng 1 phút…
+              Đăng nhập đang mất nhiều thời gian hơn dự kiến. Vui lòng chờ…
             </p>
           )}
-
-          {            }
-          <div className="space-y-3 pt-2">
-            <p className="flex items-center gap-2 text-sm text-muted">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-water" fill="currentColor">
-                <path d="M12 2l8 3v7c0 4.6-3.4 8.4-8 10-4.6-1.6-8-5.4-8-10V5l8-3z" opacity=".9" />
-                <path d="M12 2v20c4.6-1.6 8-5.4 8-10V5l-8-3z" fill="#fff" opacity=".35" />
-              </svg>
-              Chỉ dành cho Lực lượng cứu nạn &amp; Quản trị viên điều phối
-            </p>
-            <p className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-muted">
-              <span className="rounded bg-border/40 px-2 py-1">XÁC THỰC 2FA BẮT BUỘC</span>
-              <span className="opacity-50">•</span>
-              <span className="rounded bg-border/40 px-2 py-1">MÃ HÓA CẤP BỘ CỨU NẠN</span>
-            </p>
-          </div>
         </form>
-
-        <p className="font-mono text-[11px] tracking-widest text-muted">
-          FLOODGUARD C4I SECURE GATEWAY v3.2.8 // VIETNAM
-        </p>
-      </section>
-    </div>
+      </div>
+    </main>
   )
 }

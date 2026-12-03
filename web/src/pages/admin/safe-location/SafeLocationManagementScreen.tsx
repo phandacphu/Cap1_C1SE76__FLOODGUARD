@@ -69,6 +69,7 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
   const [loadVersion, setLoadVersion] = useState(0);
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const [detailState, setDetailState] = useState<DetailState>(emptyDetail);
   const [detailRetry, setDetailRetry] = useState(0);
   const [editor, setEditor] = useState<SafeLocation | null | undefined>(undefined);
@@ -408,8 +409,48 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
     ? detailState.item : null;
   const status = authError?.status ?? (load.error instanceof ApiError ? load.error.status : 0);
 
+  const showPreview = selected !== null && selected.id === previewId;
+  const previewDialog = useRef<HTMLDialogElement>(null);
+  const previewTrigger = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    const dialog = previewDialog.current;
+    if (!showPreview || !dialog) return;
+    const trigger = previewTrigger.current;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    };
+  }, [showPreview]);
+
+  const detailContent = <>
+    {selected && detailState.id === selected.id && detailState.kind === "error" && <div role="alert" className="mb-3 space-y-2 text-sm text-sos">
+      <p>Không thể tải chi tiết: {describeError(detailState.error)}</p>
+      <button type="button" className={button} disabled={!!authError}
+        onClick={() => {
+          setDetailState({ id: selected.id, kind: "loading", item: null, error: null });
+          setDetailRetry((retry) => retry + 1);
+        }}>Thử lại chi tiết</button>
+    </div>}
+    {selectedDetail ? <dl className="space-y-3 text-sm">
+      {([
+        ["Tên", selectedDetail.name],
+        ["Địa chỉ", selectedDetail.address],
+        ["Loại", selectedDetail.type ? locationTypeLabels[selectedDetail.type] : "Chưa có loại hợp lệ"],
+        ["Tọa độ", validCoordinates(selectedDetail.location)
+          ? `${selectedDetail.location.latitude.toFixed(6)}, ${selectedDetail.location.longitude.toFixed(6)}` : "Chưa có tọa độ hợp lệ"],
+        ...(selectedDetail.description ? [["Mô tả", selectedDetail.description]] : []),
+      ] as [string, string][]).map(([label, value]) => <div key={label}>
+        <dt className="text-xs text-muted">{label}</dt>
+        <dd className="mt-1 break-words">{value}</dd>
+      </div>)}
+    </dl> : <p className="text-sm text-muted">{selected
+      ? detailState.kind === "loading" ? "Đang tải chi tiết địa điểm theo ID…" : "Chi tiết chưa tải được. Chọn Thử lại chi tiết."
+      : "Chọn dòng trong bảng hoặc ghim xanh lá trên bản đồ để xem chi tiết."}</p>}
+  </>;
+
   return (
-    <AppShell nav={ADMIN_NAV} brandSub="COMMAND C4I" brandTag="ADMIN" roleLabel="QUẢN TRỊ VIÊN C4I" accent="water" header={<AdminHeader title={title} />}>
+    <AppShell nav={ADMIN_NAV} brandSub="Quản trị hệ thống" brandTag="ADMIN" roleLabel="QUẢN TRỊ VIÊN" accent="water" header={<AdminHeader title={title} />}>
       <div className="mx-auto max-w-[96rem] space-y-5">
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -470,30 +511,50 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
           </section>
 
           <div className="grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,3fr)_minmax(20rem,1.3fr)]">
-            <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
+            <section className="@container min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
               <div className="border-b border-border p-4"><h2 className="font-bold">Bảng danh sách</h2></div>
               {!visible.length ? <p className="p-8 text-center text-sm text-muted">
                 {data.length ? "Không tìm thấy điểm an toàn theo từ khóa." : "Chưa có điểm an toàn"}
-              </p> : <div className="overflow-x-auto">
-                <table className="w-full min-w-[54rem] text-left text-sm">
+              </p> : <div>
+                <table className="w-full table-fixed text-left text-sm">
                   <thead className="bg-bg/65 text-xs text-muted">
-                    <tr>{["Tên địa điểm", "Địa chỉ", "Loại", "Tọa độ", "Thao tác"].map((label) =>
-                      <th key={label} scope="col" className="px-3 py-3 font-semibold">{label}</th>)}</tr>
+                    <tr>
+                      <th scope="col" className="px-3 py-3 font-semibold">Tên địa điểm</th>
+                      <th scope="col" className="hidden px-3 py-3 font-semibold @min-[42rem]:table-cell">Địa chỉ</th>
+                      <th scope="col" className="hidden w-[17%] px-3 py-3 font-semibold @min-[42rem]:table-cell">Loại</th>
+                      <th scope="col" className="hidden w-[19%] px-3 py-3 font-semibold @min-[42rem]:table-cell">Tọa độ</th>
+                      <th scope="col" className="w-24 px-3 py-3 font-semibold @min-[42rem]:w-[22%]">Thao tác</th>
+                    </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {visible.map((item) => <tr key={item.id} onClick={() => chooseLocation(item.id)}
                       className={`cursor-pointer align-top hover:bg-bg/30 ${selectedId === item.id ? "bg-safe/10" : ""}`}>
-                      <th scope="row" className="max-w-52 break-words px-3 py-4 font-medium">{item.name}</th>
-                      <td className="max-w-60 break-words px-3 py-4 text-xs">{item.address}</td>
-                      <td className="px-3 py-4 text-xs">{item.type ? locationTypeLabels[item.type] : "Chưa có loại hợp lệ"}</td>
-                      <td className="whitespace-nowrap px-3 py-4 font-mono text-xs text-muted">
+                      <th scope="row" className="break-words px-3 py-4 font-medium">
+                        {item.name}
+                        <div className="mt-1 space-y-1 text-xs font-normal text-muted @min-[42rem]:hidden">
+                          <p>{item.address}</p>
+                          <p>{item.type ? locationTypeLabels[item.type] : "Chưa có loại hợp lệ"}</p>
+                          <p className="font-mono">{validCoordinates(item.location)
+                            ? `${item.location.latitude.toFixed(6)}, ${item.location.longitude.toFixed(6)}`
+                            : "Chưa có tọa độ hợp lệ"}</p>
+                        </div>
+                      </th>
+                      <td className="hidden break-words px-3 py-4 text-xs @min-[42rem]:table-cell">{item.address}</td>
+                      <td className="hidden break-words px-3 py-4 text-xs @min-[42rem]:table-cell">{item.type ? locationTypeLabels[item.type] : "Chưa có loại hợp lệ"}</td>
+                      <td className="hidden break-words px-3 py-4 font-mono text-xs text-muted @min-[42rem]:table-cell">
                         {validCoordinates(item.location)
                           ? `${item.location.latitude.toFixed(6)}, ${item.location.longitude.toFixed(6)}`
                           : "Chưa có tọa độ hợp lệ"}
                       </td>
                       <td className="px-3 py-4"><div className="flex flex-wrap gap-2">
                         <button type="button" className={button} aria-label={`Xem ${item.name}`}
-                          onClick={(event) => { event.stopPropagation(); chooseLocation(item.id); }}>Xem</button>
+                          aria-haspopup="dialog"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            previewTrigger.current = event.currentTarget;
+                            chooseLocation(item.id);
+                            setPreviewId(item.id);
+                          }}>Xem</button>
                         <button type="button" className={button} disabled={busy || stale || !!review} aria-label={`Sửa ${item.name}`}
                           onClick={(event) => { event.stopPropagation(); openEditor(item); }}>Sửa</button>
                         <button type="button" className={button} disabled={busy || stale || !!review} aria-label={`Xóa ${item.name}`}
@@ -508,35 +569,27 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
             <section className="space-y-4 rounded-2xl border border-border bg-card p-4">
               <h2 className="font-bold">Bản đồ điểm an toàn</h2>
               <SafeLocationOverviewMap locations={visible} selectedId={selectedId} onSelect={chooseLocation} demo={source.demo} />
-              <div aria-label="Chi tiết điểm an toàn" className="rounded-xl border border-border bg-bg/40 p-4">
+              {!showPreview && <div aria-label="Chi tiết điểm an toàn" className="rounded-xl border border-border bg-bg/40 p-4 break-words">
                 <h3 className="mb-3 font-semibold">Chi tiết địa điểm</h3>
-                {selected && detailState.id === selected.id && detailState.kind === "error" && <div role="alert" className="mb-3 space-y-2 text-sm text-sos">
-                  <p>Không thể tải chi tiết: {describeError(detailState.error)}</p>
-                  <button type="button" className={button} disabled={!!authError}
-                    onClick={() => {
-                      setDetailState({ id: selected.id, kind: "loading", item: null, error: null });
-                      setDetailRetry((retry) => retry + 1);
-                    }}>Thử lại chi tiết</button>
-                </div>}
-                {selectedDetail ? <dl className="space-y-3 text-sm">
-                  {([
-                    ["Tên", selectedDetail.name],
-                    ["Địa chỉ", selectedDetail.address],
-                    ["Loại", selectedDetail.type ? locationTypeLabels[selectedDetail.type] : "Chưa có loại hợp lệ"],
-                    ["Tọa độ", validCoordinates(selectedDetail.location)
-                      ? `${selectedDetail.location.latitude.toFixed(6)}, ${selectedDetail.location.longitude.toFixed(6)}` : "Chưa có tọa độ hợp lệ"],
-                    ...(selectedDetail.description ? [["Mô tả", selectedDetail.description]] : []),
-                  ] as [string, string][]).map(([label, value]) => <div key={label}>
-                    <dt className="text-xs text-muted">{label}</dt>
-                    <dd className="mt-1 break-words">{value}</dd>
-                  </div>)}
-                </dl> : <p className="text-sm text-muted">{selected
-                  ? detailState.kind === "loading" ? "Đang tải chi tiết địa điểm theo ID…" : "Chi tiết chưa tải được. Chọn Thử lại chi tiết."
-                  : "Chọn dòng trong bảng hoặc ghim xanh lá trên bản đồ để xem chi tiết."}</p>}
-              </div>
+                {detailContent}
+              </div>}
             </section>
           </div>
         </>}
+
+        {showPreview && <dialog ref={previewDialog} aria-labelledby="safe-location-detail-title"
+          onCancel={(event) => { event.preventDefault(); setPreviewId(null); }}
+          className="m-auto w-[min(94vw,40rem)] overflow-hidden rounded-2xl border border-border bg-card p-0 text-text backdrop:bg-black/65">
+          <div className="flex max-h-[90dvh] flex-col">
+            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
+              <h2 id="safe-location-detail-title" className="text-lg font-bold sm:text-xl">Chi tiết điểm an toàn</h2>
+              <button type="button" className={`${button} min-h-11 shrink-0`} onClick={() => setPreviewId(null)}>Đóng</button>
+            </header>
+            <div aria-label="Chi tiết điểm an toàn" className="min-h-0 overflow-y-auto overscroll-y-contain break-words px-4 py-4 sm:px-6">
+              {detailContent}
+            </div>
+          </div>
+        </dialog>}
 
         {editor !== undefined && <SafeLocationForm key={editor?.id ?? "new"} location={editor}
           demo={source.demo} busy={saving} error={saveError}

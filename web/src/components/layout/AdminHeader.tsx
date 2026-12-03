@@ -27,11 +27,6 @@ export function AdminHeader({ alertCount, title = "Tổng quan" }: AdminHeaderPr
         <span className="truncate font-medium text-text">{title}</span>
       </nav>
 
-      <span className="hidden items-center gap-2 rounded-full border border-safe/40 bg-safe/10 px-3 py-1 font-mono text-[11px] tracking-wide text-safe xl:flex">
-        <span className="h-2 w-2 rounded-full bg-safe" />
-        HỆ THỐNG TRỰC BAN 24/7
-      </span>
-
       <div className="ml-auto flex items-center gap-3">
         <AdminRefreshControl />
         <div className="hidden items-center gap-2 rounded-lg border border-border bg-card/60 px-3 py-1.5 font-mono text-sm sm:flex">
@@ -39,20 +34,20 @@ export function AdminHeader({ alertCount, title = "Tổng quan" }: AdminHeaderPr
           <span>{formatClock(now)} ICT</span>
         </div>
         <div className="relative">
-          <button type="button" aria-label="Mở thông báo" aria-expanded={notificationsOpen}
+          <button type="button" aria-label={alertCount === undefined ? "Mở bảng cảnh báo và SOS" : `Mở bảng cảnh báo và SOS. ${alertCount} cảnh báo V2 đang bật`} aria-expanded={notificationsOpen}
             aria-controls="admin-notifications" onClick={() => setNotificationsOpen((value) => !value)}
-            className="relative rounded-lg p-2 text-muted hover:bg-card hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-water">
-            <Icon name="bell" className="h-5 w-5" />
-            {alertCount !== undefined && alertCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-sos px-1 font-mono text-[10px] font-bold text-white">
-                {alertCount}
+            className="flex items-center gap-2 rounded-lg p-2 text-muted hover:bg-card hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-water">
+            <Icon name="bell" className="h-5 w-5 shrink-0" />
+            {alertCount !== undefined && (
+              <span className="text-left text-xs leading-tight">
+                {alertCount} cảnh báo đang bật
               </span>
             )}
           </button>
-          {notificationsOpen && <div id="admin-notifications" role="region" aria-label="Thông báo hệ thống"
-            className="absolute right-0 top-full z-50 mt-2 w-72 rounded-xl border border-border bg-card p-4 text-sm text-text shadow-xl">
-            <h2 className="mb-2 font-semibold">Thông báo</h2>
-            <p className="mb-3 text-xs text-muted">Chưa có danh sách thông báo riêng từ hệ thống. Bạn có thể kiểm tra các cảnh báo và yêu cầu SOS hiện tại.</p>
+          {notificationsOpen && <div id="admin-notifications" role="region" aria-label="Cảnh báo và SOS"
+            className="absolute right-0 top-full z-50 mt-2 w-[min(18rem,calc(100vw-6rem))] rounded-xl border border-border bg-card p-4 text-sm text-text shadow-xl">
+            <h2 className="mb-2 font-semibold">Cảnh báo và SOS</h2>
+            <p className="mb-3 text-xs text-muted">{alertCount !== undefined ? `${alertCount} cảnh báo V2 đang bật.` : "Xem danh sách cảnh báo lũ và yêu cầu SOS."}</p>
             <div className="flex flex-col gap-2">
               <Link to="/admin/flood-warnings" onClick={() => setNotificationsOpen(false)} className="text-water hover:underline">Xem cảnh báo lũ</Link>
               <Link to="/admin/sos" onClick={() => setNotificationsOpen(false)} className="text-water hover:underline">Xem yêu cầu SOS</Link>

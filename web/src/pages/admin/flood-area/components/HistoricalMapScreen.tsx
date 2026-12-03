@@ -157,11 +157,11 @@ export default function HistoricalMapScreen() {
     return (
         <AppShell
             nav={ADMIN_NAV}
-            brandSub="COMMAND C4I"
+            brandSub="Quản trị hệ thống"
             brandTag="ADMIN"
-            roleLabel="QUẢN TRỊ VIÊN C4I"
+            roleLabel="QUẢN TRỊ VIÊN"
             accent="water"
-            header={<AdminHeader alertCount={0} title="Bản đồ trực quan" />}
+            header={<AdminHeader title="Bản đồ trực quan" />}
         >
             <div className="mx-auto max-w-[1500px] space-y-5">
                 {                                                                                   }

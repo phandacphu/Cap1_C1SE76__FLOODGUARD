@@ -26,7 +26,8 @@ test('report range chooses a server SOS window, while export stays disabled', ()
   assert.match(screen, /fetchSosReport\(token, range\)/);
   assert.match(screen, /fetchWarningReport\(token\)/);
   assert.match(screen, /conic-gradient/);
-  assert.match(screen, /disabled title="Chưa có chức năng xuất báo cáo/);
+  assert.match(screen, /Chỉ áp dụng cho số liệu SOS/);
+  assert.match(screen, /<button type="button" disabled className=[^\n]+\n[^\n]+Xuất báo cáo \(chưa khả dụng\)/);
 });
 
 test('reports show verified counts and no fixture or fake time-series values', () => {

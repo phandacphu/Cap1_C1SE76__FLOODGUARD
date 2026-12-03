@@ -285,15 +285,27 @@ export default function FloodWarningManagementScreen({ source }: { source: Warni
       pending !== null ||
       pendingEdit !== null,
   });
-  return <AppShell nav={ADMIN_NAV} brandSub="COMMAND C4I" brandTag="ADMIN" roleLabel="QUẢN TRỊ VIÊN C4I" accent="water" header={<AdminHeader title="Quản lý cảnh báo lũ" />}>
-    <div className="mx-auto max-w-[96rem] space-y-5">
-      <section className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6">
-        <div><p className="font-mono text-xs tracking-widest text-water">ADMIN · CẢNH BÁO V2</p><h1 className="mt-2 text-2xl font-bold">Quản lý cảnh báo mưa lớn và nguy cơ ngập</h1>
-          <p className="mt-2 text-sm text-muted">Bản tin áp dụng cho tất cả vùng công bố của hệ thống · Giờ hiển thị GMT+7.</p></div>
-        <div className="flex gap-2"><button className={button} disabled={loading || busy || authError} onClick={() => void refresh()}>Làm mới</button>
-          <button className="rounded-lg bg-water px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50" disabled={busy || !!pending || !!pendingEdit || authError} onClick={() => { setFormError(""); setEditor(null); }}>+ Tạo cảnh báo</button></div>
-      </section>
-      {source.demo && <p className="rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm text-warn">TEST ONLY · Mọi bản tin trong chế độ mô phỏng không được gửi tới người dân.</p>}
+  const detailOpen = detailBusy || detail !== null;
+  const detailDialog = useRef<HTMLDialogElement>(null);
+  const cancelDeactivate = useRef<HTMLButtonElement>(null);
+  const confirmation = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const dialog = detailDialog.current;
+    if (!detailOpen || !dialog) return;
+    const previousFocus = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, [detailOpen]);
+  useEffect(() => {
+    if (!confirmOff) return;
+    cancelDeactivate.current?.focus({ preventScroll: true });
+    confirmation.current?.scrollIntoView({ block: "nearest" });
+  }, [confirmOff]);
+
+  const feedback = <>
       {pending && <section className="space-y-2 rounded-xl border border-warn/40 bg-warn/10 p-4 text-sm" role="alert">
         <strong>Thao tác tạo chưa xác định kết quả</strong><p>“{pending.body.title}” · Khóa: <code>{pending.key}</code>. Không tạo bản tin mới hoặc thay nội dung khi chưa giải quyết thao tác này.</p>
         <div className="flex flex-wrap gap-2"><button className={button} disabled={busy || authError} onClick={() => void reconcile()}>Đối chiếu yêu cầu</button>
@@ -310,6 +322,17 @@ export default function FloodWarningManagementScreen({ source }: { source: Warni
       {error && <section role="alert" className="rounded-lg border border-sos/35 bg-sos/10 p-4 text-sm"><strong>{rows ? "Chưa thể cập nhật — đang giữ dữ liệu lần đọc trước" : "Không tải được dữ liệu"}</strong><p>{error}</p>
         {authError ? <button className={button} onClick={() => { guard.current.lock(); logout(); navigate("/login", { replace: true }); }}>Đăng nhập lại</button> : <button className={button} disabled={loading} onClick={() => void refresh()}>Thử lại</button>}</section>}
       {loading && <p role="status" className="text-sm text-muted">{rows ? "Đang cập nhật…" : "Đang tải dữ liệu V2…"}</p>}
+  </>;
+  return <AppShell nav={ADMIN_NAV} brandSub="Quản trị hệ thống" brandTag="ADMIN" roleLabel="QUẢN TRỊ VIÊN" accent="water" header={<AdminHeader title="Quản lý cảnh báo lũ" />}>
+    <div className="mx-auto max-w-[96rem] space-y-5">
+      <section className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6">
+        <div><p className="font-mono text-xs tracking-widest text-water">ADMIN · CẢNH BÁO V2</p><h1 className="mt-2 text-2xl font-bold">Quản lý cảnh báo mưa lớn và nguy cơ ngập</h1>
+          <p className="mt-2 text-sm text-muted">Bản tin áp dụng cho tất cả vùng công bố của hệ thống · Giờ hiển thị GMT+7.</p></div>
+        <div className="flex gap-2"><button className={button} disabled={loading || busy || authError} onClick={() => void refresh()}>Làm mới</button>
+          <button className="rounded-lg bg-water px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50" disabled={busy || !!pending || !!pendingEdit || authError} onClick={() => { setFormError(""); setEditor(null); }}>+ Tạo cảnh báo</button></div>
+      </section>
+      {source.demo && <p className="rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm text-warn">TEST ONLY · Mọi bản tin trong chế độ mô phỏng không được gửi tới người dân.</p>}
+      {!detailOpen && feedback}
       {summary && <div className="grid gap-3 sm:grid-cols-3"><KpiCard label="Tổng bản tin V2" icon="alert" value={String(summary.total)} tone="text" />
         <KpiCard label="Đang bật" icon="pulse" value={String(summary.active)} tone="safe" />
         <KpiCard label="Đã tắt" icon="history" value={String(summary.inactive)} tone="warn" /></div>}
@@ -327,22 +350,56 @@ export default function FloodWarningManagementScreen({ source }: { source: Warni
             <td className="p-3">{warningTime(row.startAt)}</td><td className="p-3">{warningTime(row.endAt)}</td>
             <td className="p-3"><button className={button} onClick={() => void openDetail(row.id)} disabled={detailBusy || authError}>Xem chi tiết</button></td></tr>)}</tbody></table></div>)}
       </section>
-      {detailBusy && <p role="status">Đang tải chi tiết…</p>}
-      {detail && <section className="space-y-3 rounded-2xl border border-border bg-card p-5" aria-label="Chi tiết cảnh báo">
-        <div className="flex justify-between gap-3"><h2 className="text-xl font-bold">Chi tiết bản tin</h2><button className={button} onClick={closeDetail}>Đóng</button></div>
-        <h3 className="font-semibold">{detail.title}</h3><p className="whitespace-pre-wrap text-sm">{detail.content}</p>
-        <dl className="grid gap-2 text-xs text-muted sm:grid-cols-2"><div>Mã: {detail.id}</div><div>Phiên bản nội dung: {detail.revision}</div>
-          <div>Trạng thái: {detail.status === "active" ? "Đang bật" : "Đã tắt"}</div><div>Phạm vi: Tất cả vùng hệ thống công bố</div>
-          <div>Bắt đầu: {warningTime(detail.startAt)}</div><div>Kết thúc: {warningTime(detail.endAt)}</div>
-          <div>Tạo lúc: {warningTime(detail.createdAt)}</div><div>Cập nhật: {warningTime(detail.updatedAt)}</div></dl>
-        {detail.status === "active" && <div className="flex gap-2"><button className={button} disabled={busy || authError || !!pendingEdit || detailBusy} onClick={() => { if (detailSync.current || detailBusy || selectedId.current !== detail.id) return; setFormError(""); setEditor(detail); }}>Chỉnh sửa</button>
-          <button className={`${button} text-sos`} disabled={busy || authError || !!pendingEdit || detailBusy} onClick={() => { if (detailSync.current || detailBusy || selectedId.current !== detail.id) return; setConfirmOff(true); }}>Tắt cảnh báo</button></div>}
-        {detail.status === "inactive" && <p className="text-sm text-muted">Bản tin lịch sử chỉ xem. Đợt mới cần tạo bản tin mới.</p>}
-      </section>}
-      {confirmOff && detail && <section role="alertdialog" aria-modal="true" aria-label="Xác nhận tắt cảnh báo" className="rounded-xl border border-sos/40 bg-card p-5">
-        <p>Bạn chắc chắn muốn tắt “{detail.title}”? Không thể bật lại hoặc sửa bản tin đã tắt.</p><div className="mt-3 flex gap-2">
-          <button className={button} disabled={busy} onClick={() => setConfirmOff(false)}>Hủy</button>
-          <button className={`${button} text-sos`} disabled={busy || authError || detailBusy} onClick={() => void deactivate()}>{busy ? "Đang tắt…" : "Xác nhận tắt"}</button></div></section>}
+      {detailOpen && <dialog ref={detailDialog} aria-labelledby="warning-detail-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          if (confirmOff) setConfirmOff(false);
+          else closeDetail();
+        }}
+        className="m-auto w-[min(94vw,42rem)] overflow-hidden rounded-2xl border border-border bg-card p-0 text-text backdrop:bg-black/70">
+        <div className="flex max-h-[90dvh] flex-col">
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border p-4 sm:px-6">
+            <h2 id="warning-detail-title" className="text-lg font-bold sm:text-xl">Chi tiết bản tin cảnh báo</h2>
+            <button type="button" className={`${button} shrink-0`} onClick={closeDetail}>Đóng</button>
+          </header>
+          <div className="min-h-0 space-y-4 overflow-y-auto break-words p-4 sm:p-6">
+            {feedback}
+            {detailBusy && <p role="status" className="text-sm text-muted">Đang tải chi tiết…</p>}
+            {detail && <>
+              <h3 className="text-lg font-semibold">{detail.title}</h3>
+              <p className="whitespace-pre-wrap text-sm">{detail.content}</p>
+              <dl className="grid gap-2 text-sm text-muted sm:grid-cols-2">
+                <div><dt className="inline font-medium">Mã: </dt><dd className="inline">{detail.id}</dd></div>
+                <div><dt className="inline font-medium">Phiên bản nội dung: </dt><dd className="inline">{detail.revision}</dd></div>
+                <div><dt className="inline font-medium">Trạng thái: </dt><dd className="inline">{detail.status === "active" ? "Đang bật" : "Đã tắt"}</dd></div>
+                <div><dt className="inline font-medium">Phạm vi: </dt><dd className="inline">Tất cả vùng hệ thống công bố</dd></div>
+                <div><dt className="inline font-medium">Bắt đầu: </dt><dd className="inline">{warningTime(detail.startAt)}</dd></div>
+                <div><dt className="inline font-medium">Kết thúc: </dt><dd className="inline">{warningTime(detail.endAt)}</dd></div>
+                <div><dt className="inline font-medium">Tạo lúc: </dt><dd className="inline">{warningTime(detail.createdAt)}</dd></div>
+                <div><dt className="inline font-medium">Cập nhật: </dt><dd className="inline">{warningTime(detail.updatedAt)}</dd></div>
+              </dl>
+              {detail.status === "inactive" && <p className="text-sm text-muted">Bản tin lịch sử chỉ xem. Đợt mới cần tạo bản tin mới.</p>}
+              {confirmOff && <p ref={confirmation} id="warning-deactivation-prompt" role="alert" className="rounded-lg border border-sos/40 p-3 text-sm">
+                Bạn chắc chắn muốn tắt “{detail.title}”? Không thể bật lại hoặc sửa bản tin đã tắt.
+              </p>}
+            </>}
+          </div>
+          <footer className="shrink-0 border-t border-border p-4 sm:px-6">
+            {confirmOff && detail ? <div role="group" aria-label="Xác nhận tắt cảnh báo" aria-describedby="warning-deactivation-prompt">
+              <div className="flex flex-wrap justify-end gap-2">
+                <button ref={cancelDeactivate} type="button" className={button} disabled={busy} onClick={() => setConfirmOff(false)}>Hủy</button>
+                <button type="button" className={`${button} text-sos`} disabled={busy || authError || detailBusy} onClick={() => void deactivate()}>{busy ? "Đang tắt…" : "Xác nhận tắt"}</button>
+              </div>
+            </div> : <div className="flex flex-wrap justify-end gap-2">
+              <button type="button" className={button} disabled={loading || busy || authError} onClick={() => void refresh()}>Làm mới</button>
+              {detail?.status === "active" && <>
+                <button type="button" className={button} disabled={busy || authError || !!pendingEdit || detailBusy} onClick={() => { if (detailSync.current || detailBusy || selectedId.current !== detail.id) return; setFormError(""); setEditor(detail); }}>Chỉnh sửa</button>
+                <button type="button" className={`${button} text-sos`} disabled={busy || authError || !!pendingEdit || detailBusy} onClick={() => { if (detailSync.current || detailBusy || selectedId.current !== detail.id) return; setConfirmOff(true); }}>Tắt cảnh báo</button>
+              </>}
+            </div>}
+          </footer>
+        </div>
+      </dialog>}
       {editor !== undefined && !authError && <FloodWarningForm key={editor?.id ?? "create"} warning={editor} busy={busy} locked={!!pending || !!pendingEdit} error={formError}
         onClose={() => setEditor(undefined)} onSave={(fields) => void save(fields)} />}
     </div>

@@ -25,7 +25,7 @@ export function RescueLayout({
   return (
     <AppShell
       nav={RESCUE_NAV}
-      brandSub="RESCUE STAFF"
+      brandSub="Nhân viên cứu hộ"
       roleLabel="NHÂN VIÊN CỨU HỘ"
       accent="safe"
       badges={waitingCount === undefined ? undefined : { "/rescue/sos": waitingCount }}

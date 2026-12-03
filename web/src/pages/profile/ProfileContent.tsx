@@ -6,6 +6,7 @@ interface ProfileContentProps {
   loading: boolean;
   error: string | null;
   onRefresh: () => void;
+  showRefresh?: boolean;
   accent?: "water" | "safe";
 }
 
@@ -20,6 +21,7 @@ export function ProfileContent({
   loading,
   error,
   onRefresh,
+  showRefresh = true,
   accent = "water",
 }: ProfileContentProps) {
   const accentClass =
@@ -53,7 +55,7 @@ export function ProfileContent({
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-end">
+      {(showRefresh || (!loading && error)) && <div className="flex justify-end">
         <button
           type="button"
           onClick={onRefresh}
@@ -66,7 +68,7 @@ export function ProfileContent({
           />
           {loading ? "Đang tải..." : error ? "Thử lại" : "Làm mới"}
         </button>
-      </div>
+      </div>}
 
       {loading && (
         <div
@@ -87,19 +89,19 @@ export function ProfileContent({
       )}
 
       {!loading && !error && profile && (
-        <div className="grid items-start gap-5 lg:grid-cols-3">
-          <section className="rounded-2xl border border-border bg-card p-6">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <section className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6">
             <div
               className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full ${accentClass}`}
             >
               <Icon name="user" className="h-10 w-10" />
             </div>
 
-            <h2 className="mt-4 break-words text-center text-xl font-bold">
+            <h2 className="mt-4 wrap-anywhere text-center text-lg font-bold sm:text-xl">
               {profile.fullName ?? "Chưa cập nhật họ tên"}
             </h2>
 
-            <p className="mt-2 break-all text-center text-sm text-muted">
+            <p className="mt-2 wrap-anywhere text-center text-sm text-muted">
               {profile.email ?? "Chưa cập nhật email"}
             </p>
 
@@ -112,23 +114,23 @@ export function ProfileContent({
             </div>
 
             <div className="mt-6 border-t border-border pt-4">
-              <p className="text-xs text-muted">Trạng thái tài khoản</p>
+              <p className="text-sm text-muted">Trạng thái tài khoản</p>
               <p className={`mt-2 text-sm font-semibold ${statusClass}`}>
                 {statusLabel}
               </p>
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-2xl border border-border bg-card lg:col-span-2">
-            <div className="border-b border-border px-6 py-4">
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="border-b border-border px-4 py-4 sm:px-6">
               <h2 className="font-semibold">Thông tin cá nhân</h2>
             </div>
 
-            <dl className="grid gap-x-6 gap-y-5 p-6 sm:grid-cols-2">
+            <dl className="grid gap-x-6 gap-y-5 p-4 sm:grid-cols-2 sm:p-6">
               {fields.map(([label, value]) => (
                 <div key={label} className="min-w-0">
-                  <dt className="text-xs text-muted">{label}</dt>
-                  <dd className="mt-2 break-words text-sm font-medium [overflow-wrap:anywhere]">
+                  <dt className="text-sm text-muted">{label}</dt>
+                  <dd className="mt-1 wrap-anywhere text-sm font-medium">
                     {value}
                   </dd>
                 </div>

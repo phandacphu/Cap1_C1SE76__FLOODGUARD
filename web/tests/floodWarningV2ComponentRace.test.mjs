@@ -70,6 +70,7 @@ function mount(source, { effects = false } = {}) {
     return found;
   }
   const label = (node) => typeof node === 'string' ? node : Array.isArray(node) ? node.map(label).join('') : node?.props ? label(node.props.children) : '';
+  const detailDialog = () => elements(tree).find((node) => node.type === 'dialog' && node.props['aria-labelledby'] === 'warning-detail-title');
   const button = (name) => {
     const buttons = elements(tree).filter((node) => node.type === 'button');
     const match = buttons.find((node) => label(node).includes(name));
@@ -80,7 +81,8 @@ function mount(source, { effects = false } = {}) {
     render, button, ApiError,
     unmount: () => slots.forEach((slot) => slot?.cleanup?.()),
     buttons: (name) => elements(tree).filter((node) => node.type === 'button' && label(node).includes(name)).map((node) => node.props),
-    detailText: () => label(elements(tree).find((node) => node.type === 'section' && node.props['aria-label'] === 'Chi tiết cảnh báo')),
+    detailDialog,
+    detailText: () => label(detailDialog()),
     editForm: () => elements(tree).find((node) => typeof node.props.onSave === 'function' && 'warning' in node.props)?.props,
     labels: () => elements(tree).map(label).join(' '),
   };
@@ -93,6 +95,29 @@ function deferred() {
 }
 const tick = async () => { for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve)); };
 const warning = (id) => ({ id, title: `Warning ${id}`, content: 'Body', status: 'active', revision: 1, schemaVersion: 2, startAt: '2026-11-24T00:00:00Z', endAt: null, createdAt: '2026-11-24T00:00:00Z', updatedAt: '2026-11-24T00:00:00Z' });
+
+test('detail opens in a dialog while loading and Escape prevents a late response from reopening it', async () => {
+  const pendingDetail = deferred();
+  const source = {
+    demo: true,
+    async list() { return [warning('A')]; },
+    async summary() { return { total: 1, active: 1, inactive: 0 }; },
+    detail() { return pendingDetail.promise; },
+  };
+  const view = mount(source); view.render();
+  view.button('Làm mới').onClick(); await tick(); view.render();
+  view.button('Xem chi tiết').onClick(); view.render();
+  assert.match(view.detailText(), /Chi tiết bản tin cảnh báo.*Đang tải chi tiết/);
+
+  let defaultPrevented = false;
+  view.detailDialog().props.onCancel({ preventDefault() { defaultPrevented = true; } });
+  view.render();
+  assert.equal(defaultPrevented, true);
+  assert.equal(view.detailDialog(), undefined);
+
+  pendingDetail.resolve(warning('A')); await tick(); view.render();
+  assert.equal(view.detailDialog(), undefined);
+});
 
 test('component locks edit/deactivate while refreshing and after failed reconciliation', async () => {
   let listFailure = false;

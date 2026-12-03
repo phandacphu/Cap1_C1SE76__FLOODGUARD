@@ -531,9 +531,9 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
   return (
     <AppShell
       nav={ADMIN_NAV}
-      brandSub="COMMAND C4I"
+      brandSub="Quản trị hệ thống"
       brandTag="ADMIN"
-      roleLabel="QUẢN TRỊ VIÊN C4I"
+      roleLabel="QUẢN TRỊ VIÊN"
       accent="water"
       header={<AdminHeader alertCount={alertsLoading || alerts.error ? undefined : adminAlertCount} title="Bản đồ trực quan" />}
     >
