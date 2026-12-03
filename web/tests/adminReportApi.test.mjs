@@ -44,7 +44,7 @@ test('both screens use the same area request and total cards independent of SOS 
   assert.match(screen, /const areaRequest = fetchFloodAreaStatistics\(token\)/);
   assert.match(screen, /<FloodAreaTotals data=\{areas\.data\}/);
   assert.match(management, /fetchFloodAreaStatistics\(token\)/);
-  assert.match(management, /<FloodAreaTotals data=\{systemResult\?\.data \?\? null\}/);
+  assert.match(management, /<FloodAreaTotals data=\{systemResult\?\.data \?\? null\} showDescription=\{false\}/);
   assert.match(management, /onClick=\{\(\) => \{ refresh\(\); refreshHistory\(\); \}\}/);
   assert.match(management, /JSON\.stringify\(\[token, revision, historyRound\]\)/);
   assert.doesNotMatch(management, /Thống kê vùng Admin|admin-area-stats/);
@@ -65,18 +65,20 @@ test('area statistics deduplicate map records, add Admin records by type and exc
   assert.deepEqual({ ...combined }, { total: 5, flood: 2, lowLying: 3 });
 });
 
-test('the shared summary renders exactly three cards and distinguishes zero from unavailable', () => {
+test('the shared summary renders three cards with or without the description', () => {
   const { FloodAreaTotals } = loader({
     '../../components/KpiCard': { KpiCard: 'test-kpi' },
   })('pages/admin/flood-area/components/FloodAreaTotals.tsx');
-  const cards = (data) => Array.from(FloodAreaTotals({ data }).props.children[1].props.children,
+  const cards = (data, showDescription) => Array.from(FloodAreaTotals({ data, showDescription }).props.children[1].props.children,
     ({ props }) => [props.label, props.value]);
   assert.deepEqual(cards({ total: 5, flood: 2, lowLying: 3 }),
     [['Tổng vùng', '5'], ['Vùng ngập', '2'], ['Vùng trũng', '3']]);
   assert.deepEqual(cards({ total: 0, flood: 0, lowLying: 0 }),
     [['Tổng vùng', '0'], ['Vùng ngập', '0'], ['Vùng trũng', '0']]);
-  assert.deepEqual(cards(null),
+  assert.deepEqual(cards(null, false),
     [['Tổng vùng', '—'], ['Vùng ngập', '—'], ['Vùng trũng', '—']]);
+  assert.equal(FloodAreaTotals({ data: null }).props.children[0].type, 'p');
+  assert.equal(FloodAreaTotals({ data: null, showDescription: false }).props.children[0], false);
 });
 
 test('report removes stale data on range change and blocks late responses and access denial', () => {
