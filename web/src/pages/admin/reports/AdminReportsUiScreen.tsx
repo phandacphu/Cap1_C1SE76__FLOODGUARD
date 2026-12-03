@@ -33,7 +33,7 @@ export default function AdminReportsUiScreen() {
 
     const sosRequest = fetchSosReport(token, range);
     const warningRequest = fetchWarningReport(token);
-    const areaRequest = fetchFloodAreaStatistics(token).combined;
+    const areaRequest = fetchFloodAreaStatistics(token);
     const locationRequest = fetchSafeLocationReport(token);
     void sosRequest.then((data) => {
       if (allowed()) setSos({ data, loading: false, error: "", stale: false });
@@ -53,7 +53,7 @@ export default function AdminReportsUiScreen() {
       if (allowed()) setAreas({ data, loading: false, error: "", stale: false });
     }, (cause: unknown) => {
       if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) { deny(cause); return; }
-      if (allowed()) setAreas((old) => ({ ...old, loading: false, error: failed(cause), stale: old.data !== null }));
+      if (allowed()) setAreas({ data: null, loading: false, error: failed(cause), stale: false });
     });
     void locationRequest.then((data) => {
       if (allowed()) setLocations({ data, loading: false, error: "", stale: false });
@@ -116,7 +116,7 @@ export default function AdminReportsUiScreen() {
     {locations.loading && <p role="status" className="text-sm text-slate-400">Đang tải thống kê điểm an toàn…</p>}
     {sos.error && <p role="alert" className="rounded-xl border border-amber-600/40 p-4 text-sm">SOS: {sos.stale ? "Chưa cập nhật, đang hiển thị dữ liệu cũ. " : ""}{sos.error}<button className={`${previewSecondaryButton} ml-3`} disabled={locked} onClick={refresh}>Thử lại</button></p>}
     {warning.error && <p role="alert" className="rounded-xl border border-amber-600/40 p-4 text-sm">Cảnh báo lũ: {warning.stale ? "Chưa cập nhật, đang hiển thị dữ liệu cũ. " : ""}{warning.error}<button className={`${previewSecondaryButton} ml-3`} disabled={locked} onClick={refresh}>Thử lại</button></p>}
-    {areas.error && <p role="alert" className="rounded-xl border border-amber-600/40 p-4 text-sm">Vùng ngập: {areas.stale ? "Chưa cập nhật, đang hiển thị dữ liệu cũ. " : ""}{areas.error}<button className={`${previewSecondaryButton} ml-3`} disabled={locked} onClick={refresh}>Thử lại</button></p>}
+    {areas.error && <p role="alert" className="rounded-xl border border-amber-600/40 p-4 text-sm">Chưa xác định thống kê vùng: {areas.error}<button className={`${previewSecondaryButton} ml-3`} disabled={locked} onClick={refresh}>Thử lại</button></p>}
     {locations.error && <p role="alert" className="rounded-xl border border-amber-600/40 p-4 text-sm">Điểm an toàn: {locations.stale ? "Chưa cập nhật, đang hiển thị dữ liệu cũ. " : ""}{locations.error}<button className={`${previewSecondaryButton} ml-3`} disabled={locked} onClick={refresh}>Thử lại</button></p>}
     <div className="grid gap-4 sm:grid-cols-3">
       <PreviewStat title="Tổng SOS" value={value(sos.data?.total)} detail="Trong kỳ đã chọn" />

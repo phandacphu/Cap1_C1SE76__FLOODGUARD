@@ -54,7 +54,7 @@ test('report has four real-data sections with business-facing flood warning name
   for (const name of ['Theo dõi SOS', 'Quản lý cảnh báo lũ', 'Quản lý vùng ngập', 'Quản lý điểm an toàn']) assert.ok(screen.includes(name));
   for (const path of ['/admin/sos', '/admin/flood-warnings', '/admin/flood-areas', '/admin/safe-locations']) assert.ok(screen.includes(`"${path}"`));
   assert.doesNotMatch(screen, /Cảnh báo V2|Lịch sử V2|detail="V2"/);
-  assert.match(screen, /fetchFloodAreaStatistics\(token\)\.combined/);
+  assert.match(screen, /const areaRequest = fetchFloodAreaStatistics\(token\)/);
   assert.match(screen, /locations\.data\.total/);
   assert.doesNotMatch(screen, /PreviewStat title="Chưa phân loại"|Quản lý vùng ngập · Trong kỳ/);
 });
