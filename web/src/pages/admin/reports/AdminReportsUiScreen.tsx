@@ -6,7 +6,9 @@ import { ApiError } from "../../../api/http";
 import type { SosSummary } from "../sos/sosTypes";
 import { AdminUiPreview, PreviewBadge, PreviewPanel, PreviewStat, previewSecondaryButton } from "../ui-preview/AdminUiPreview";
 import { locationTypeLabels } from "../safe-location/safeLocationTypes";
-import { fetchSosReport, fetchWarningReport, fetchFloodAreaReport, fetchManagedAreaReport, fetchSafeLocationReport, combineAreaReports, type ReportRange, type WarningSummary, type CombinedAreaSummary, type SafeLocationSummary } from "./reportApi";
+import { fetchSosReport, fetchWarningReport, fetchSafeLocationReport, type ReportRange, type WarningSummary, type SafeLocationSummary } from "./reportApi";
+import { fetchFloodAreaStatistics, type FloodAreaStatistics } from "../flood-area/floodAreaStatistics";
+import { FloodAreaTotals } from "../flood-area/components/FloodAreaTotals";
 
 type Load<T> = { data: T | null; loading: boolean; error: string; stale: boolean };
 const empty = <T,>(): Load<T> => ({ data: null, loading: true, error: "", stale: false });
@@ -18,7 +20,7 @@ export default function AdminReportsUiScreen() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [sos, setSos] = useState<Load<SosSummary>>(empty);
   const [warning, setWarning] = useState<Load<WarningSummary>>(empty);
-  const [areas, setAreas] = useState<Load<CombinedAreaSummary>>(empty);
+  const [areas, setAreas] = useState<Load<FloodAreaStatistics>>(empty);
   const [locations, setLocations] = useState<Load<SafeLocationSummary>>(empty);
   const [locked, setLocked] = useState(false);
   const generation = useRef(0);
@@ -31,8 +33,7 @@ export default function AdminReportsUiScreen() {
 
     const sosRequest = fetchSosReport(token, range);
     const warningRequest = fetchWarningReport(token);
-    const areaRequest = Promise.all([fetchFloodAreaReport(), fetchManagedAreaReport(token)])
-      .then(([history, managed]) => combineAreaReports(history, managed));
+    const areaRequest = fetchFloodAreaStatistics(token).combined;
     const locationRequest = fetchSafeLocationReport(token);
     void sosRequest.then((data) => {
       if (allowed()) setSos({ data, loading: false, error: "", stale: false });
@@ -155,20 +156,11 @@ export default function AdminReportsUiScreen() {
         : <p className="p-5 text-sm text-slate-400">Chưa có số liệu cảnh báo lũ.</p>}
     </PreviewPanel>
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h2 className="text-lg font-semibold">Quản lý vùng ngập</h2>
-        <p className="mt-1 text-sm text-muted">Tổng hợp dữ liệu bản đồ lịch sử và danh sách vùng quản lý.</p></div>
+      <h2 className="text-lg font-semibold">Quản lý vùng ngập</h2>
       {sectionLink("/admin/flood-areas", "Xem vùng ngập")}
     </div>
-    <PreviewPanel title="Thống kê vùng ngập và vùng trũng">
-      {areas.data ? <div className="space-y-5 p-5">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <PreviewStat title="Tổng vùng" value={areas.data.total} detail="Vùng ngập và vùng trũng" />
-          <PreviewStat title="Vùng ngập" value={areas.data.flood} detail="Tổng hợp từ hai nguồn" tone="warn" />
-          <PreviewStat title="Vùng trũng" value={areas.data.lowLying} detail="Tổng hợp từ hai nguồn" tone="water" />
-        </div>
-        {([ ["Vùng ngập", areas.data.flood, "bg-warn"], ["Vùng trũng", areas.data.lowLying, "bg-water"] ] as const).map(([label, count, color]) =>
-          <div key={label}><div className="mb-2 flex justify-between text-sm"><span>{label}</span><strong>{count}</strong></div><div className="h-3 overflow-hidden rounded-full bg-slate-800"><div className={`h-full ${color}`} style={{ width: `${areas.data!.total ? count / areas.data!.total * 100 : 0}%` }} /></div></div>)}
-      </div> : <p className="p-5 text-sm text-slate-400">Chưa có số liệu vùng ngập.</p>}
+    <PreviewPanel title="Thống kê toàn hệ thống">
+      <div className="p-4 sm:p-5"><FloodAreaTotals data={areas.data} /></div>
     </PreviewPanel>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="text-lg font-semibold">Quản lý điểm an toàn</h2>

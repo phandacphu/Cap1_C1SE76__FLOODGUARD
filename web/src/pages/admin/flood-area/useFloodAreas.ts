@@ -56,6 +56,7 @@ export function useFloodAreas() {
     areas: state.areas,
     error: state.error,
     loading: state.key !== key,
+    revision: round,
     refresh,
     create: (input: FloodAreaInput) => run(() => createArea(input), "Tạo vùng ngập thất bại."),
     update: (id: string, patch: Partial<FloodAreaInput>) => run(() => updateArea(id, patch), "Cập nhật vùng ngập thất bại."),
