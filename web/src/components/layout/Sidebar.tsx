@@ -10,8 +10,6 @@ interface SidebarProps {
 
   brandSub: string;
 
-  brandTag?: string;
-
   roleLabel: string;
   accent: "water" | "safe";
 
@@ -28,7 +26,6 @@ const ACCENT_ACTIVE = {
 export function Sidebar({
   items,
   brandSub,
-  brandTag,
   roleLabel,
   accent,
   badges,
@@ -48,28 +45,25 @@ export function Sidebar({
 
   return (
     <div className="flex h-full flex-col bg-bg">
-      <div className="flex items-center gap-3 px-5 py-5">
+      <div className="flex shrink-0 items-center gap-3 px-4 py-4">
         <img
           src={floodguardLogo}
-          alt="FLOODGUARD"
+          alt=""
+          width={40}
+          height={40}
           className="size-10 shrink-0 rounded-lg object-contain"
         />
         <div className="min-w-0 flex-1">
-          <p className="font-bold leading-tight tracking-wide text-water">
+          <p className="text-base font-bold leading-tight tracking-wide text-water">
             FLOODGUARD
           </p>
-          <p className="font-mono text-[10px] tracking-[0.2em] text-muted">
+          <p className="mt-0.5 text-xs leading-normal text-muted">
             {brandSub}
           </p>
         </div>
-        {brandTag && (
-          <span className="rounded border border-water/40 bg-water/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-water">
-            {brandTag}
-          </span>
-        )}
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-3" aria-label="Menu chính">
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-3" aria-label="Menu chính">
         {items.map((item) =>
           item.to ? (
             <NavLink
@@ -105,7 +99,7 @@ export function Sidebar({
         )}
       </nav>
 
-      <div className="m-3 rounded-xl border border-border bg-card/60 p-3">
+      <div className="m-3 shrink-0 rounded-xl border border-border bg-card/60 p-3">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-water/20 text-water">
             <Icon name="user" className="h-5 w-5" />

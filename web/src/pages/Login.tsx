@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { Icon } from '../components/ui/Icon'
 import {
   AuthError,
   FORBIDDEN_MESSAGE,
@@ -24,6 +25,12 @@ const ICON = {
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
 }
+
+const FEATURES = [
+  { icon: 'flood', color: 'text-water', title: 'Cảnh báo ngập lụt', description: 'Theo dõi bản tin và bản đồ vùng ngập.' },
+  { icon: 'sos', color: 'text-sos', title: 'Theo dõi SOS', description: 'Xem yêu cầu khẩn cấp và trạng thái xử lý.' },
+  { icon: 'shield', color: 'text-safe', title: 'Điểm an toàn', description: 'Tra cứu địa điểm hỗ trợ người dân và lực lượng cứu hộ.' },
+] as const
 
 export function Login() {
   const { user, isAuthenticated, login } = useAuth()
@@ -76,19 +83,48 @@ export function Login() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-bg px-4 py-8 text-text sm:px-6 sm:py-12">
-      <div className="w-full max-w-md space-y-6">
-        <header className="flex flex-col items-center gap-3 text-center">
-          <img src={logo} alt="" className="size-14 rounded-xl object-contain sm:size-16" />
-          <h1 className="text-2xl font-bold tracking-wide sm:text-3xl">FLOODGUARD</h1>
-          <p className="max-w-xs text-sm leading-relaxed text-muted">
-            Quản lý cảnh báo ngập lụt, theo dõi SOS và hỗ trợ cứu hộ.
-          </p>
-        </header>
+    <main className="grid min-h-dvh content-center bg-bg text-text lg:grid-cols-2 lg:content-stretch">
+      <section className="relative flex min-w-0 items-center justify-center overflow-hidden px-4 pt-8 sm:px-6 lg:px-10 lg:py-12 xl:px-14">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(ellipse_at_20%_25%,color-mix(in_srgb,var(--color-water)_12%,transparent),transparent_62%),radial-gradient(ellipse_at_80%_90%,color-mix(in_srgb,var(--color-safe)_8%,transparent),transparent_58%)] lg:block"
+        />
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+          viewBox="0 0 600 800"
+          preserveAspectRatio="none"
+          fill="none"
+        >
+          <path d="M215 0C190 120 230 260 245 380S230 640 250 800" stroke="#22d3ee" strokeOpacity=".35" strokeWidth="2" />
+          <path d="M210 0C185 120 225 260 240 380S225 640 245 800" stroke="#22d3ee" strokeOpacity=".12" strokeWidth="8" />
+          <path d="M240 260C330 300 420 330 600 420" stroke="#4ade80" strokeOpacity=".4" strokeWidth="1" strokeDasharray="4 5" />
+        </svg>
 
+        <div className="relative w-full max-w-xl space-y-7">
+          <header className="flex flex-col items-center gap-3 text-center lg:flex-row lg:gap-4 lg:text-left">
+            <img src={logo} alt="" className="size-14 shrink-0 rounded-xl object-contain sm:size-16" />
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold tracking-wide sm:text-3xl xl:text-4xl">FLOOD<span className="text-water">GUARD</span></h1>
+              <p className="mt-2 text-sm leading-relaxed text-muted">Quản lý cảnh báo ngập lụt, theo dõi SOS và hỗ trợ cứu hộ.</p>
+            </div>
+          </header>
+          <ul className="hidden grid-cols-3 gap-3 lg:grid" aria-label="Chức năng FLOODGUARD">
+            {FEATURES.map(({ icon, color, title, description }) => (
+              <li key={icon} className="min-w-0 space-y-2 rounded-xl border border-border bg-card p-3 xl:p-4">
+                <Icon name={icon} aria-hidden="true" className={`size-6 ${color}`} />
+                <h2 className="text-sm font-semibold">{title}</h2>
+                <p className="text-xs leading-relaxed text-muted">{description}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="flex min-w-0 items-center justify-center px-4 pb-8 pt-6 sm:px-6 lg:border-l lg:border-border lg:bg-card/40 lg:px-10 lg:py-12">
         <form
           onSubmit={handleSubmit}
-          className="min-w-0 space-y-5 rounded-2xl border border-border bg-card p-4 shadow-xl sm:p-8"
+          className="w-full min-w-0 max-w-md space-y-5 rounded-2xl border border-border bg-card p-4 shadow-xl sm:p-8"
           noValidate
           aria-labelledby="login-title"
         >
@@ -223,7 +259,7 @@ export function Login() {
             </p>
           )}
         </form>
-      </div>
+      </section>
     </main>
   )
 }

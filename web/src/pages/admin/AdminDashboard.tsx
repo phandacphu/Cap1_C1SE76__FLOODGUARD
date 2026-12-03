@@ -58,7 +58,6 @@ export function AdminDashboard() {
     <AppShell
       nav={ADMIN_NAV}
       brandSub="Quản trị hệ thống"
-      brandTag="ADMIN"
       roleLabel="QUẢN TRỊ VIÊN"
       accent="water"
       header={<AdminHeader alertCount={view?.alerts?.length} />}
