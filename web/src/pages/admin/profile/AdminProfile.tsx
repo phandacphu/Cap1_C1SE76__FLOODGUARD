@@ -18,7 +18,6 @@ export function AdminProfile() {
     <AppShell
       nav={ADMIN_NAV}
       brandSub="Quản trị hệ thống"
-      brandTag="ADMIN"
       roleLabel="QUẢN TRỊ VIÊN"
       accent="water"
       header={<AdminHeader title="Hồ sơ quản trị viên" />}

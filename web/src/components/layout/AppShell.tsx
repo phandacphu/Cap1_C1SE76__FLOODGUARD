@@ -6,7 +6,6 @@ import type { NavItem } from "./navConfig";
 interface AppShellProps {
   nav: NavItem[];
   brandSub: string;
-  brandTag?: string;
   roleLabel: string;
   accent: "water" | "safe";
 
@@ -20,7 +19,6 @@ interface AppShellProps {
 export function AppShell({
   nav,
   brandSub,
-  brandTag,
   roleLabel,
   accent,
   badges,
@@ -33,7 +31,6 @@ export function AppShell({
     <Sidebar
       items={nav}
       brandSub={brandSub}
-      brandTag={brandTag}
       roleLabel={roleLabel}
       accent={accent}
       badges={badges}

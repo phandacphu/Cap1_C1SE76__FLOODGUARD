@@ -323,7 +323,7 @@ export default function FloodWarningManagementScreen({ source }: { source: Warni
         {authError ? <button className={button} onClick={() => { guard.current.lock(); logout(); navigate("/login", { replace: true }); }}>Đăng nhập lại</button> : <button className={button} disabled={loading} onClick={() => void refresh()}>Thử lại</button>}</section>}
       {loading && <p role="status" className="text-sm text-muted">{rows ? "Đang cập nhật…" : "Đang tải dữ liệu cảnh báo…"}</p>}
   </>;
-  return <AppShell nav={ADMIN_NAV} brandSub="Quản trị hệ thống" brandTag="ADMIN" roleLabel="QUẢN TRỊ VIÊN" accent="water" header={<AdminHeader title="Quản lý cảnh báo lũ" />}>
+  return <AppShell nav={ADMIN_NAV} brandSub="Quản trị hệ thống" roleLabel="QUẢN TRỊ VIÊN" accent="water" header={<AdminHeader title="Quản lý cảnh báo lũ" />}>
     <div className="mx-auto max-w-[96rem] space-y-5">
       <section className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6">
         <div><p className="font-mono text-xs tracking-widest text-water">ADMIN · CẢNH BÁO LŨ</p><h1 className="mt-2 text-2xl font-bold">Quản lý cảnh báo mưa lớn và nguy cơ ngập</h1>

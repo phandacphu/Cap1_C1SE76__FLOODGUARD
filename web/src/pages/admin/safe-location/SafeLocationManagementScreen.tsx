@@ -450,7 +450,7 @@ export default function SafeLocationManagementScreen({ source }: { source: SafeL
   </>;
 
   return (
-    <AppShell nav={ADMIN_NAV} brandSub="Quản trị hệ thống" brandTag="ADMIN" roleLabel="QUẢN TRỊ VIÊN" accent="water" header={<AdminHeader title={title} />}>
+    <AppShell nav={ADMIN_NAV} brandSub="Quản trị hệ thống" roleLabel="QUẢN TRỊ VIÊN" accent="water" header={<AdminHeader title={title} />}>
       <div className="mx-auto max-w-[96rem] space-y-5">
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
