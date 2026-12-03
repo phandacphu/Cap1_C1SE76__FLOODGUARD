@@ -1,5 +1,5 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import floodguardLogo from "../../assets/floodguard-logo.png";
+import floodguardLogo from "../../assets/floodguard-logo.webp";
 import { logoutRequest } from "../../api/authApi";
 import { useAuth } from "../../context/AuthContext";
 import { Icon } from "../ui/Icon";

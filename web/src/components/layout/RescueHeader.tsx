@@ -23,7 +23,7 @@ export function RescueHeader({ loading, onRefresh, waitingCount }: RescueHeaderP
     <>
       <span className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wide text-safe">
         <span className="h-2 w-2 rounded-full bg-safe" />
-        TRỰC TUYẾN
+        ĐÃ ĐĂNG NHẬP
       </span>
       <span className="hidden items-center gap-2 font-mono text-sm text-muted sm:flex">
         <Icon name="clock" className="h-4 w-4" />

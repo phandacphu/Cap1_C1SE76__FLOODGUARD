@@ -10,7 +10,7 @@ import {
   isWebRole,
   loginRequest,
 } from '../api/authApi'
-import logo from '../assets/floodguard-logo.png'
+import logo from '../assets/floodguard-logo.webp'
 
 
 
