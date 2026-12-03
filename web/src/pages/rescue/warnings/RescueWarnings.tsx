@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Link, useParams, useSearchParams, Navigate } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { RescueLayout } from "../../../components/layout/RescueLayout";
 import { Icon } from "../../../components/ui/Icon";
 import { useWarningList, useWarnings } from "./WarningContext";
@@ -11,7 +11,6 @@ import "./rescueWarnings.css";
 import { FloodMapView } from "../../map/FloodMapView";
 
 const route = (id: string) => `/rescue/flood-warnings/${encodeURIComponent(id)}`;
-const mapRoute = (id: string) => `/map?warning=${encodeURIComponent(id)}`;
 
 function Badge({ item }: { item: FloodWarning }) {
   return (
@@ -24,7 +23,6 @@ function Badge({ item }: { item: FloodWarning }) {
 
 export function WarningDetail({ id, refreshKey }: { id: string; refreshKey: number }) {
   const { source, identity } = useWarnings();
-  const [params] = useSearchParams();
   const load = useCallback(
     (signal: AbortSignal) => source.detail(id, signal),
     [source, id],
@@ -35,9 +33,6 @@ export function WarningDetail({ id, refreshKey }: { id: string; refreshKey: numb
     refreshKey,
   );
   const item = resource.data;
-  if (item && params.get("view") === "map") {
-    return <Navigate to={mapRoute(item.id)} replace />;
-  }
   return (
     <div className="rw-detail">
       <Link className="rw-back" to="/rescue/flood-warnings">
@@ -70,16 +65,13 @@ export function WarningDetail({ id, refreshKey }: { id: string; refreshKey: numb
           <p className="rw-content">{item.content}</p>
           <div className="rw-scope">
             <Icon name="map" className="h-5 w-5" />
-            <p>Phạm vi: toàn bộ vùng hệ thống đang công bố.</p>
+            <p>Phạm vi bản tin: toàn bộ vùng hệ thống đang công bố. Bản đồ chung nằm ở trang danh sách.</p>
           </div>
           {item.status === "inactive" && (
             <p role="note" className="rw-caption">
               Bản tin đã tắt. Bản đồ sử dụng bộ vùng hiện tại, không phải bản đồ tại thời điểm bản tin kết thúc.
             </p>
           )}
-          <Link className="rw-primary" to={mapRoute(item.id)}>
-            Xem vùng trên bản đồ
-          </Link>
         </article>
       )}
     </div>
@@ -188,7 +180,6 @@ export function RescueWarningPage() {
                     <p className="rw-excerpt">{item.content}</p>
                     <div className="rw-card-actions">
                       <Link to={route(item.id)}>Xem chi tiết →</Link>
-                      <Link to={mapRoute(item.id)}>Xem vùng trên bản đồ</Link>
                     </div>
                   </article>
                 ))}

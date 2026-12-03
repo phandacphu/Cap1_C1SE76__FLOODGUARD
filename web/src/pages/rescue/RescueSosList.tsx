@@ -25,7 +25,7 @@ export function RescueSosList() {
             </button>
           ))}
         </div>
-        <SosOperationsMap items={rows ?? null} />
+        <SosOperationsMap key={state} items={rows ?? null} />
         <DirectSosFeedback {...result} stale={Boolean(result.requests)} retry={result.refresh} />
         {rows?.length === 0 && <p className="rounded-xl border border-border p-8 text-center">Không có yêu cầu phù hợp.</p>}
         {rows && rows.length > 0 && (

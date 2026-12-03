@@ -1,24 +1,43 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CircleMarker, MapContainer, Popup, Tooltip, TileLayer, useMap } from 'react-leaflet';
 import { Link } from 'react-router-dom';
 import { latLngBounds } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import '../../map/floodMap.css';
 import type { DirectSosRequest } from '../../../types/rescueDirect';
-import { STATE_LABEL, WATER_LABEL, MISSING, sosCode, timeLabel, sourceLabel, situationsLabel } from '../sosDirect';
+import { useAuth } from '../../../context/AuthContext';
+import { actorLabel, STATE_LABEL, WATER_LABEL, MISSING, sosCode, timeLabel, sourceLabel, situationsLabel } from '../sosDirect';
 import { SOS_MAP_COLORS, directionsUrl, hasMapLocation, groupMapLocations } from '../sosMapData';
 
 function Controls({ items }: { items: DirectSosRequest[] }) {
   const map = useMap();
+  const fittedInitialResults = useRef(false);
+  const points = items.flatMap(item => item.location && hasMapLocation(item)
+    ? [[item.location.latitude, item.location.longitude] as [number, number]] : []);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+
+  useEffect(() => {
+    // Fit on the first valid result for this tab. Later polling leaves the camera under user control.
+    if (fittedInitialResults.current || !points.length) return;
+    fittedInitialResults.current = true;
+    map.invalidateSize({ pan: false });
+    map.fitBounds(latLngBounds(points), { padding: [40, 40], maxZoom: 15, animate: false });
+  }, [map, points]);
+
   return <button type="button" className="absolute bottom-8 left-3 z-[1000] rounded bg-slate-950 px-3 py-2 text-white"
     onClick={() => {
-      const points = items.filter(hasMapLocation).map(item => [item.location!.latitude, item.location!.longitude] as [number, number]);
       map.invalidateSize();
       if (points.length) map.fitBounds(latLngBounds(points), { padding: [40, 40], maxZoom: 15 });
-    }} disabled={!items.some(hasMapLocation)}>Xem toàn bộ SOS</button>;
+    }} disabled={!points.length}>Xem toàn bộ SOS</button>;
 }
 
 export function SosOperationsMap({ items }: { items: DirectSosRequest[] | null }) {
+  const { user } = useAuth();
   const [tileError, setTileError] = useState(false);
   const [round, setRound] = useState(0);
   const located = (items ?? []).filter(hasMapLocation);
@@ -48,8 +67,8 @@ export function SosOperationsMap({ items }: { items: DirectSosRequest[] | null }
             {group.items.map(item => <div key={item.id} className="border-b border-slate-200 py-2"><strong>{sosCode(item.id)}</strong><p>{item.state ? STATE_LABEL[item.state] : MISSING}</p><p>{sourceLabel(item.source)}</p>
             <p>{item.numberOfPeople ?? MISSING} người · {situationsLabel(item.situations)}</p>
             <p>Mức nước: {item.waterLevel ? WATER_LABEL[item.waterLevel] ?? MISSING : MISSING}</p>
-            <p>Nhận GPS: {timeLabel(item.locationReceivedAt)}</p>
-            {item.state === 'rescued' && <p>Người xác nhận: {item.completedBy ?? MISSING}<br />Hoàn tất: {timeLabel(item.completedAt)}</p>}
+            <p>Hệ thống nhận vị trí lúc: {timeLabel(item.locationReceivedAt)}</p>
+            {item.state === 'rescued' && <p>Người xác nhận: {actorLabel(item.completedBy, user)}<br />Hoàn tất: {timeLabel(item.completedAt)}</p>}
             <Link to={`/rescue/sos/${encodeURIComponent(item.id)}`}>Xem chi tiết</Link>
             {' · '}<a href={directionsUrl(item)!} target="_blank" rel="noopener noreferrer">Mở chỉ đường</a>
             </div>)}

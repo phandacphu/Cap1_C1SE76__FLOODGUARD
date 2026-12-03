@@ -24,8 +24,10 @@ export function RescueDashboard() {
             value={result.requests ? String(result.requests.length) : 'Chưa tải được số SOS'}
             sub={result.error ? 'Dữ liệu cũ, chưa xác nhận lại' : 'Số yêu cầu theo nhóm Chờ cứu hộ đã tải'} />
           <Panel title="Luồng cứu hộ" icon="shield">
-            
-            <Link className="mt-3 inline-block text-water underline" to="/rescue/sos">Mở Yêu cầu SOS và lịch sử đã cứu</Link>
+            <div className="mt-3 flex flex-wrap gap-3 text-water underline">
+              <Link to="/rescue/sos">Mở yêu cầu SOS</Link>
+              <Link to="/rescue/history">Xem lịch sử cứu hộ</Link>
+            </div>
           </Panel>
         </div>
         <Panel title="Bản đồ SOS chờ cứu hộ" icon="map">
@@ -34,12 +36,13 @@ export function RescueDashboard() {
           {result.requests?.length === 0 && <p className="mt-2 text-sm text-muted">Không có yêu cầu đang chờ cứu hộ.</p>}
         </Panel>
         <Panel title="Yêu cầu chờ cứu hộ mới nhất" icon="sos">
+          {result.requests?.length === 0 && <p className="text-sm text-muted">Không có yêu cầu đang chờ cứu hộ.</p>}
           <ul className="space-y-3">
             {result.requests?.slice(0, 8).map(item => (
               <li key={item.id} className="rounded border border-border p-3 text-sm">
                 <Link className="font-mono text-water underline" to={`/rescue/sos/${encodeURIComponent(item.id)}`}>{sosCode(item.id)}</Link>
                 <p>{situationsLabel(item.situations)}</p>
-                <p className="text-xs text-muted">Gửi lúc {timeLabel(item.createdAt)} · Backend nhận GPS {timeLabel(item.locationReceivedAt)}</p>
+                <p className="text-xs text-muted">Gửi lúc {timeLabel(item.createdAt)} · Hệ thống nhận vị trí lúc {timeLabel(item.locationReceivedAt)}</p>
               </li>
             ))}
           </ul>

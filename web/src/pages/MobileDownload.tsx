@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import logo from '../assets/floodguard-logo.png';
+import logo from '../assets/floodguard-logo.webp';
 
 const releaseRoot = 'https://github.com/phandacphu/Cap1_C1SE76__FLOODGUARD/releases';
 const releaseTag = 'v1.0.0';

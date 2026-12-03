@@ -5,7 +5,7 @@ import { useAuth } from '../../../context/AuthContext';
 import type { SosSort } from '../../../types/rescueDirect';
 import { DirectSosFeedback } from '../components/DirectSosFeedback';
 import { useRescueRequests } from '../useRescue';
-import { MISSING, situationsLabel, sosCode, timeLabel } from '../sosDirect';
+import { actorLabel, MISSING, situationsLabel, sosCode, timeLabel } from '../sosDirect';
 import { hasMapLocation } from '../sosMapData';
 import { filterHistory } from './historyData';
 
@@ -47,7 +47,7 @@ export function RescueHistory() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
           
-          {hasFilters && <button type="button" onClick={clear} className="text-water underline">Xóa bộ lọc</button>}
+          {(hasFilters || sort !== 'newest') && <button type="button" onClick={clear} className="text-water underline">Xóa bộ lọc</button>}
         </div>
         {invalidDates && <p role="alert" className="text-sm text-red-300">Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.</p>}
       </section>
@@ -64,14 +64,14 @@ export function RescueHistory() {
         </div> : <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Danh sách SOS đã cứu, người xác nhận và thời gian từ Backend</caption>
-            <thead className="text-xs text-muted"><tr>{['Mã SOS / Thời điểm gửi', 'Thông tin yêu cầu', 'Trạng thái', 'Hoàn tất lúc', 'Người xác nhận (ID)', 'Thao tác'].map(label => <th key={label} scope="col" className="p-4">{label}</th>)}</tr></thead>
+            <thead className="text-xs text-muted"><tr>{['Mã SOS / Thời điểm gửi', 'Thông tin yêu cầu', 'Trạng thái', 'Hoàn tất lúc', 'Người xác nhận', 'Thao tác'].map(label => <th key={label} scope="col" className="p-4">{label}</th>)}</tr></thead>
             <tbody>{rows.map(item => <tr key={item.id} className="border-t border-border align-top hover:bg-safe/5">
               <th scope="row" className="p-4 font-normal"><span className="font-mono font-bold" title={item.id}>{sosCode(item.id)}</span><p className="mt-1 whitespace-nowrap text-xs text-muted">{timeLabel(item.createdAt)}</p></th>
               <td className="max-w-xs p-4"><p>{situationsLabel(item.situations)}</p><p className="mt-1 text-xs text-muted">Số người trong yêu cầu: {item.numberOfPeople ?? MISSING}</p>{!hasMapLocation(item) && <p className="mt-1 text-xs text-amber-300">Chưa có tọa độ hợp lệ</p>}</td>
               <td className="p-4"><span className="whitespace-nowrap rounded-full border border-safe/40 bg-safe/10 px-2 py-1 text-xs text-safe">✓ Đã cứu</span></td>
               <td className="whitespace-nowrap p-4">{timeLabel(item.completedAt)}</td>
-              <td className="max-w-48 break-all p-4 font-mono text-xs">{item.completedBy || MISSING}</td>
-              <td className="p-4"><Link to={`/rescue/sos/${encodeURIComponent(item.id)}?from=history`} className="whitespace-nowrap text-water underline">Xem chi tiết</Link></td>
+              <td className="max-w-48 break-words p-4 text-xs">{actorLabel(item.completedBy, user)}</td>
+              <td className="p-4"><Link to={`/rescue/history/${encodeURIComponent(item.id)}`} className="whitespace-nowrap text-water underline">Xem chi tiết</Link></td>
             </tr>)}</tbody>
           </table>
         </div>}
