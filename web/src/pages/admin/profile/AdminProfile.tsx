@@ -17,9 +17,9 @@ export function AdminProfile() {
   return (
     <AppShell
       nav={ADMIN_NAV}
-      brandSub="COMMAND C4I"
+      brandSub="Quản trị hệ thống"
       brandTag="ADMIN"
-      roleLabel="QUẢN TRỊ VIÊN C4I"
+      roleLabel="QUẢN TRỊ VIÊN"
       accent="water"
       header={<AdminHeader title="Hồ sơ quản trị viên" />}
     >
@@ -36,6 +36,7 @@ export function AdminProfile() {
           loading={loading}
           error={error}
           onRefresh={refresh}
+          showRefresh={false}
           accent="water"
         />
       </div>

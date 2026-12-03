@@ -14,7 +14,7 @@ test('Admin sidebar removes only Audit Log and demo/system data entries', () => 
   for (const label of [
     'Tổng quan', 'Bản đồ trực quan', 'Theo dõi SOS',
     'Quản lý cảnh báo lũ', 'Quản lý vùng ngập', 'Quản lý điểm an toàn',
-    'Quản lý người dùng', 'Quản lý Rescue Staff', 'Báo cáo', 'Cài đặt hệ thống',
+    'Quản lý người dùng', 'Quản lý nhân viên cứu hộ', 'Báo cáo', 'Cài đặt hệ thống',
   ]) {
     assert.ok(adminNavigation.includes(`label: "${label}"`), `${label} must be retained`);
   }

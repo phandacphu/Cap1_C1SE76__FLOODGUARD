@@ -88,7 +88,8 @@ test("Admin route uses official API v2, no mock fallback; mock remains isolated"
   const screen = readFileSync(resolve(webRoot, "src/pages/admin/safe-location/SafeLocationManagementScreen.tsx"), "utf8");
   assert.match(app, /SafeLocationManagementScreen source=\{safeLocationApi\}/);
   assert.doesNotMatch(app, /SafeLocationManagementScreen source=\{safeLocationDemoSource\}/);
-  assert.match(screen, /\["Tên địa điểm", "Địa chỉ", "Loại", "Tọa độ", "Thao tác"\]/);
+  const columnHeaders = [...screen.matchAll(/<th scope="col"[^>]*>([^<]+)<\/th>/g)].map(([, label]) => label);
+  assert.deepEqual(columnHeaders, ["Tên địa điểm", "Địa chỉ", "Loại", "Tọa độ", "Thao tác"]);
   assert.doesNotMatch(screen, /KpiCard|Công suất|Sức chứa|Kích hoạt/);
   assert.match(screen, /"Chưa có điểm an toàn"/);
   assert.match(screen, /"Quản lý điểm an toàn"/);

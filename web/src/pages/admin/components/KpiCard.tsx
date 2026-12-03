@@ -55,14 +55,14 @@ export function KpiCard({
           {value}
         </p>
         {(sub || mock) && (
-          <div className="mt-2 flex min-h-5 flex-wrap items-center gap-2 font-mono text-[11px] text-muted">
+          <div className="mt-2 flex min-h-5 flex-wrap items-center gap-2 text-xs text-muted">
             {sub}
             {mock && <MockTag />}
           </div>
         )}
       </div>
       {footerLabel && (
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-2 font-mono text-[10px] uppercase tracking-wider text-muted">
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-2 text-xs uppercase tracking-wider text-muted">
           <span>{footerLabel}</span>
           <span className="text-right text-xs normal-case tracking-normal text-text">
             {footerValue}

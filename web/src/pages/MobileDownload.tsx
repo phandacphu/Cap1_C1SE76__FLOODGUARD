@@ -45,7 +45,7 @@ export function MobileDownload() {
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
               Theo dõi cảnh báo lũ, gửi SOS và hỗ trợ cứu hộ. Cùng một ứng dụng dành cho người dân
-              (Resident) và nhân viên cứu hộ (Rescue Staff).
+              (Resident) và nhân viên cứu hộ.
             </p>
             <a
               href={apkUrl}

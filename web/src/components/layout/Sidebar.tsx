@@ -52,7 +52,7 @@ export function Sidebar({
         <img
           src={floodguardLogo}
           alt="FLOODGUARD"
-          className="h-10 w-10 rounded-lg object-cover"
+          className="size-10 shrink-0 rounded-lg object-contain"
         />
         <div className="min-w-0 flex-1">
           <p className="font-bold leading-tight tracking-wide text-water">

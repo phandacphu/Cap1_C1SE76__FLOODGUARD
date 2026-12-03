@@ -253,7 +253,7 @@ export default function FloodAreaManagementScreen() {
   return (
     <AppShell
       nav={ADMIN_NAV}
-      brandSub="ADMIN COMMAND"
+      brandSub="Quản trị hệ thống"
       roleLabel="QUẢN TRỊ VIÊN"
       accent="water"
       header={<AdminHeader title="Quản lý vùng ngập và vùng trũng" />}

@@ -9,9 +9,9 @@ import { USER_ROLES, type User, type UserPatch, type UserRole } from "./userApi"
 import { useUserManagement } from "./useUserManagement";
 
 const ROLE_LABEL: Record<UserRole, string> = {
-  resident: "RESIDENT",
-  rescue: "RESCUE",
-  admin: "ADMIN",
+  resident: "Cư dân",
+  rescue: "Nhân viên cứu hộ",
+  admin: "Quản trị viên",
 };
 
 function isUserRole(role: string | null): role is UserRole {
@@ -21,7 +21,7 @@ function isUserRole(role: string | null): role is UserRole {
 
 function roleText(role: string | null): string {
   if (isUserRole(role)) return ROLE_LABEL[role];
-  return role ? role.toUpperCase() : "KHÔNG RÕ";
+  return role === "rescue_staff" ? "Nhân viên cứu hộ" : "Vai trò chưa xác định";
 }
 
 function formatDate(iso: string | null): string {
@@ -127,7 +127,7 @@ export default function UserManagementScreen() {
   return (
     <AppShell
       nav={ADMIN_NAV}
-      brandSub="ADMIN COMMAND"
+      brandSub="Quản trị hệ thống"
       roleLabel="QUẢN TRỊ VIÊN"
       accent="water"
       header={<AdminHeader title="Quản lý người dùng" />}
@@ -155,7 +155,7 @@ export default function UserManagementScreen() {
             role="status"
             className="flex items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-300"
           >
-            <span>{notice}</span>
+            <span className="min-w-0 wrap-anywhere">{notice}</span>
             <button type="button" onClick={() => setNotice(null)} className="text-xs underline">
               Đóng
             </button>
@@ -184,15 +184,15 @@ export default function UserManagementScreen() {
         {               }
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl bg-slate-800 border border-slate-700 p-5">
-            <div className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Tổng người dùng (API)</div>
+            <div className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Tổng người dùng</div>
             <div className="text-3xl font-bold text-white">{kpi(list.length)}</div>
           </div>
           <div className="rounded-xl bg-slate-800 border border-slate-700 p-5">
-            <div className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Cư dân (Residents)</div>
+            <div className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Cư dân</div>
             <div className="text-3xl font-bold text-blue-400">{kpi(list.filter((u) => u.role === "resident").length)}</div>
           </div>
           <div className="rounded-xl bg-slate-800 border border-slate-700 p-5">
-            <div className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Đội cứu hộ (Rescue)</div>
+            <div className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Nhân viên cứu hộ</div>
             <div className="text-3xl font-bold text-amber-400">{kpi(list.filter((u) => u.role === "rescue").length)}</div>
           </div>
           <div className="rounded-xl bg-slate-800 border border-red-900/50 p-5">
@@ -206,12 +206,12 @@ export default function UserManagementScreen() {
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-700 pb-4">
             <button onClick={() => setRoleFilter("all")} className={`px-4 py-2 text-sm font-medium rounded-md transition ${roleFilter === "all" ? "bg-slate-600 text-white" : "text-slate-400 hover:bg-slate-700"}`}>Tất cả</button>
             <button onClick={() => setRoleFilter("resident")} className={`px-4 py-2 text-sm font-medium rounded-md transition ${roleFilter === "resident" ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-slate-700"}`}>Cư dân</button>
-            <button onClick={() => setRoleFilter("rescue")} className={`px-4 py-2 text-sm font-medium rounded-md transition ${roleFilter === "rescue" ? "bg-amber-600 text-white" : "text-slate-400 hover:bg-slate-700"}`}>Đội cứu hộ</button>
+            <button onClick={() => setRoleFilter("rescue")} className={`px-4 py-2 text-sm font-medium rounded-md transition ${roleFilter === "rescue" ? "bg-amber-600 text-white" : "text-slate-400 hover:bg-slate-700"}`}>Nhân viên cứu hộ</button>
             <button onClick={() => setRoleFilter("admin")} className={`px-4 py-2 text-sm font-medium rounded-md transition ${roleFilter === "admin" ? "bg-purple-600 text-white" : "text-slate-400 hover:bg-slate-700"}`}>Quản trị viên</button>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4">
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <input
                 type="text"
                 placeholder="Tìm theo họ tên, số điện thoại, email..."
@@ -221,14 +221,14 @@ export default function UserManagementScreen() {
               />
             </div>
             <select
-              aria-label="Lọc theo trạng thái"
+              aria-label="Lọc trạng thái tài khoản"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg bg-slate-900 border border-slate-700 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
+              className="w-full min-w-0 rounded-lg bg-slate-900 border border-slate-700 py-2.5 pl-4 pr-9 text-base text-white focus:outline-none focus:border-blue-500 sm:w-56"
             >
-              <option value="all">Trạng thái: Tất cả</option>
+              <option value="all">Tất cả trạng thái</option>
               <option value="active">Đang hoạt động</option>
-              <option value="inactive">Đã bị khóa</option>
+              <option value="inactive">Đã khóa</option>
             </select>
           </div>
         </div>
@@ -237,7 +237,7 @@ export default function UserManagementScreen() {
         <div className="min-w-0 overflow-hidden rounded-xl border border-slate-700 bg-slate-800">
           {users === null && !loadFailed ? (
             <div className="px-6 py-16 text-center text-slate-400 font-mono animate-pulse">
-              Đang tải dữ liệu người dùng từ Render server (có thể mất 30-50s nếu server sleep)...
+              Đang tải danh sách người dùng…
             </div>
           ) : loadFailed ? (
             <div role="alert" className="px-6 py-12 text-center text-red-400 space-y-2">
@@ -247,96 +247,98 @@ export default function UserManagementScreen() {
               <button onClick={refresh} className="mt-2 px-4 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-xs text-white">Thử lại</button>
             </div>
           ) : (
-            <table className="w-full table-fixed text-left text-sm">
-              <thead className="bg-slate-900/50 text-xs font-mono uppercase text-slate-400">
-                <tr>
-                  <th className="w-[22%] px-3 py-3 font-medium">Họ tên & Tài khoản</th>
-                  <th className="w-[12%] px-3 py-3 font-medium">Vai trò</th>
-                  <th className="w-[12%] px-3 py-3 font-medium">Trạng thái</th>
-                  <th className="w-[27%] px-3 py-3 font-medium">Liên hệ</th>
-                  <th className="w-[15%] px-3 py-3 font-medium">Ngày tạo</th>
-                  <th className="w-[12%] px-3 py-3 font-medium text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-700/50">
-                {list.length === 0 ? (
+            <div className="overflow-x-auto overscroll-x-contain" tabIndex={0} role="region" aria-label="Bảng người dùng">
+              <table className="w-full min-w-[56rem] table-fixed text-left text-sm">
+                <thead className="bg-slate-900/50 text-xs font-mono uppercase text-slate-400">
                   <tr>
-                    <td colSpan={6} className="px-6 py-12 text-center text-slate-400">
-                      Hệ thống chưa có người dùng nào.
-                    </td>
+                    <th className="w-[22%] px-3 py-3 font-medium">Họ tên & Tài khoản</th>
+                    <th className="w-[12%] px-3 py-3 font-medium">Vai trò</th>
+                    <th className="w-[12%] px-3 py-3 font-medium">Trạng thái tài khoản</th>
+                    <th className="w-[27%] px-3 py-3 font-medium">Liên hệ</th>
+                    <th className="w-[15%] px-3 py-3 font-medium">Ngày tạo</th>
+                    <th className="w-[12%] px-3 py-3 font-medium text-right">Thao tác</th>
                   </tr>
-                ) : filteredUsers.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-12 text-center text-slate-400">
-                      Không tìm thấy dữ liệu người dùng phù hợp.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredUsers.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-700/30 transition">
-                      <td className="px-3 py-3 align-top">
-                        <div className="break-words font-semibold text-white">{u.fullName || "Chưa cập nhật tên"}</div>
-                        <div className="break-all font-mono text-xs text-slate-500">ID: {u.id}</div>
-                      </td>
-                      <td className="px-3 py-3 align-top">
-                        <span className={`inline-flex max-w-full break-all rounded px-1.5 py-0.5 text-xs font-medium
-                          ${u.role === "admin" ? "bg-purple-500/20 text-purple-400" :
-                            u.role === "rescue" ? "bg-amber-500/20 text-amber-400" :
-                            u.role === "resident" ? "bg-blue-500/20 text-blue-400" :
-                            "bg-slate-500/20 text-slate-400"}`}>
-                          {roleText(u.role)}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3 align-top">
-                        <span className={`inline-flex max-w-full flex-wrap items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium
-                          ${u.isActive ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-400"}`}>
-                          <span className={`h-1.5 w-1.5 rounded-full ${u.isActive ? "bg-emerald-500" : "bg-red-500"}`}></span>
-                          {u.isActive ? "Active" : "Locked"}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3 align-top">
-                        <div className="break-words text-slate-300">{u.phone || "Chưa cập nhật SĐT"}</div>
-                        <div className="break-all text-xs text-slate-500">{u.email || "Chưa cập nhật Email"}</div>
-                      </td>
-                      <td className="px-3 py-3 align-top text-xs leading-5 text-slate-300">{formatDate(u.createdAt)}</td>
-                      <td className="px-3 py-3 text-right align-top">
-                        <button
-                          onClick={() => handleEditClick(u)}
-                          className="max-w-full rounded bg-slate-700 px-2 py-1.5 text-xs font-medium text-white transition hover:bg-slate-600"
-                        >
-                          Xem / Sửa
-                        </button>
+                </thead>
+                <tbody className="divide-y divide-slate-700/50">
+                  {list.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-12 text-center text-slate-400">
+                        Hệ thống chưa có người dùng nào.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : filteredUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-12 text-center text-slate-400">
+                        Không tìm thấy dữ liệu người dùng phù hợp.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredUsers.map((u) => (
+                      <tr key={u.id} className="hover:bg-slate-700/30 transition">
+                        <td className="px-3 py-3 align-top">
+                          <div className="wrap-anywhere font-semibold text-white">{u.fullName || "Chưa cập nhật tên"}</div>
+                          <div className="wrap-anywhere font-mono text-xs text-slate-500">ID: {u.id}</div>
+                        </td>
+                        <td className="px-3 py-3 align-top">
+                          <span className={`inline-flex max-w-full wrap-anywhere rounded px-1.5 py-0.5 text-xs font-medium
+                            ${u.role === "admin" ? "bg-purple-500/20 text-purple-400" :
+                              u.role === "rescue" ? "bg-amber-500/20 text-amber-400" :
+                              u.role === "resident" ? "bg-blue-500/20 text-blue-400" :
+                              "bg-slate-500/20 text-slate-400"}`}>
+                            {roleText(u.role)}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3 align-top">
+                          <span className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium
+                            ${u.isActive ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-400"}`}>
+                            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${u.isActive ? "bg-emerald-500" : "bg-red-500"}`}></span>
+                            {u.isActive ? "Đang hoạt động" : "Đã khóa"}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3 align-top">
+                          <div className="break-words text-slate-300">{u.phone || "Chưa cập nhật SĐT"}</div>
+                          <div className="wrap-anywhere text-xs text-slate-500">{u.email || "Chưa cập nhật Email"}</div>
+                        </td>
+                        <td className="px-3 py-3 align-top text-xs leading-5 text-slate-300">{formatDate(u.createdAt)}</td>
+                        <td className="px-3 py-3 text-right align-top">
+                          <button
+                            onClick={() => handleEditClick(u)}
+                            className="max-w-full rounded bg-slate-700 px-2 py-1.5 text-xs font-medium text-white transition hover:bg-slate-600"
+                          >
+                            Xem / Sửa
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
 
         {                      }
         {selectedUser && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6">
             <div
               role="dialog"
               aria-modal="true"
-              aria-label="Chỉnh sửa tài khoản"
-              className="w-full max-w-md rounded-2xl bg-slate-800 border border-slate-700 shadow-2xl overflow-hidden"
+              aria-labelledby="user-edit-title"
+              className="flex max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-800 shadow-2xl sm:max-h-[calc(100dvh-3rem)]"
             >
-              <div className="border-b border-slate-700 bg-slate-900/50 px-6 py-4 flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-white">Chỉnh sửa Tài khoản</h3>
-                <button onClick={handleCloseModal} aria-label="Đóng" className="text-slate-400 hover:text-white">✕</button>
-              </div>
-              <div className="p-6 space-y-4">
+              <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-700 bg-slate-900/50 px-4 py-3 sm:px-6">
+                <h3 id="user-edit-title" className="text-lg font-semibold text-white">Chỉnh sửa tài khoản</h3>
+                <button type="button" onClick={handleCloseModal} disabled={submitting} className="min-h-11 shrink-0 rounded-lg border border-slate-700 px-3 text-sm text-slate-300 hover:text-white disabled:opacity-50">Đóng</button>
+              </header>
+              <div className="min-h-0 min-w-0 space-y-4 overflow-y-auto overscroll-y-contain wrap-anywhere p-4 sm:px-6">
                 <div>
-                  <label className="block text-xs font-mono text-slate-400 mb-1">Họ và tên</label>
-                  <input type="text" readOnly value={selectedUser.fullName || ""} placeholder="Chưa cập nhật tên" className="w-full rounded bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-slate-300 opacity-70 cursor-not-allowed" />
+                  <p className="text-xs text-slate-400">Họ và tên</p>
+                  <p className="mt-1 text-sm font-medium text-white">{selectedUser.fullName || "Chưa cập nhật tên"}</p>
                 </div>
-                <div className="grid grid-cols-2 gap-4 text-xs font-mono text-slate-400">
+                <div className="grid gap-4 text-xs text-slate-400 sm:grid-cols-2">
                   <div>
                     <p>Email</p>
-                    <p className="mt-1 break-all text-sm text-slate-300">{selectedUser.email || "—"}</p>
+                    <p className="mt-1 wrap-anywhere text-sm text-slate-300">{selectedUser.email || "—"}</p>
                   </div>
                   <div>
                     <p>Số điện thoại</p>
@@ -351,42 +353,42 @@ export default function UserManagementScreen() {
                     <p className="mt-1 text-sm text-slate-300">{formatDate(selectedUser.updatedAt)}</p>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-4">
                   <div>
-                    <label htmlFor="edit-role" className="block text-xs font-mono text-slate-400 mb-1">Phân quyền (Role)</label>
+                    <label htmlFor="edit-role" className="block text-xs font-mono text-slate-400 mb-1">Vai trò</label>
                     <select
                       id="edit-role"
-                      value={editRole}
+                      value={isUserRole(editRole) ? editRole : ""}
                       disabled={isSelfEditing || submitting}
                       onChange={(e) => setEditRole(e.target.value)}
-                      className="w-full rounded bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:border-blue-500 outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 py-2.5 pl-3 pr-9 text-base text-white outline-none focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {!isUserRole(selectedUser.role) && (
-                        <option value="">{selectedUser.role ? `${selectedUser.role} (không rõ)` : "Chưa xác định"}</option>
+                        <option value="">{selectedUser.role ? `${roleText(selectedUser.role)} (hiện tại)` : "Chưa xác định"}</option>
                       )}
-                      <option value="resident">resident</option>
-                      <option value="rescue">rescue</option>
-                      <option value="admin">admin</option>
+                      <option value="resident">{ROLE_LABEL.resident}</option>
+                      <option value="rescue">{ROLE_LABEL.rescue}</option>
+                      <option value="admin">{ROLE_LABEL.admin}</option>
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="edit-active" className="block text-xs font-mono text-slate-400 mb-1">Trạng thái (isActive)</label>
+                    <label htmlFor="edit-active" className="block text-xs font-mono text-slate-400 mb-1">Trạng thái tài khoản</label>
                     <select
                       id="edit-active"
                       value={editIsActive ? "true" : "false"}
                       disabled={isSelfEditing || submitting}
                       onChange={(e) => setEditIsActive(e.target.value === "true")}
-                      className="w-full rounded bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:border-blue-500 outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 py-2.5 pl-3 pr-9 text-base text-white outline-none focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <option value="true">Đang hoạt động (true)</option>
-                      <option value="false">Khóa tài khoản (false)</option>
+                      <option value="true">Đang hoạt động</option>
+                      <option value="false">Đã khóa</option>
                     </select>
                   </div>
                 </div>
 
                 {isSelfEditing && (
                   <div className="bg-red-500/10 border border-red-500/30 rounded p-3 text-xs text-red-400">
-                    <strong>Bảo mật hệ thống:</strong> Đây là tài khoản Admin bạn đang sử dụng để đăng nhập. Bạn không thể tự thay đổi vai trò hoặc tự khóa tài khoản của chính mình.
+                    <strong>Bảo mật hệ thống:</strong> Đây là tài khoản quản trị viên bạn đang sử dụng để đăng nhập. Bạn không thể tự thay đổi vai trò hoặc tự khóa tài khoản của chính mình.
                   </div>
                 )}
 
@@ -397,8 +399,8 @@ export default function UserManagementScreen() {
                   </div>
                 )}
               </div>
-              <div className="border-t border-slate-700 p-4 flex justify-end gap-3 bg-slate-900/50">
-                <button onClick={handleCloseModal} disabled={submitting} className="px-4 py-2 rounded text-sm font-medium text-slate-300 bg-slate-800 border border-slate-700 hover:bg-slate-700">Hủy</button>
+              <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-700 bg-slate-900/50 px-4 py-3 sm:px-6">
+                <button onClick={handleCloseModal} disabled={submitting} className="min-h-11 rounded-lg px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800 border border-slate-700 hover:bg-slate-700">Hủy</button>
                 <button
                   onClick={() => {
                     if (window.confirm("Bạn có chắc chắn muốn cập nhật thông tin tài khoản này không?")) {
@@ -406,11 +408,11 @@ export default function UserManagementScreen() {
                     }
                   }}
                   disabled={submitting || isSelfEditing || !hasChanges}
-                  className="px-4 py-2 rounded text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="min-h-11 rounded-lg px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {submitting ? "Đang lưu..." : "Xác nhận Cập nhật"}
+                  {submitting ? "Đang lưu..." : "Xác nhận cập nhật"}
                 </button>
-              </div>
+              </footer>
             </div>
           </div>
         )}

@@ -113,6 +113,27 @@ const click = async (r, node) => { assert.ok(node, "expected interactive control
 const form = r => r.nodes(x => x.type?.name === "FakeComponent" && x.props.onSave)[0];
 const deleteDialog = r => r.nodes(x => x.type?.name === "FakeComponent" && x.props.onConfirm)[0];
 
+test("Xem on the last row opens detail immediately and Escape preserves map selection", async () => {
+  const { source, state } = fixture();
+  const pending = defer();
+  state.getImpl = () => pending.promise;
+  const r = renderer(source); await r.tick();
+  await click(r, r.byLabel("Xem TEST ONLY B"));
+  const modal = () => r.nodes(node => node.type === "dialog" && node.props["aria-labelledby"] === "safe-location-detail-title")[0];
+  assert.match(r.textOf(modal()), /Đang tải chi tiết/);
+  assert.deepEqual(state.calls.filter(([method]) => method === "GET detail"), [["GET detail", B.id]]);
+
+  pending.resolve({ ...B, description: "Detail for the last row" }); await r.tick();
+  assert.match(r.textOf(modal()), /Detail for the last row/);
+  let prevented = false;
+  modal().props.onCancel({ preventDefault() { prevented = true; } }); await r.tick();
+  assert.equal(prevented, true);
+  assert.equal(modal(), undefined);
+  assert.match(r.textOf(r.panel()), /Detail for the last row/);
+  assert.equal(r.nodes(node => typeof node.props.onSelect === "function")[0].props.selectedId, B.id);
+  assert.deepEqual(state.calls.filter(([method]) => method === "GET detail"), [["GET detail", B.id]]);
+});
+
 test("select A, reselect A by button/row preserves detail without redundant GET", async () => {
   const { source, state } = fixture(); const r = renderer(source); await r.tick();
   await click(r, r.byLabel("Xem TEST ONLY A"));

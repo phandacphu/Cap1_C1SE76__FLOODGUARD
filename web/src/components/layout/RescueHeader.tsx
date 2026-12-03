@@ -44,7 +44,7 @@ export function RescueHeader({ loading, onRefresh, waitingCount }: RescueHeaderP
         <RescueNotificationBell key={JSON.stringify([user?.id, token])} waitingCount={waitingCount} />
         <div className="hidden text-right sm:block">
           <p className="max-w-40 truncate text-sm font-semibold leading-tight">
-            {user?.fullName || user?.email || "Rescue Staff"}
+            {user?.fullName || user?.email || "Nhân viên cứu hộ"}
           </p>
           <p className="font-mono text-[10px] tracking-widest text-safe">NHÂN VIÊN CỨU HỘ</p>
         </div>
