@@ -43,7 +43,7 @@ function handleError(res, error, operation) {
     });
   }
 
-  // Avoid logging request bodies or raw database errors.
+
   console.error(`Admin flood warning ${operation} failed`);
 
   return res.status(500).json({
@@ -58,7 +58,7 @@ async function listAdminFloodAlerts(req, res) {
       return;
     }
 
-    // Filtering is not part of this Admin endpoint yet.
+
     if (Object.keys(req.query || {}).length > 0) {
       return res.status(400).json({
         success: false,
@@ -147,7 +147,7 @@ async function updateAdminFloodAlert(req, res) {
   }
 }
 
-// CCF-159: Warning summary statistics for Admin dashboard.
+
 async function getAdminWarningSummaryStatistics(req, res) {
   try {
     if (!hasAuthenticatedUser(req, res)) {

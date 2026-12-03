@@ -7,7 +7,6 @@ internal object FloodLocationUploadTiming {
         capturedElapsedNanos: Long,
         nowElapsedNanos: Long
     ): Long {
-        // Mẫu không hợp lệ sẽ bị toFix loại bỏ.
         if (
             capturedElapsedNanos <= 0L ||
             nowElapsedNanos < capturedElapsedNanos
@@ -20,7 +19,6 @@ internal object FloodLocationUploadTiming {
 
         if (remainingNanos <= 0L) return 0L
 
-        // Làm tròn lên để không gửi sớm hơn khoảng chờ.
         return (remainingNanos + 999_999L) / 1_000_000L
     }
 }

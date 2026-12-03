@@ -1,4 +1,4 @@
-// File: web/src/pages/admin/user-management/UserManagementScreen.tsx
+
 
 import { useMemo, useState } from "react";
 import { AdminHeader } from "../../../components/layout/AdminHeader";
@@ -18,7 +18,7 @@ function isUserRole(role: string | null): role is UserRole {
   return role !== null && (USER_ROLES as string[]).includes(role);
 }
 
-/** Never calls string methods on a null/unknown role. */
+
 function roleText(role: string | null): string {
   if (isUserRole(role)) return ROLE_LABEL[role];
   return role ? role.toUpperCase() : "KHÔNG RÕ";
@@ -55,7 +55,7 @@ export default function UserManagementScreen() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const list = useMemo(() => users ?? [], [users]);
-  // First load failed: there is nothing to show, so the error replaces the table (never "0 users").
+
   const loadFailed = users === null && error !== null && !loading;
 
   const filteredUsers = useMemo(() => {
@@ -100,7 +100,7 @@ export default function UserManagementScreen() {
   const isSelfEditing =
     currentUser !== null && selectedUser !== null && String(currentUser.id) === String(selectedUser.id);
 
-  // Only the fields that really changed are sent (role / isActive).
+
   const payload: UserPatch = {};
   if (selectedUser) {
     if (isUserRole(editRole) && editRole !== selectedUser.role) payload.role = editRole;
@@ -133,7 +133,7 @@ export default function UserManagementScreen() {
       header={<AdminHeader title="Quản lý người dùng" />}
     >
       <div className="mx-auto max-w-7xl space-y-6 text-slate-200">
-        {/* HEADER */}
+        {            }
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-white uppercase tracking-wide">
@@ -162,7 +162,7 @@ export default function UserManagementScreen() {
           </div>
         )}
 
-        {/* The list on screen is older than the server: say so instead of hiding the failure. */}
+        {                                                                                        }
         {users !== null && error && (
           <div
             role="alert"
@@ -181,7 +181,7 @@ export default function UserManagementScreen() {
           </div>
         )}
 
-        {/* KPI CARDS */}
+        {               }
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl bg-slate-800 border border-slate-700 p-5">
             <div className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Tổng người dùng (API)</div>
@@ -201,7 +201,7 @@ export default function UserManagementScreen() {
           </div>
         </div>
 
-        {/* TABS & FILTER BAR */}
+        {                       }
         <div className="rounded-xl bg-slate-800 border border-slate-700 p-4 space-y-4">
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-700 pb-4">
             <button onClick={() => setRoleFilter("all")} className={`px-4 py-2 text-sm font-medium rounded-md transition ${roleFilter === "all" ? "bg-slate-600 text-white" : "text-slate-400 hover:bg-slate-700"}`}>Tất cả</button>
@@ -233,7 +233,7 @@ export default function UserManagementScreen() {
           </div>
         </div>
 
-        {/* DATA TABLE & ERROR / LOADING STATES */}
+        {                                         }
         <div className="min-w-0 overflow-hidden rounded-xl border border-slate-700 bg-slate-800">
           {users === null && !loadFailed ? (
             <div className="px-6 py-16 text-center text-slate-400 font-mono animate-pulse">
@@ -315,7 +315,7 @@ export default function UserManagementScreen() {
           )}
         </div>
 
-        {/* EDIT MODAL SHELL */}
+        {                      }
         {selectedUser && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
             <div

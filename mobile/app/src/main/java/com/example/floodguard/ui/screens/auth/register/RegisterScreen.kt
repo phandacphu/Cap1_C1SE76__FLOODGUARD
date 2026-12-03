@@ -18,24 +18,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.Warning
-
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -44,15 +34,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -60,17 +51,15 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalContext
-
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.LaunchedEffect
+import com.example.floodguard.ui.components.FloodGuardEmblem
+import com.example.floodguard.ui.components.AuthPrimaryButton
+import com.example.floodguard.ui.components.AuthEmergencyButton
 import com.example.floodguard.ui.screens.auth.openEmergencyDialer
+import com.example.floodguard.ui.theme.StatusBarAppearance
 
 
-// =====================================================
-// COLORS
-// =====================================================
 
 private val FloodBackground =
     Color(0xFF061728)
@@ -96,11 +85,6 @@ private val FloodSecondaryText =
 private val FloodError =
     Color(0xFFFF8A80)
 
-
-// =====================================================
-// REGISTER SCREEN
-// =====================================================
-
 @Composable
 fun RegisterScreen(
 
@@ -112,6 +96,8 @@ fun RegisterScreen(
 
     viewModel: RegisterViewModel = viewModel()
 ) {
+
+    StatusBarAppearance(darkIcons = false)
 
     val state by
     viewModel.uiState.collectAsStateWithLifecycle()
@@ -147,33 +133,21 @@ fun RegisterScreen(
                     Modifier.height(16.dp)
             )
 
-            // ============================
-            // HEADER
-            // ============================
-
             RegisterHeader(
                 onBackClick = onBackClick
             )
 
             Spacer(
                 modifier =
-                    Modifier.height(24.dp)
+                    Modifier.height(8.dp)
             )
-
-            // ============================
-            // FLOODGUARD BRAND
-            // ============================
 
             FloodGuardBrand()
 
             Spacer(
                 modifier =
-                    Modifier.height(28.dp)
+                    Modifier.height(16.dp)
             )
-
-            // ============================
-            // REGISTER CARD
-            // ============================
 
             RegisterCard(
 
@@ -195,10 +169,6 @@ fun RegisterScreen(
                     Modifier.height(16.dp)
             )
 
-            // ============================
-            // DEVELOPMENT INFORMATION
-            // ============================
-
             DevelopmentInformationCard()
 
             Spacer(
@@ -206,20 +176,12 @@ fun RegisterScreen(
                     Modifier.height(14.dp)
             )
 
-            // ============================
-            // EMERGENCY
-            // ============================
-
             EmergencyCard()
 
             Spacer(
                 modifier =
                     Modifier.height(24.dp)
             )
-
-            // ============================
-            // FOOTER
-            // ============================
 
             Spacer(
                 modifier =
@@ -229,207 +191,57 @@ fun RegisterScreen(
     }
 }
 
-
-// =====================================================
-// HEADER
-// =====================================================
-
 @Composable
 private fun RegisterHeader(
     onBackClick: () -> Unit
 ) {
-
     Row(
-
-        modifier =
-            Modifier.fillMaxWidth(),
-
-        verticalAlignment =
-            Alignment.CenterVertically,
-
-        horizontalArrangement =
-            Arrangement.SpaceBetween
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-
-        // BACK
-
-        Surface(
-
-            modifier =
-                Modifier.size(58.dp),
-
-            shape =
-                RoundedCornerShape(15.dp),
-
-            color =
-                Color(0xFF1B3044),
-
-            onClick =
-                onBackClick
-        ) {
-
-            Box(
-                contentAlignment =
-                    Alignment.Center
-            ) {
-
-                Icon(
-
-                    imageVector =
-                        Icons.Default.ArrowBack,
-
-                    contentDescription =
-                        "Quay lại",
-
-                    tint =
-                        FloodLightCyan,
-
-                    modifier =
-                        Modifier.size(28.dp)
-                )
-            }
-        }
-
-
-        // FLOODGUARD BADGE
-
-        Surface(
-
-            shape =
-                RoundedCornerShape(30.dp),
-
-            color =
-                Color(0xFF1A3044)
-        ) {
-
-            Row(
-
-                modifier =
-                    Modifier.padding(
-                        horizontal = 15.dp,
-                        vertical = 9.dp
-                    ),
-
-                verticalAlignment =
-                    Alignment.CenterVertically
-            ) {
-
-                Box(
-
-                    modifier =
-                        Modifier
-                            .size(9.dp)
-                            .clip(CircleShape)
-                            .background(
-                                FloodCyan
-                            )
-                )
-
-                Spacer(
-                    modifier =
-                        Modifier.width(8.dp)
-                )
-
-                Text(
-
-                    text =
-                        "FLOODGUARD",
-
-                    color =
-                        FloodText,
-
-                    fontSize =
-                        12.sp,
-
-                    fontWeight =
-                        FontWeight.Bold
-                )
-            }
+        IconButton(onClick = onBackClick) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Quay lại",
+                tint = FloodText
+            )
         }
     }
 }
-
-
-// =====================================================
-// BRAND
-// =====================================================
 
 @Composable
 private fun FloodGuardBrand() {
-
     Column(
-
-        modifier =
-            Modifier.fillMaxWidth(),
-
-        horizontalAlignment =
-            Alignment.CenterHorizontally
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        FloodGuardEmblem()
 
-        Surface(
-
-            modifier =
-                Modifier.size(72.dp),
-
-            shape =
-                RoundedCornerShape(20.dp),
-
-            color =
-                Color(0xFF1B3A50)
-        ) {
-
-            Box(
-
-                contentAlignment =
-                    Alignment.Center
-            ) {
-
-                Icon(
-
-                    imageVector =
-                        Icons.Default.Shield,
-
-                    contentDescription =
-                        "FloodGuard",
-
-                    tint =
-                        FloodCyan,
-
-                    modifier =
-                        Modifier.size(40.dp)
-                )
-            }
-        }
-
-        Spacer(
-            modifier =
-                Modifier.height(16.dp)
-        )
+        Spacer(Modifier.height(12.dp))
 
         Text(
+            text = "FLOODGUARD",
+            modifier = Modifier.fillMaxWidth(),
+            color = FloodText,
+            fontFamily = FontFamily.SansSerif,
+            fontSize = 24.sp,
+            lineHeight = 30.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
 
-            text =
-                "CẢNH BÁO LŨ & CỨU HỘ",
+        Spacer(Modifier.height(6.dp))
 
-            color =
-                FloodText,
-
-            fontWeight =
-                FontWeight.Bold,
-
-            fontSize =
-                26.sp,
-
-            textAlign =
-                TextAlign.Center
+        Text(
+            text = "Cảnh báo lũ & hỗ trợ cứu hộ",
+            modifier = Modifier.fillMaxWidth(),
+            color = FloodSecondaryText,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            textAlign = TextAlign.Center
         )
     }
 }
-
-
-// =====================================================
-// REGISTER CARD
-// =====================================================
 
 @Composable
 private fun RegisterCard(
@@ -460,10 +272,6 @@ private fun RegisterCard(
             modifier =
                 Modifier.padding(20.dp)
         ) {
-
-            // ============================
-            // TITLE
-            // ============================
 
             Row(
 
@@ -509,11 +317,6 @@ private fun RegisterCard(
                     Modifier.height(20.dp)
             )
 
-
-            // ============================
-            // FULL NAME
-            // ============================
-
             RegisterTextField(
 
                 label =
@@ -540,11 +343,6 @@ private fun RegisterCard(
                 modifier =
                     Modifier.height(12.dp)
             )
-
-
-            // ============================
-            // PHONE
-            // ============================
 
             RegisterTextField(
 
@@ -576,11 +374,6 @@ private fun RegisterCard(
                     Modifier.height(12.dp)
             )
 
-
-            // ============================
-            // EMAIL
-            // ============================
-
             RegisterTextField(
 
                 label =
@@ -611,11 +404,6 @@ private fun RegisterCard(
                     Modifier.height(12.dp)
             )
 
-
-            // ============================
-            // PASSWORD
-            // ============================
-
             RegisterPasswordField(
 
                 label =
@@ -642,11 +430,6 @@ private fun RegisterCard(
                 modifier =
                     Modifier.height(12.dp)
             )
-
-
-            // ============================
-            // CONFIRM PASSWORD
-            // ============================
 
             RegisterPasswordField(
 
@@ -675,11 +458,6 @@ private fun RegisterCard(
                     Modifier.height(12.dp)
             )
 
-
-            // ============================
-            // GENERAL ERROR
-            // ============================
-
             state.generalError?.let {
 
                 Spacer(
@@ -705,97 +483,17 @@ private fun RegisterCard(
                     Modifier.height(18.dp)
             )
 
-
-            // ============================
-            // REGISTER BUTTON
-            // ============================
-
-            Button(
-
-                onClick =
-                    onRegisterClick,
-
-                enabled =
-                    !state.isLoading,
-
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(62.dp),
-
-                shape =
-                    RoundedCornerShape(17.dp),
-
-                colors =
-                    ButtonDefaults.buttonColors(
-
-                        containerColor =
-                            FloodCyan,
-
-                        contentColor =
-                            Color(0xFF001018),
-
-                        disabledContainerColor =
-                            FloodCyan.copy(
-                                alpha = 0.4f
-                            )
-                    )
-            ) {
-
-                if (state.isLoading) {
-
-                    CircularProgressIndicator(
-
-                        modifier =
-                            Modifier.size(24.dp),
-
-                        color =
-                            Color.Black,
-
-                        strokeWidth =
-                            2.dp
-                    )
-
-                } else {
-
-                    Text(
-
-                        text =
-                            "ĐĂNG KÝ TÀI KHOẢN",
-
-                        fontSize =
-                            16.sp,
-
-                        fontWeight =
-                            FontWeight.Bold
-                    )
-
-                    Spacer(
-                        modifier =
-                            Modifier.width(10.dp)
-                    )
-
-                    Icon(
-
-                        imageVector =
-                            Icons.Default.ArrowForward,
-
-                        contentDescription =
-                            null
-                    )
-                }
-            }
+            AuthPrimaryButton(
+                text = "ĐĂNG KÝ TÀI KHOẢN",
+                isLoading = state.isLoading,
+                onClick = onRegisterClick
+            )
 
 
             Spacer(
                 modifier =
                     Modifier.height(13.dp)
             )
-
-
-            // ============================
-            // LOGIN
-            // ============================
 
             Row(
 
@@ -851,11 +549,6 @@ private fun RegisterCard(
         }
     }
 }
-
-
-// =====================================================
-// NORMAL TEXT FIELD
-// =====================================================
 
 @Composable
 private fun RegisterTextField(
@@ -969,6 +662,12 @@ private fun RegisterTextField(
                     errorBorderColor =
                         FloodError,
 
+                    errorTextColor =
+                        FloodText,
+
+                    errorContainerColor =
+                        FloodInput,
+
                     cursorColor =
                         FloodCyan,
 
@@ -1001,11 +700,6 @@ private fun RegisterTextField(
         }
     }
 }
-
-
-// =====================================================
-// PASSWORD FIELD
-// =====================================================
 
 @Composable
 private fun RegisterPasswordField(
@@ -1176,82 +870,6 @@ private fun RegisterPasswordField(
     }
 }
 
-
-// =====================================================
-// GPS AGREEMENT
-// =====================================================
-
-@Composable
-private fun GpsAgreement(
-
-    checked: Boolean,
-
-    onCheckedChange: (Boolean) -> Unit
-) {
-
-    Row(
-
-        modifier =
-            Modifier.fillMaxWidth(),
-
-        verticalAlignment =
-            Alignment.Top
-    ) {
-
-        Checkbox(
-
-            checked =
-                checked,
-
-            onCheckedChange =
-                onCheckedChange,
-
-            colors =
-                CheckboxDefaults.colors(
-
-                    checkedColor =
-                        FloodCyan,
-
-                    uncheckedColor =
-                        FloodSecondaryText,
-
-                    checkmarkColor =
-                        Color.Black
-                )
-        )
-
-        Spacer(
-            modifier =
-                Modifier.width(4.dp)
-        )
-
-        Text(
-
-            text =
-                "Tôi đồng ý cho phép ứng dụng sử dụng vị trí GPS khi gửi SOS.",
-
-            color =
-                FloodSecondaryText,
-
-            fontSize =
-                14.sp,
-
-            lineHeight =
-                20.sp,
-
-            modifier =
-                Modifier.padding(
-                    top = 11.dp
-                )
-        )
-    }
-}
-
-
-// =====================================================
-// DEVELOPMENT CARD
-// =====================================================
-
 @Composable
 private fun DevelopmentInformationCard() {
 
@@ -1332,80 +950,13 @@ private fun DevelopmentInformationCard() {
     }
 }
 
-
-// =====================================================
-// EMERGENCY
-// =====================================================
-
 @Composable
 private fun EmergencyCard() {
-
     val context = LocalContext.current
 
-    Surface(
-
+    AuthEmergencyButton(
         onClick = {
             openEmergencyDialer(context)
-        },
-
-        modifier =
-            Modifier.fillMaxWidth(),
-
-        color =
-            Color(0xFF20354A),
-
-        shape =
-            RoundedCornerShape(14.dp)
-    ) {
-
-        Row(
-
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        vertical = 14.dp,
-                        horizontal = 8.dp
-                    ),
-
-            horizontalArrangement =
-                Arrangement.Center,
-
-            verticalAlignment =
-                Alignment.CenterVertically
-        ) {
-
-            Icon(
-
-                imageVector =
-                    Icons.Default.Warning,
-
-                contentDescription =
-                    null,
-
-                tint =
-                    Color(0xFFFFA59D)
-            )
-
-            Spacer(
-                modifier =
-                    Modifier.width(8.dp)
-            )
-
-            Text(
-
-                text =
-                    "Mở bàn phím gọi 114",
-
-                color =
-                    Color(0xFFFFAAA2),
-
-                fontSize =
-                    13.sp,
-
-                fontWeight =
-                    FontWeight.Bold
-            )
         }
-    }
+    )
 }

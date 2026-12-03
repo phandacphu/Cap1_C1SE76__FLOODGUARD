@@ -160,7 +160,7 @@ test("late GPS response rereads latest sample and rejects a binding switched whi
 });
 test("authorization rechecked transactionally; commit failure leaves no registration or GPS event", async () => {
   const e = setup();
-  for (const actor of ["admin", "rescue", "inactive", "missing"]) {
+  for (const actor of ["admin", "inactive", "missing"]) {
     await assert.rejects(e.svc.register(actor, e.id, e.secret, e.body()), (err) => ["ROLE_FORBIDDEN", "ACCOUNT_INACTIVE", "AUTH_REQUIRED"].includes(err.code));
   }
   e.failCommits(); await assert.rejects(e.svc.register("resident", e.id, e.secret, e.body()));

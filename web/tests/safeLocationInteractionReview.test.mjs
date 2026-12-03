@@ -7,9 +7,9 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const ts = require("typescript");
 
-// Component interaction tests. TSX is executed through a small deterministic React hook
-// harness; click/onSave/onConfirm call the real component's handlers, not an API adapter.
-// Browser / Leaflet rendering is tested separately by the Playwright QA script.
+
+
+
 const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 class ApiError extends Error { constructor(message, status) { super(message); this.status = status; } }
 const jsx = (type, props, key) => ({ type, props: props ?? {}, key });
@@ -159,10 +159,10 @@ test("detail 403 arriving before delayed list 200 cannot restore rows or actions
   const { source, state } = fixture(); const delayed = defer(); let lists = 0;
   state.listImpl = () => ++lists === 1 ? [...state.rows] : delayed.promise;
   const r = renderer(source); await r.tick();
-  await click(r, r.byLabel("Xem TEST ONLY A")); // successful detail before refresh
+  await click(r, r.byLabel("Xem TEST ONLY A"));
   state.getImpl = () => Promise.reject(new ApiError("Forbidden", 403));
   await click(r, r.nodes(x => x.type === "button" && r.textOf(x).trim().endsWith("Làm mới"))[0]);
-  // Refreshes both list and selected detail; detail 403 must beat delayed list 200.
+
   assert.equal(r.byLabel("Xem TEST ONLY A"), undefined);
   delayed.resolve([A, B]); await r.tick();
   assert.equal(r.byLabel("Xem TEST ONLY A"), undefined);
@@ -210,7 +210,7 @@ test("PATCH 404 removes only missing ID, closes editor and reload failure retain
 
 test("DELETE 404 closes confirmation, keeps other rows and does not claim success", async () => {
   const { source, state } = fixture(); state.removeImpl = () => Promise.reject(new ApiError("Gone", 404));
-  state.listImpl = () => [...state.rows]; // even a stale GET must not restore the known missing ID.
+  state.listImpl = () => [...state.rows];
   const r = renderer(source); await r.tick(); await click(r, r.byLabel("Xóa TEST ONLY A"));
   deleteDialog(r).props.onConfirm(); await r.tick();
   assert.equal(deleteDialog(r), undefined);
@@ -297,9 +297,9 @@ test("POST lost response: stale reconciliation arriving after newer refresh cann
   let listReads = 0;
   state.listImpl = () => {
     listReads += 1;
-    if (listReads <= 2) return [...state.rows]; // initial list, then automatic POST verification
-    if (listReads === 3) return olderCompare.promise; // explicit recheck remains pending
-    if (listReads === 4) return newerRefresh.promise; // manual refresh returns first
+    if (listReads <= 2) return [...state.rows];
+    if (listReads === 3) return olderCompare.promise;
+    if (listReads === 4) return newerRefresh.promise;
     throw new Error("Unexpected list read");
   };
   state.saveImpl = () => Promise.reject(new ApiError("POST response lost", 0));
@@ -351,8 +351,8 @@ function assertAccessRevoked(r, code) {
   }
 }
 
-// Regression for PR134: a stale auth *failure* must lock the current session,
-// while a stale 200 must still be prevented from overwriting newer list/markers.
+
+
 test("POST stale reconciliation GET list 401/403 after refresh 200 locks list, pins, detail and writes", async () => {
   for (const code of [401, 403]) {
     const { source, state } = fixture();
@@ -362,9 +362,9 @@ test("POST stale reconciliation GET list 401/403 after refresh 200 locks list, p
     let reads = 0;
     state.listImpl = () => {
       reads += 1;
-      if (reads <= 2) return [...state.rows]; // initial and automatic POST reconciliation
-      if (reads === 3) return olderCompare.promise; // explicit reconciliation
-      if (reads === 4) return newerRefresh.promise; // manual refresh
+      if (reads <= 2) return [...state.rows];
+      if (reads === 3) return olderCompare.promise;
+      if (reads === 4) return newerRefresh.promise;
       throw new Error("Unexpected list read");
     };
     state.saveImpl = () => Promise.reject(new ApiError("POST response lost", 0));
@@ -405,18 +405,18 @@ test("PATCH stale reconciliation GET detail 401/403 after refresh 200 locks list
     state.getImpl = () => ++detailReads === 3 ? olderDetail.promise : A;
     state.listImpl = () => {
       listReads += 1;
-      if (listReads <= 2) return [...state.rows]; // initial + automatic PATCH reconciliation
+      if (listReads <= 2) return [...state.rows];
       if (listReads === 3) return newerRefresh.promise;
       throw new Error("Unexpected list read");
     };
     state.saveImpl = () => Promise.reject(new ApiError("PATCH response lost", 0));
     const r = renderer(source);
     await r.tick();
-    await click(r, r.byLabel("Xem TEST ONLY A")); // detail GET 1
+    await click(r, r.byLabel("Xem TEST ONLY A"));
     await click(r, r.byLabel("Sửa TEST ONLY A"));
     form(r).props.onSave(fields);
-    await r.tick(); // automatic PATCH reconciliation GET detail 2, GET list 2
-    await click(r, r.byText("Đọc lại để đối chiếu")); // pending GET detail 3
+    await r.tick();
+    await click(r, r.byText("Đọc lại để đối chiếu"));
     const refresh = r.nodes(node => node.type === "button" && r.textOf(node).trim().endsWith("Làm mới"))[0];
     await click(r, refresh);
     newerRefresh.resolve([...state.rows]);
@@ -441,8 +441,8 @@ test("PATCH stale reconciliation GET list 401/403 after refresh 200 locks list, 
     state.getImpl = () => A;
     state.listImpl = () => {
       listReads += 1;
-      if (listReads <= 2) return [...state.rows]; // initial and automatic verification
-      if (listReads === 3) return olderList.promise; // explicit recheck after GET detail succeeds
+      if (listReads <= 2) return [...state.rows];
+      if (listReads === 3) return olderList.promise;
       if (listReads === 4) return newerRefresh.promise;
       throw new Error("Unexpected list read");
     };

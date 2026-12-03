@@ -22,7 +22,7 @@ class FloodWarningPushWorkEnvelope private constructor(
 
         val accountId = session.user.id
         if (
-            session.user.role != "resident" ||
+            session.user.role !in setOf("resident", "rescue") ||
             accountId.isNullOrBlank()
         ) {
             return false
@@ -76,7 +76,7 @@ class FloodWarningPushWorkEnvelope private constructor(
         ): FloodWarningPushWorkEnvelope {
             val accountId = session.user.id
 
-            require(session.user.role == "resident")
+            require(session.user.role in setOf("resident", "rescue"))
             require(!accountId.isNullOrBlank())
             require(session.generation >= 0L)
             require(session.registrationId.isNotBlank())

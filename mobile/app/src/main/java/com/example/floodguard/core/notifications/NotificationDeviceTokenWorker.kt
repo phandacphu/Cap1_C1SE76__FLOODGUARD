@@ -77,7 +77,6 @@ class NotificationDeviceTokenWorker(
                     )
                     .build()
 
-            // Callback mới đến khi tác vụ cũ đang chạy vẫn có lượt xử lý sau.
             return WorkManager.getInstance(context.applicationContext)
                 .enqueueUniqueWork(
                     "flood-v2-token-$hash",
@@ -108,7 +107,6 @@ class NotificationDeviceTokenWorker(
             return finish("OBSOLETE_CONTEXT")
         }
 
-        // Lấy giá trị hiện tại từ SDK, không lưu raw token trong WorkData.
         val token = FcmTokenReader.read(applicationContext)
             ?: return finish("FIREBASE_NOT_CONFIGURED")
 
@@ -171,7 +169,7 @@ class NotificationDeviceTokenWorker(
         session: AuthenticatedSessionSnapshot,
         binding: SavedNotificationBinding?
     ): Boolean =
-        session.user.role == "resident" &&
+        session.user.role in setOf("resident", "rescue") &&
                 session.generation == inputData.getLong(GENERATION, -1L) &&
                 session.registrationId == inputData.getString(REGISTRATION) &&
                 binding != null &&

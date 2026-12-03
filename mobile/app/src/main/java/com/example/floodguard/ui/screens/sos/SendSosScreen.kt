@@ -8,10 +8,8 @@ import android.content.pm.PackageManager
 import android.content.ActivityNotFoundException
 import android.location.LocationManager
 import android.net.Uri
-
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,14 +21,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material3.*
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -42,7 +38,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.DisposableEffect
-
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,17 +48,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.example.floodguard.data.model.SosSubmissionPhase
-
+import com.example.floodguard.ui.components.ResidentTopBar
+import com.example.floodguard.ui.theme.StatusBarAppearance
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
@@ -87,6 +82,9 @@ fun SendSosScreen(
     modifier: Modifier = Modifier,
     viewModel: SendSosViewModel
 ) {
+
+    StatusBarAppearance(darkIcons = false)
+
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val listState = rememberLazyListState()
@@ -101,8 +99,6 @@ fun SendSosScreen(
         actionEnabled &&
                 uiState.pendingClientRequestId == null
 
-
-    // CCF-81: Theo dõi vòng đời màn SOS
     val lifecycleOwner = LocalLifecycleOwner.current
 
     var isScreenActive by remember {
@@ -134,7 +130,6 @@ fun SendSosScreen(
         }
     }
 
-    // CCF-81: GPS cho SOS Form
     val fusedLocationClient = remember(context) {
         LocationServices.getFusedLocationProviderClient(context)
     }
@@ -429,13 +424,17 @@ fun SendSosScreen(
                         Row(
                             horizontalArrangement =
                                 Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min)
                         ) {
                             rowItems.forEach { level ->
                                 SosWaterLevelCard(
                                     level = level,
                                     selected = uiState.waterLevel == level,
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight(),
                                     enabled = formEnabled,
                                     onClick = {
                                         viewModel.selectWaterLevel(level)
@@ -464,24 +463,6 @@ fun SendSosScreen(
 
 
             item {
-                if (uiState.isSubmitting) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            color = SosCyan,
-                            strokeWidth = 2.dp
-                        )
-
-                        Text(
-                            "Đang xử lý bản SOS...",
-                            color = SosText
-                        )
-                    }
-                }
-
                 uiState.submitError?.let { error ->
                     Text(
                         text = error,
@@ -543,11 +524,7 @@ fun SendSosScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = if (uiState.isSubmitting) {
-                                    "Đang xử lý yêu cầu…"
-                                } else {
-                                    "Kiểm tra kết quả SOS"
-                                },
+                                text = "Kiểm tra kết quả SOS",
                                 color = SosCyan
                             )
                         }
@@ -579,10 +556,14 @@ fun SendSosScreen(
                         }
                     }
 
-                    uiState.smsStatus?.let {
+                    if (
+                        uiState.pendingPhase == SosSubmissionPhase.SMS_OPENED &&
+                        !uiState.isSubmitting &&
+                        uiState.submittedSosId == null
+                    ) {
                         Text(
-                            text = "Hãy bấm Gửi trong ứng dụng SMS. " +
-                                    "Chưa có xác nhận hệ thống đã nhận SOS.",
+                            text = "Nếu chưa gửi tin nhắn, hãy bấm Gửi trong ứng dụng SMS. " +
+                                    "Hệ thống chưa xác nhận đã nhận SOS.",
                             color = SosYellow,
                             fontSize = 13.sp
                         )
@@ -632,11 +613,13 @@ fun SendSosScreen(
 
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(94.dp),
+                        .heightIn(min = 94.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SosPink,
-                        contentColor = Color(0xFF751010)
+                        contentColor = Color(0xFF751010),
+                        disabledContainerColor = Color(0xFF243B4D),
+                        disabledContentColor = Color(0xFFDDF7FF)
                     )
                 ) {
                     Column(
@@ -653,6 +636,11 @@ fun SendSosScreen(
                                     "TIẾP TỤC GỬI SOS"
                                 else -> "GỬI TÍN HIỆU SOS"
                             },
+                            color = if (actionEnabled) {
+                                Color(0xFF751010)
+                            } else {
+                                Color(0xFFDDF7FF)
+                            },
                             fontSize = if (uiState.submittedSosId != null) 16.sp else 23.sp,
                             textAlign = TextAlign.Center,
                             fontWeight = FontWeight.Black
@@ -660,30 +648,28 @@ fun SendSosScreen(
 
                         Spacer(Modifier.height(5.dp))
 
-                        Text(
-                            "Tự chọn gửi qua Internet hoặc SMS",
-                            fontSize = 10.sp,
-                            textAlign = TextAlign.Center,
-                            fontWeight = FontWeight.Bold
-                        )
                     }
                 }
             }
 
             item {
                 Row(
-                    horizontalArrangement =
-                        Arrangement.spacedBy(8.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
                         onClick = {
                             val intent = Intent(
                                 Intent.ACTION_DIAL,
-                                Uri.parse("tel:114")
+                                "tel:114".toUri()
                             )
                             context.startActivity(intent)
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(
                             1.dp,
@@ -711,17 +697,25 @@ fun SendSosScreen(
                         },
                         enabled = formEnabled,
                         modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(
+                            horizontal = 8.dp,
+                            vertical = 12.dp
+                        ),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Icon(
-                            Icons.Default.Check,
+                            imageVector = Icons.Default.DeleteOutline,
                             contentDescription = null,
-                            tint = Color(0xFF22D3A0)
+                            tint = SosCyan,
+                            modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            "Xóa form chưa gửi",
-                            color = Color(0xFF22D3A0)
+                            text = "Xóa thông tin chưa gửi",
+                            modifier = Modifier.weight(1f),
+                            textAlign = TextAlign.Center,
+                            color = SosCyan,
+                            fontSize = 13.sp
                         )
                     }
                 }
@@ -872,44 +866,10 @@ private fun hasSosInternet(
 private fun SosTopBar(
     onBack: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(SosBackground)
-            .statusBarsPadding()
-            .padding(
-                horizontal = 14.dp,
-                vertical = 14.dp
-            ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                imageVector =
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Quay lại",
-                tint = SosText
-            )
-        }
-
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(
-                "YÊU CẦU CỨU HỘ",
-                color = Color(0xFF23D6A4),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                "Tín hiệu cứu hộ khẩn cấp",
-                color = SosText,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-    }
+    ResidentTopBar(
+        title = "Gửi yêu cầu SOS",
+        onBack = onBack
+    )
 }
 
 @Composable
@@ -1178,33 +1138,6 @@ private fun SosSituationRow(
 }
 
 @Composable
-private fun SosChoiceChip(
-    text: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    enabled: Boolean,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = modifier
-            .height(56.dp)
-            .clip(RoundedCornerShape(13.dp))
-            .background(
-                if (selected) SosCyan else SosCard
-            )
-            .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = text,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-            color = if (selected) SosBackground else SosText
-        )
-    }
-}
-
-@Composable
 private fun SosWaterLevelCard(
     level: SosWaterLevel,
     selected: Boolean,
@@ -1220,14 +1153,14 @@ private fun SosWaterLevelCard(
 
     Column(
         modifier = modifier
-            .height(110.dp)
+            .heightIn(min = 110.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(
                 if (selected) SosCardSelected else SosCard
             )
             .clickable(enabled = enabled, onClick = onClick)
             .padding(12.dp),
-        verticalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1289,7 +1222,7 @@ private fun SosNoteField(
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 120.dp),
+                .heightIn(min = 88.dp),
             placeholder = {
                 Text(
                     "Mô tả tình huống, dấu hiệu nhận biết " +
@@ -1302,8 +1235,8 @@ private fun SosNoteField(
                 color = SosText,
                 fontSize = 14.sp
             ),
-            minLines = 3,
-            maxLines = 6,
+            minLines = 2,
+            maxLines = 5,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = SosText,
                 unfocusedTextColor = SosText,

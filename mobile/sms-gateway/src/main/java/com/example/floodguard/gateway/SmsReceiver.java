@@ -5,7 +5,7 @@ import android.telephony.SmsMessage;
 import java.time.Instant;
 
 public class SmsReceiver extends BroadcastReceiver {
-    // Diagnostics deliberately contain no SMS body, phone, credential or key.
+
     private static void diagnostic(Context context, String text) {
         context.getSharedPreferences("gateway", 0).edit()
             .putString("smsDiagnostic", Instant.now() + " • " + text).commit();

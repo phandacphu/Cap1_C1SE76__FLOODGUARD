@@ -7,14 +7,14 @@ import { Link } from "react-router-dom";
 interface RescueHeaderProps {
   loading: boolean;
   onRefresh: () => void;
-  /** When the data was last loaded. */
+
   updatedAt: Date | null;
-  /** Requests waiting for a rescuer (shown on the bell). */
+
   waitingCount?: number;
   syncHint?: string;
 }
 
-/** Rescue Staff top bar: online status, clock, sync info, refresh, bell, user. */
+
 export function RescueHeader({ loading, onRefresh, waitingCount }: RescueHeaderProps) {
   const now = useClock();
   const { user, token } = useAuth();

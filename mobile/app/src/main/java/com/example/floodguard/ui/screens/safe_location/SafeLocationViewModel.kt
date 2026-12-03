@@ -170,8 +170,7 @@ class SafeLocationViewModel(
                 )
 
             SafeLocationFilter.AVAILABLE ->
-                // Backend chưa cung cấp số chỗ còn lại.
-                // Không thể xác định địa điểm nào còn chỗ.
+
                 emptyList()
 
             SafeLocationFilter.MEDICAL ->

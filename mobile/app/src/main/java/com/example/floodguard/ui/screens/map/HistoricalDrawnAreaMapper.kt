@@ -48,7 +48,6 @@ internal fun parseHistoricalDrawnAreas(
         }
         validateAreaRings(geometry.get("coordinates"))
 
-        // Reuse the established Polygon/hole mapper after strict GeoJSON validation.
         val singleFeature = JsonObject().apply {
             addProperty("type", "FeatureCollection")
             add("features", com.google.gson.JsonArray().apply { add(feature) })

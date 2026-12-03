@@ -4,7 +4,7 @@ const { FieldValue } = require("firebase-admin/firestore");
 const FLOOD_AREAS_COLLECTION = "flood_areas";
 const ALLOWED_AREA_TYPES = Object.freeze(["flood", "low_lying"]);
 
-// Missing/unknown legacy types stay unclassified until an Admin selects a type.
+
 function readFloodAreaType(value) {
   return ALLOWED_AREA_TYPES.includes(value) ? value : null;
 }

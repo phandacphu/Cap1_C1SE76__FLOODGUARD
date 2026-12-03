@@ -1,16 +1,17 @@
+import { AdminRefreshControl } from "./AdminRefreshControl";
 import { Icon } from "../ui/Icon";
 import { formatClock, useClock } from "./useClock";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 
 interface AdminHeaderProps {
-  /** Number of currently active flood alerts (shown on the bell). */
+
   alertCount?: number;
-  /** Current page name in the breadcrumb (defaults to the dashboard). */
+
   title?: string;
 }
 
-/** Admin top bar: breadcrumb, 24/7 status, search, clock, bell. */
+
 export function AdminHeader({ alertCount, title = "Tổng quan" }: AdminHeaderProps) {
   const now = useClock();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -31,21 +32,8 @@ export function AdminHeader({ alertCount, title = "Tổng quan" }: AdminHeaderPr
         HỆ THỐNG TRỰC BAN 24/7
       </span>
 
-      <label className="relative ml-auto hidden max-w-sm flex-1 md:block">
-        <span className="sr-only">Tìm kiếm</span>
-        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">
-          <Icon name="search" className="h-4 w-4" />
-        </span>
-        <input
-          type="text"
-          disabled
-          title="Sắp ra mắt"
-          placeholder="Tìm kiếm ca SOS, cảnh báo, nhân sự..."
-          className="w-full cursor-not-allowed rounded-lg border border-border bg-card/60 py-2 pl-9 pr-3 text-sm text-muted placeholder:text-muted/70"
-        />
-      </label>
-
-      <div className="ml-auto flex items-center gap-3 md:ml-0">
+      <div className="ml-auto flex items-center gap-3">
+        <AdminRefreshControl />
         <div className="hidden items-center gap-2 rounded-lg border border-border bg-card/60 px-3 py-1.5 font-mono text-sm sm:flex">
           <Icon name="clock" className="h-4 w-4 text-water" />
           <span>{formatClock(now)} ICT</span>

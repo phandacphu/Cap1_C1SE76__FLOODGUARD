@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -41,6 +42,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.milliseconds
 
 internal data class RescueMapLocationFix(
     val latitude: Double,
@@ -51,7 +53,6 @@ internal data class RescueMapLocationFix(
 
 internal data class RescueMapLocationState(
     val fix: RescueMapLocationFix? = null,
-    // Session-only last valid foreground fix. Never treated as a live location.
     val lastKnownFix: RescueMapLocationFix? = null,
     val isLoading: Boolean = false,
     val message: String = "Bấm “Vị trí của tôi” để lấy vị trí.",
@@ -71,7 +72,6 @@ internal data class RescueMapLocationController(
 private fun gpsFailure(failure: RescueGpsFailure) =
     RescueMapLocationState(message = failure.message, failure = failure)
 
-/** One foreground request per session entry or recovery action; no background polling. */
 @SuppressLint("MissingPermission")
 @Composable
 internal fun rememberRescueMapLocation(autoLocate: Boolean = false): RescueMapLocationController {
@@ -81,7 +81,6 @@ internal fun rememberRescueMapLocation(autoLocate: Boolean = false): RescueMapLo
     val client = remember(context) {
         LocationServices.getFusedLocationProviderClient(context.applicationContext)
     }
-    // Use the same permission history as the existing Resident map.
     val permissionPrefs = remember(context) {
         context.getSharedPreferences("location_permission_prefs", Context.MODE_PRIVATE)
     }
@@ -124,8 +123,6 @@ internal fun rememberRescueMapLocation(autoLocate: Boolean = false): RescueMapLo
     }
 
     fun fail(failure: RescueGpsFailure) {
-        // Keep the last position only for temporary GPS problems. Revoke it if location
-        // permission is denied or blocked. This never makes a stale fix "current".
         val retained = when (failure) {
             RescueGpsFailure.LOCATION_OFF, RescueGpsFailure.TIMEOUT,
             RescueGpsFailure.UNAVAILABLE -> state.fix ?: state.lastKnownFix
@@ -137,8 +134,6 @@ internal fun rememberRescueMapLocation(autoLocate: Boolean = false): RescueMapLo
     }
 
     fun enqueueLocation() {
-        // Retain a valid foreground fix while a newer request is in flight.
-        // Any permission/GPS failure still clears it through fail().
         state = state.copy(isLoading = true, message = "Đang cập nhật vị trí…", failure = null)
         requestId++
     }
@@ -148,7 +143,9 @@ internal fun rememberRescueMapLocation(autoLocate: Boolean = false): RescueMapLo
     ) { permissions ->
         waitingForPermission = false
         if (permissions.isNotEmpty()) {
-            permissionPrefs.edit().putBoolean("has_requested_location_permission", true).apply()
+            permissionPrefs.edit {
+                putBoolean("has_requested_location_permission", true)
+            }
         }
         state = if (permissions.isEmpty()) {
             gpsFailure(RescueGpsFailure.PERMISSION_DENIED)
@@ -270,7 +267,7 @@ internal fun rememberRescueMapLocation(autoLocate: Boolean = false): RescueMapLo
                 .setGranularity(Granularity.GRANULARITY_PERMISSION_LEVEL)
                 .setMaxUpdateAgeMillis(RESCUE_GPS_MAX_AGE_MILLIS)
                 .build()
-            val result = withTimeout(RESCUE_GPS_TIMEOUT_MILLIS) {
+            val result = withTimeout(RESCUE_GPS_TIMEOUT_MILLIS.milliseconds) {
                 client.getCurrentLocation(request, cancellation.token).await()
             }
             if (!isActive || !state.isLoading || currentRequestId != requestId) return@LaunchedEffect
@@ -305,7 +302,6 @@ internal fun rememberRescueMapLocation(autoLocate: Boolean = false): RescueMapLo
         } catch (_: TimeoutCancellationException) {
             if (isActive && state.isLoading && currentRequestId == requestId) fail(RescueGpsFailure.TIMEOUT)
         } catch (error: CancellationException) {
-            // Preserve lifecycle cancellation; a cancelled FLP Task must not leave a spinner forever.
             currentCoroutineContext().ensureActive()
             if (isActive && state.isLoading && currentRequestId == requestId) fail(RescueGpsFailure.UNAVAILABLE)
         } catch (_: SecurityException) {

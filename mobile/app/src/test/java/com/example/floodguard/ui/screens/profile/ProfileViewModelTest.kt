@@ -65,13 +65,13 @@ class ProfileViewModelTest {
             val api = FakeApi()
             val vm = ProfileViewModel(RescueRequestRepository(api))
 
-            // Chặn cả trước khi coroutine đầu tiên chạy.
+
             repeat(5) { vm.loadSosHistory() }
             runCurrent()
             assertEquals(1, api.calls)
             assertTrue(vm.sosState.value.isLoading)
 
-            // Và trong khi API đang chờ.
+
             repeat(5) { vm.loadSosHistory() }
             runCurrent()
             assertEquals(1, api.calls)
@@ -81,7 +81,7 @@ class ProfileViewModelTest {
             assertFalse(vm.sosState.value.isLoading)
             assertEquals("A", vm.sosState.value.requests.single().id)
 
-            // Sau khi hoàn tất vẫn có thể tải lại dữ liệu mới.
+
             api.pending = CompletableDeferred()
             vm.loadSosHistory()
             repeat(5) { vm.loadSosHistory() }

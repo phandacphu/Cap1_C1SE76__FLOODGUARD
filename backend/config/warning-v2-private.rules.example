@@ -1,6 +1,6 @@
-// AUDIT SNIPPET ONLY. Merge with existing rules; do not replace the project's rules.
-// Remove/limit any overlapping wildcard allow: Firestore grants if ANY matching rule allows.
-// Insert inside match /databases/{database}/documents after auditing existing allows.
+
+
+
 match /flood_warning_v2_events/{document=**} { allow read, write: if false; }
 match /flood_warning_v2_creation_requests/{document=**} { allow read, write: if false; }
 match /warning_v2_devices/{document=**} { allow read, write: if false; }

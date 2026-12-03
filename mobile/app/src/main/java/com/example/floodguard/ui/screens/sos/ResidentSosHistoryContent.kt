@@ -89,8 +89,6 @@ fun ResidentSosHistoryContent(
             }
         }
 
-        // Khóa theo vị trí để vẫn hiển thị được dữ liệu lỗi có ID trùng.
-        // Không cho mở chi tiết khi ID thiếu hoặc trùng.
         items(
             items = requests.withIndex().toList(),
             key = { it.index }

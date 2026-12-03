@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.floodguard.data.local.SessionManager
 import com.google.android.gms.location.LocationServices
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -101,7 +102,6 @@ internal class ResidentMapPositionMemory {
             return false
         }
 
-        // Không cho mẫu cũ ghi đè mẫu mới hơn từ màn hình khác.
         if (
             current.fix?.let {
                 fix.elapsedNanos <= it.elapsedNanos
@@ -203,7 +203,7 @@ internal fun rememberResidentMapPosition(): ResidentMapPositionUi {
         ) {
             while (isActive) {
                 clock = SystemClock.elapsedRealtimeNanos()
-                delay(500L)
+                delay(500.milliseconds)
             }
         }
     }
@@ -272,18 +272,36 @@ internal fun rememberResidentMapPosition(): ResidentMapPositionUi {
     val ready = owner != null && saved.owner == owner
     val fix = saved.fix.takeIf { ready && permission }
 
-    // Khi chưa có mẫu trong RAM, thử đọc vị trí cuối của điện thoại.
-    // Giữ nguyên timestamp; không coi mẫu cũ là vị trí mới.
     LaunchedEffect(owner, permission, ready) {
         if (owner == null || !permission || !ready || fix != null) {
             return@LaunchedEffect
         }
 
         try {
-            val last = withTimeoutOrNull(1_500L) {
-                LocationServices.getFusedLocationProviderClient(context)
-                    .lastLocation
-                    .await()
+            val last = withTimeoutOrNull(1500.milliseconds) {
+                val fineGranted = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+
+                val coarseGranted = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+
+                if (!fineGranted && !coarseGranted) {
+                    positionMemory.clear(owner)
+                    return@withTimeoutOrNull null
+                }
+
+                try {
+                    LocationServices.getFusedLocationProviderClient(context)
+                        .lastLocation
+                        .await()
+                } catch (_: SecurityException) {
+                    positionMemory.clear(owner)
+                    null
+                }
             }
 
             if (last != null && locationPermissionGranted(context)) {
@@ -297,7 +315,6 @@ internal fun rememberResidentMapPosition(): ResidentMapPositionUi {
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            // Chưa có mẫu thì giữ trạng thái chưa xác định.
         }
     }
 

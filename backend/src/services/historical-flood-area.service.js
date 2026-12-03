@@ -146,8 +146,8 @@ async function auditChange(actorId, id, action, changedFields) {
   });
 }
 
-// Description/source-only updates must not require an invented historical polygon.
-// All other edits keep the strict full geometry/areaType validation.
+
+
 function normalizeHistoricalMetadataPatch(patch) {
   const result = {};
   if (Object.hasOwn(patch, "description")) {
@@ -191,7 +191,7 @@ async function updateHistoricalArea(actorId, id, patch) {
     );
     if (changedFields.length === 0) return { area: current, changedFields };
 
-    // Preserve existing overrides and geometry when only metadata is edited.
+
     const next = { ...(metadataOnly ? override : {}), ...updated, updatedAt: Timestamp.now() };
     transaction.set(overrideRef, next);
     return { area: toArea(point, next), changedFields };

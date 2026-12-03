@@ -51,7 +51,7 @@ async function testListFloodAreasSuccess() {
         ],
       },
       areaType: "low_lying",
-      severity: "high", // Stored legacy fields must never leak through the API.
+      severity: "high",
       status: "active",
       source: "test",
       createdAt: "must-not-be-returned",

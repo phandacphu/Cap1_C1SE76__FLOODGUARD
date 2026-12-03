@@ -1,3 +1,4 @@
+import { useAutoDataRefresh } from "../../../hooks/useAutoDataRefresh";
 import { useEffect, useState, useCallback } from "react";
 export interface WarningResource<T> {
   data: T | null;
@@ -30,8 +31,8 @@ export function useWarningResource<T>(
     error: null,
     updatedAt: null,
   });
-  // Reset on scope changes during render, so a screen/account revisited before a response
-  // cannot reuse an earlier success as if it were a fresh authorization/read.
+
+
   if (state.identity !== identity) {
     setState({
       identity,
@@ -103,12 +104,22 @@ export function useWarningResource<T>(
   }, [identity, generation, load]);
   const same =
     Boolean(identity) && state.identity === identity && state.loader === load;
+  const loading =
+    Boolean(identity) && (!same || state.generation !== generation);
+  const refresh = useCallback(() => setGeneration((value) => value + 1), []);
+
+  useAutoDataRefresh(refresh, {
+    enabled: Boolean(identity),
+    busy: loading,
+    blocked: same && [401, 403, 404].includes(state.errorStatus ?? 0),
+  });
+
   return {
     data: same ? state.data : null,
     error: same ? state.error : null,
     errorStatus: same ? state.errorStatus : null,
     updatedAt: same ? state.updatedAt : null,
-    loading: Boolean(identity) && (!same || state.generation !== generation),
-    refresh: useCallback(() => setGeneration((value) => value + 1), []),
+    loading,
+    refresh,
   };
 }

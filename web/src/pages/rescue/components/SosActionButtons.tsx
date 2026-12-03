@@ -12,7 +12,7 @@ interface Props {
 const BASE =
   "whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition disabled:cursor-wait disabled:opacity-60";
 
-/** The one action that applies to a request right now (accept → start → finish). */
+
 export function SosActionButtons({ item, canProgress, busy, onAccept, onAdvance }: Props) {
   if (item.status === "submitted") {
     return (

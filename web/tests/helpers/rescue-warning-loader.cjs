@@ -73,4 +73,31 @@ function loader(stubs = {}, globals = {}) {
   return (relative) => load(path.join(root, relative));
 }
 
-module.exports = { loader };
+function refreshHarness(hooks) {
+  hooks.useSyncExternalStore = (subscribe, getSnapshot) => {
+    const [, notify] = hooks.useState(0);
+    hooks.useEffect(() => subscribe(() => notify((revision) => revision + 1)), [subscribe]);
+    return getSnapshot();
+  };
+
+  let nextTimer = 0;
+  const timers = new Map();
+  return {
+    settingsApi: {
+      getDataRefreshSettings: async () => ({ mode: "normal", intervalMs: 30_000, revision: 0 }),
+    },
+    globals: {
+      document: Object.assign(new EventTarget(), { hidden: false }),
+      window: new EventTarget(),
+      setTimeout(callback, delay) {
+        timers.set(++nextTimer, { callback, delay });
+        return nextTimer;
+      },
+      clearTimeout(id) {
+        timers.delete(id);
+      },
+    },
+  };
+}
+
+module.exports = { loader, refreshHarness };

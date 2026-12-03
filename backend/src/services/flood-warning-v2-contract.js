@@ -47,7 +47,7 @@ function patchBody(body) {
 }
 function emptyBody(body) { if (body !== undefined) fields(body, []); }
 function filters(query = {}) {
-  // Express query objects may have a null prototype. Arrays and nested values are invalid.
+
   if (!query || typeof query !== "object" || Array.isArray(query) ||
       Object.keys(query).some((key) => !["status", "q"].includes(key)) ||
       (query.status !== undefined && !["active", "inactive"].includes(query.status)) ||

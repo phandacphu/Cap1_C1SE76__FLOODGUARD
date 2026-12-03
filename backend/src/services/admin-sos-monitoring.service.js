@@ -143,7 +143,7 @@ function toClientHistory(history) {
   };
 }
 
-// The same server-side filters define both list and summary scope.
+
 async function getSosSummaryStatisticsForAdmin(actorId, query = {}) {
   const admin = await authorizeAdmin(actorId);
   validateQuery(query, ALLOWED_QUERY_FIELDS);
@@ -160,23 +160,23 @@ async function getSosSummaryStatisticsForAdmin(actorId, query = {}) {
   return summary;
 }
 
-// Existing Admin SOS Monitoring: List requests.
+
 async function listSosRequestsForAdmin(actorId, query = {}) {
   const admin = await authorizeAdmin(actorId);
 
   validateQuery(query, ALLOWED_QUERY_FIELDS);
 
-  // Reuse existing filter validation and sorting.
+
   const rescueRequests = await getRescueRequestsForUser(admin, query);
 
   return rescueRequests.map(toClientRequest);
 }
 
-// Existing Admin SOS Monitoring: Request detail.
+
 async function getSosRequestDetailForAdmin(actorId, requestId, query = {}) {
   await authorizeAdmin(actorId);
 
-  // Detail endpoint accepts no query parameters.
+
   validateQuery(query, []);
 
   const normalizedRequestId = normalizeRequestId(requestId);
@@ -191,8 +191,8 @@ async function getSosRequestDetailForAdmin(actorId, requestId, query = {}) {
     );
   }
 
-  // Related data is read only after authorization
-  // and checking that the SOS exists.
+
+
   const [assignment, statusHistory] = await Promise.all([
     getRescueAssignmentByRequestId(normalizedRequestId),
     getRescueRequestStatusHistoryByRequestId(normalizedRequestId),

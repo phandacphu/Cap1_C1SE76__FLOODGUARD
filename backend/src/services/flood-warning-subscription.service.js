@@ -107,7 +107,7 @@ async function setFloodWarningSubscription(recipientId, areaId, enabled) {
 
     const subscriptionDoc = await transaction.get(subscriptionRef);
 
-    // Unsubscribing remains possible after the area was deleted.
+
     if (enabled) {
       const areaDoc = await transaction.get(areaRef);
 
@@ -122,7 +122,7 @@ async function setFloodWarningSubscription(recipientId, areaId, enabled) {
 
     const existing = subscriptionDoc.exists ? subscriptionDoc.data() : null;
 
-    // Repeating the same request must not change timestamps.
+
     const unchanged =
       existing !== null &&
       existing.recipientId === normalizedRecipientId &&

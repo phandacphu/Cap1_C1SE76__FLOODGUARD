@@ -1,26 +1,22 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const ts = require('typescript');
+const { loader } = require('./helpers/rescue-warning-loader.cjs');
 function fixture() {
   const calls = [];
   let now = 1000;
   let fail = false;
   const payloads = {};
-  const exports = {};
   class Clock extends Date { static now() { return now; } }
   const loaders = Object.fromEntries(['Points','Areas','Buffers','Radar'].map(key => [`fetchHistorical${key}`, async () => {
     calls.push(key.toLowerCase());
     if (fail) throw new Error('TEST offline');
     return payloads[key.toLowerCase()] ?? { type: 'FeatureCollection', features: [] };
   }]));
-  const source = ts.transpileModule(fs.readFileSync(path.join(__dirname, '../src/pages/map/historicalLayerCache.ts'), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  }).outputText;
-  vm.runInNewContext(source, { exports, require: name => name.includes('historicalDetails') ? { validateHistoricalMetadata: data => data } : loaders, Date: Clock });
-  return { api: exports, calls, payload: (key, data) => { payloads[key] = data; }, time: value => { now = value; }, fail: value => { fail = value; } };
+  const api = loader({
+    './historicalDetails': { validateHistoricalMetadata: data => data },
+    '../admin/flood-area/historicalMapService': loaders,
+  }, { Date: Clock })('pages/map/historicalLayerCache.ts');
+  return { api, calls, payload: (key, data) => { payloads[key] = data; }, time: value => { now = value; }, fail: value => { fail = value; } };
 }
 test('opening visual map with buffers/radar off never fetches them; force refresh still skips disabled layers', async () => {
   const f = fixture();
@@ -34,13 +30,13 @@ test('opening visual map with buffers/radar off never fetches them; force refres
 test('enable fetches once; cached toggle keeps API timestamp; hidden layer never refreshes', async () => {
   const f = fixture();
   const first = await f.api.getEnabledHistoricalLayers(['radar']);
-  f.time(2000);
+  f.time(30999);
   await f.api.getEnabledHistoricalLayers([]);
   const second = await f.api.getEnabledHistoricalLayers(['radar']);
   assert.equal(f.calls.length, 1);
   assert.equal(second[0].snapshot.fetchedAt, first[0].snapshot.fetchedAt);
   assert.equal(second[0].snapshot, first[0].snapshot);
-  f.time(62000);
+  f.time(31000);
   await f.api.getEnabledHistoricalLayers(['points']);
   assert.deepEqual(f.calls, ['radar','points']);
   await f.api.getEnabledHistoricalLayers(['radar']);

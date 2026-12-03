@@ -22,13 +22,13 @@ const adminSosMonitoringRoutes = require("./routes/admin-sos-monitoring.routes")
 const floodWarningSubscriptionRoutes = require("./routes/flood-warning-subscription.routes");
 const adminNotificationLogRoutes = require("./routes/admin-notification-log.routes");
 
-// Middleware
+
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
 
-// Health check
+
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
@@ -55,4 +55,14 @@ app.use("/api/admin/rescue-requests", adminSosMonitoringRoutes);
 app.use("/api/flood-warning-subscriptions", floodWarningSubscriptionRoutes);
 app.use("/api/admin/notification-logs", adminNotificationLogRoutes);
 app.use(require("./routes/flood-warning-v2-router").warningV2BodyErrorHandler);
+app.use(
+  "/api/data-refresh-settings",
+  require("./routes/data-refresh-settings.routes").createDataRefreshSettingsRouter({
+    service: require("./services/data-refresh-settings.service")
+      .createDataRefreshSettingsService({
+        db: require("./config/firebase").db,
+      }),
+  }),
+);
+
 module.exports = app;

@@ -8,7 +8,10 @@ const { createWarningV2EventWorker, WORKER_COLLECTIONS: W, ledgerId, deliveryId 
 const c = require("../src/services/flood-warning-v2-contract");
 const h = require("./helpers/warning-v2-geography");
 async function setup() {
-  const e = createTestDb(); let now = Date.now(), currentZones = h.zones(), brokenZones = false;
+  const e = createTestDb();
+
+  e.put("users/rescue", { role: "rescue", isActive: false });
+  let now = Date.now(), currentZones = h.zones(), brokenZones = false;
   const zonesService = { async load() { if (brokenZones) throw new Error("SIMULATED_REGION_FAILURE_PRIVATE"); return currentZones; } };
   const api = createFloodWarningV2Service({ db: e.db, zonesService }), devices = createWarningDeviceService({ db: e.db, zonesService, clock: () => now });
   const makeWorker = (batchSize = 20) => createWarningV2EventWorker({ db: e.db, zonesService, clock: () => now, batchSize });
@@ -40,12 +43,15 @@ async function setup() {
     advance: (ms) => { now += ms; }, setZones: (zones) => { currentZones = zones; }, failZones: (value = true) => { brokenZones = value; } };
 }
 
-test("general fan-out reaches every active Resident without GPS/device/token; never Admin/Rescue/inactive", async () => {
+test("general fan-out reaches active Residents and Rescue without GPS; never Admin/inactive", async () => {
   const e = await setup();
+  e.put("users/rescue", { role: "rescue", isActive: true });
   e.put("users/no-gps", { role: "resident", isActive: true }); e.put("users/disabled-resident", { role: "resident", isActive: false });
   await e.generalPass(e.worker, e.initial, 2);
-  assert.equal(e.count(W.deliveries), 2);
+  assert.equal(e.count(W.deliveries), 3);
   assert.ok(e.job("general")); assert.ok(e.job("general", e.initial, "no-gps"));
+  assert.ok(e.job("general", e.initial, "rescue"));
+  assert.equal(e.job("general", e.initial, "admin"), undefined);
   assert.equal(e.job("general").status, "pending"); assert.equal(e.job("general").origin, null);
 });
 test("durable cursor survives restart; later Residents before the cursor are caught next pass without duplicates", async () => {
@@ -155,7 +161,7 @@ test("unknown commit response retries safely without a second job", async () => 
   assert.equal(e.count(W.deliveries), 1); await e.generalPass(); assert.equal(e.count(W.deliveries), 1);
 });
 test("role revocation during transaction retry prevents fan-out; role restoration catches up next pass", async () => {
-  const e = await setup(); e.beforeCommit(() => e.put("users/resident", { role: "rescue", isActive: true }));
+  const e = await setup(); e.beforeCommit(() => e.put("users/resident", { role: "admin", isActive: true }));
   await e.generalPass(); assert.equal(e.count(W.deliveries), 0);
   e.put("users/resident", { role: "resident", isActive: true }); await e.generalPass(); assert.equal(e.count(W.deliveries), 1);
 });

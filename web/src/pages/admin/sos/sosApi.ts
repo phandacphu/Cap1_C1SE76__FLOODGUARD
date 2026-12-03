@@ -2,7 +2,7 @@ import { apiGet, ApiError } from "../../../api/http";
 import { parseApiDetail, parseApiList, parseApiSummary } from "./sosContract";
 import type { SosFilters, SosItem, SosListData, SosSummary } from "./sosTypes";
 
-/** Deliberately opt-in in development only. API errors never fall back to mock records. */
+
 export const SOS_MOCK_ENABLED = import.meta.env.DEV && import.meta.env.VITE_ADMIN_SOS_MOCK === "true";
 
 export function sosError(error: unknown): { status: number; message: string } {
@@ -19,7 +19,7 @@ async function mockData() {
   return import("./sosMock");
 }
 
-/** Convert a selected Vietnam calendar day into an explicit inclusive UTC boundary. */
+
 function dateBoundary(day: string, endOfDay: boolean): string {
   const hhmmss = endOfDay ? "23:59:59.999" : "00:00:00.000";
   const timestamp = new Date(`${day}T${hhmmss}+07:00`);
@@ -51,16 +51,16 @@ export async function fetchSosList(token: string | null, filters: SosFilters): P
   requireToken(token);
   if (SOS_MOCK_ENABLED) {
     const mock = await mockData();
-    // Local text search is applied by the screen, not to the server-scope summary.
+
     const items = mock.filterMockSos(mock.getMockSos(), { ...filters, search: "" });
     return { items, summary: mock.summarizeMockSos(items), summaryError: null, source: "mock" };
   }
   const query = sosQuery(filters);
-  // Both endpoints receive exactly the same server-side state/date/sort scope.
-  // Neither response is a prerequisite for starting the other request. Only the
-  // list controls whether rows are available; non-access summary failures are
-  // visible separately as unknown stats (never 0 or last-known values).
-  // Any confirmed 401/403 rejects immediately, even if the peer GET is stalled.
+
+
+
+
+
   return new Promise<SosListData>((resolve, reject) => {
     let listDone = false;
     let summaryDone = false;

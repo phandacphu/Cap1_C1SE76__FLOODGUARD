@@ -27,9 +27,9 @@ function verifyCredential(token, now = Date.now()) {
   if (!validDocumentId(residentId) || Buffer.from(residentId).toString("base64url") !== parts[0]) throw fail();
   return residentId;
 }
-// Android Instant may emit 1..9 fractional digits. Preserve strict date/timezone
-// checks, then deliberately normalize to the backend's millisecond precision.
-// Other API contracts keep their existing parser unchanged.
+
+
+
 function parseSmsIsoDate(value, field, code) {
   const match = typeof value === "string" && value.match(
     /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}:\d{2})$/,
@@ -38,8 +38,8 @@ function parseSmsIsoDate(value, field, code) {
   const normalized = `${match[1]}${match[2] ? "." + match[2].slice(0, 3) : ""}${match[3]}`;
   return parseIsoDate(normalized, field, code);
 }
-// ASCII wire format. App-generated base64url note cannot inject delimiters.
-// FGSOS1|credential|UUID|lat,lng|ISO-capture-time|situations|people|water|note64
+
+
 function parseSms(body, now = Date.now()) {
   if (typeof body !== "string" || body.length > 3000 || /[^\x20-\x7e]/.test(body)) throw fail();
   const p = body.split("|");

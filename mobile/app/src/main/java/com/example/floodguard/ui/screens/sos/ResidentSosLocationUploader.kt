@@ -10,6 +10,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.time.Duration.Companion.milliseconds
 import java.time.Instant
 
 data class SosGpsSample(
@@ -90,6 +91,7 @@ class ResidentSosLocationUploader(
                 delay(
                     (intervalMillis - elapsed)
                         .coerceAtLeast(1_000L)
+                        .milliseconds
                 )
             }
         }
@@ -112,12 +114,10 @@ class ResidentSosLocationUploader(
         }
     }
 
-    // Chỉ truyền dữ liệu thực sự đọc được từ Backend vào đây.
     fun acceptServerRequest(request: RescueRequestDto) {
         val id = _state.value.sosId ?: return
         if (request.id != id) return
 
-        // Không cho response active đến muộn làm sống lại SOS đã kết thúc.
         if (id in endedIds && request.state == "active") return
 
         val previous = _state.value.lastServerRequest
@@ -171,12 +171,10 @@ class ResidentSosLocationUploader(
         acceptServerRequest(initial)
         if (!isCurrent(id, version)) return
 
-        // Mẫu GPS chỉ nằm trong bộ nhớ, chưa thay vị trí đã đồng bộ.
         val sample = captureLocation()
         if (!isCurrent(id, version)) return
         requireFreshSample(sample)
 
-        // Kiểm tra lại vì SOS có thể đã được cứu trong lúc lấy GPS.
         val latest = loadDetail(id).getOrThrow()
         if (!isCurrent(id, version)) return
 
@@ -187,7 +185,6 @@ class ResidentSosLocationUploader(
         acceptServerRequest(latest)
         if (!isCurrent(id, version)) return
 
-        // Lượt đọc trạng thái có thể chậm.
         requireFreshSample(sample)
 
         val lastCaptured = parseTime(
@@ -254,7 +251,6 @@ class ResidentSosLocationUploader(
                 error.statusCode == 409 &&
                 error.code == "SOS_NOT_ACTIVE"
             ) {
-                // Đọc lại trạng thái nhưng tuyệt đối không PATCH thêm.
                 val refreshed = try {
                     loadDetail(id)
                 } catch (cancelled: CancellationException) {
@@ -291,8 +287,6 @@ class ResidentSosLocationUploader(
             }
         }
 
-        // STALE_SOS_LOCATION, lỗi thời gian, GPS, mạng và 5xx:
-        // giữ vị trí Backend đã xác nhận; vòng sau lấy mẫu mới.
         _state.value = _state.value.copy(
             isUploading = false,
             message = error.message

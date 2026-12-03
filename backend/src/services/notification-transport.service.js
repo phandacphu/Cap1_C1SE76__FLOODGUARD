@@ -25,7 +25,7 @@ async function sendNotificationViaTransport(
     throw new Error("Invalid notification for transport");
   }
 
-  // Never send push without an explicitly configured provider.
+
   if (provider === null) {
     return {
       attempted: false,
@@ -73,8 +73,8 @@ async function sendNotificationViaTransport(
       timeoutId = setTimeout(() => {
         timedOut = true;
 
-        // Settle the timeout before aborting the provider.
-        // An abort rejection must not turn this into a retryable failure.
+
+
         resolve(timeoutMarker);
         controller.abort();
       }, timeoutMs);
@@ -96,7 +96,7 @@ async function sendNotificationViaTransport(
       return timeoutResult();
     }
 
-    // Return only fixed policy fields; never expose raw provider errors.
+
     const classification = classifyNotificationDeliveryError(error);
 
     return {

@@ -1,6 +1,5 @@
 package com.example.floodguard.ui.screens.map
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.floodguard.data.repository.FloodAreaRepository
@@ -176,7 +175,7 @@ class FloodMapViewModel(
                 isLoadingFloodAlerts = true,
                 floodAlertsError = null,
 
-                // Không ghép bản tin V2 vào areaId/severity của V1.
+
                 floodAlerts = emptyList(),
                 selectedFloodAlertId = null,
                 floodWarningV2Alerts =
@@ -189,6 +188,7 @@ class FloodMapViewModel(
                 repository.getActiveAlerts().getOrThrow()
             },
             onSuccess = { alerts ->
+                automaticAlertsBlocked = false
                 _uiState.update { state ->
                     state.copy(
                         floodWarningV2Alerts = alerts,
@@ -204,6 +204,8 @@ class FloodMapViewModel(
                 val accessDenied =
                     error is HttpException &&
                             error.code() in setOf(401, 403)
+
+                if (accessDenied) automaticAlertsBlocked = true
 
                 _uiState.update { state ->
                     val loadedAt =
@@ -680,6 +682,7 @@ class FloodMapViewModel(
         viewModelScope.launch {
             repository.getZones().fold(
                 onSuccess = { collection ->
+                    automaticZonesBlocked = false
                     _uiState.update {
                         it.copy(
                             warningZones = collection,
@@ -692,6 +695,8 @@ class FloodMapViewModel(
                     val authorizationFailed =
                         error is HttpException &&
                                 error.code() in setOf(401, 403)
+
+                    if (authorizationFailed) automaticZonesBlocked = true
 
                     _uiState.update { state ->
                         val message = when {
@@ -720,6 +725,47 @@ class FloodMapViewModel(
             )
         }
     }
+    private var automaticAlertsBlocked = false
+    private var automaticZonesBlocked = false
+
+    fun isAutomaticMapRefreshBusy(): Boolean {
+        val state = _uiState.value
+        return state.isLoadingFloodAreas ||
+            state.isLoadingFloodAlerts ||
+            state.isLoadingSafeLocations ||
+            state.isLoadingHistoryAreas ||
+            state.isLoadingHistoryPoints ||
+            state.isLoadingHistoryBuffers ||
+            state.isLoadingHistoryRadar ||
+            state.isLoadingWarningZones
+    }
+
+    fun refreshVisibleMapData() {
+        if (isAutomaticMapRefreshBusy()) return
+        val state = _uiState.value
+
+        if (!automaticAlertsBlocked) {
+            loadFloodAlerts()
+        }
+
+        if (state.isFloodLayerEnabled) {
+            loadFloodAreas()
+
+            if (!automaticZonesBlocked) {
+                loadWarningZones()
+            }
+
+            if (state.isHistoryPointsLayerEnabled) loadHistoryPoints()
+            if (state.isHistoryAreasLayerEnabled) loadHistoryAreas()
+            if (state.isHistoryBuffersLayerEnabled) loadHistoryBuffers()
+            if (state.isHistoryRadarLayerEnabled) loadHistoryRadar()
+        }
+
+        if (state.isShelterLayerEnabled) {
+            loadSafeLocations()
+        }
+    }
+
     fun refreshMapData() {
         if (warningZonesRepository != null) {
             loadWarningZones()

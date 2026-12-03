@@ -1,3 +1,7 @@
+import {
+  getDataRefreshInterval,
+  subscribeDataRefresh,
+} from '../../api/dataRefreshRuntime';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { rescueService, RescueApiError } from '../../api/rescueService';
 import { useAuth } from '../../context/AuthContext';
@@ -21,7 +25,7 @@ function replaceData<T>(_current: T | null, incoming: T): T {
   return incoming;
 }
 
-/** Poll serially; invalidate reads started before a write and refetch after it settles. */
+
 export function useSosResource<T>(
   key: string,
   load: (signal: AbortSignal) => Promise<T>,
@@ -105,7 +109,7 @@ export function useSosResource<T>(
       } finally {
         running = false;
         if (!disposed && !document.hidden && !stopped && !paused) {
-          const delay = queued ? 0 : 15_000;
+          const delay = queued ? 0 : getDataRefreshInterval();
           queued = false;
           timer = setTimeout(() => void run(), delay);
         }
@@ -140,6 +144,12 @@ export function useSosResource<T>(
         void run();
       };
     };
+    const unsubscribeRefresh = subscribeDataRefresh(() => {
+      clearTimeout(timer);
+      if (!disposed && !document.hidden && !stopped && !paused && !running) {
+        timer = setTimeout(() => void run(), getDataRefreshInterval());
+      }
+    });
     document.addEventListener('visibilitychange', visibility);
     void run();
     return () => {
@@ -147,6 +157,7 @@ export function useSosResource<T>(
       generation++;
       clearTimeout(timer);
       controller?.abort();
+      unsubscribeRefresh();
       document.removeEventListener('visibilitychange', visibility);
     };
   }, [load, resourceKey, merge]);

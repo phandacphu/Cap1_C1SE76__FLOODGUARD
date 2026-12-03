@@ -7,6 +7,7 @@ import android.location.LocationManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.work.BackoffPolicy
@@ -34,12 +35,14 @@ import java.util.Base64
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 import retrofit2.HttpException
 
 class FloodWarningPushWorker(
     context: Context,
     parameters: WorkerParameters
 ) : CoroutineWorker(context, parameters) {
+    private var timingPush: FloodWarningV2Push? = null
 
     companion object {
         private val allowedDecisions = setOf(
@@ -83,7 +86,6 @@ class FloodWarningPushWorker(
                         TimeUnit.SECONDS
                     )
 
-            // Control được phép chạy offline để hủy local notification.
             if (!push.isDeactivation) {
                 builder.setConstraints(
                     Constraints.Builder()
@@ -117,6 +119,12 @@ class FloodWarningPushWorker(
             .getOrNull()
             ?: return finish("INVALID_INPUT")
 
+        val push = envelope.push
+        timingPush = push
+        FloodWarningPushTiming.log(
+            "worker_started", push, code = "attempt_$runAttemptCount"
+        )
+
         val sessionManager = SessionManager(applicationContext)
         val bindingStore = NotificationBindingStore(sessionManager)
 
@@ -129,7 +137,6 @@ class FloodWarningPushWorker(
             return finish("OBSOLETE_CONTEXT")
         }
 
-        val push = envelope.push
         val receipts = FloodWarningPushReceiptStore(sessionManager)
         val notifications =
             FloodWarningLocalNotifications(applicationContext)
@@ -166,9 +173,17 @@ class FloodWarningPushWorker(
             isLocationUsable = ::locationUsable
         )
 
-        val preparedResult = withTimeoutOrNull(30_000L) {
+        val preflightStarted = SystemClock.elapsedRealtime()
+        FloodWarningPushTiming.log("preflight_started", push)
+        val preparedResult = withTimeoutOrNull(30_000.milliseconds) {
             preflight.prepare(session, identity, push)
-        } ?: return retryOrFinish(null)
+        }
+        FloodWarningPushTiming.log(
+            "preflight_result", push,
+            code = preparedResult?.getOrNull()?.decision?.name ?: "UNAVAILABLE",
+            durationMs = SystemClock.elapsedRealtime() - preflightStarted
+        )
+        if (preparedResult == null) return retryOrFinish(null)
 
         val error = preparedResult.exceptionOrNull()
 
@@ -246,7 +261,17 @@ class FloodWarningPushWorker(
                         ) in allowedDecisions
             },
             post = {
-                notifications.postVerified(session, push, alert)
+                val notifyStarted = SystemClock.elapsedRealtime()
+                FloodWarningPushTiming.log("notify_started", push)
+                val accepted = notifications.postVerified(
+                    session, push, alert, prepared.evaluation
+                )
+                FloodWarningPushTiming.log(
+                    "notify_result", push,
+                    code = if (accepted) "ACCEPTED" else "SKIPPED",
+                    durationMs = SystemClock.elapsedRealtime() - notifyStarted
+                )
+                accepted
             }
         )
 
@@ -254,7 +279,6 @@ class FloodWarningPushWorker(
             FloodWarningRefreshSignal.invalidate()
         }
 
-        // Không gọi retry sau khi đã claim để tự phát bù.
         return finish(
             if (posted) "LOCAL_POST_ACCEPTED" else "LOCAL_POST_SKIPPED"
         )
@@ -348,6 +372,9 @@ class FloodWarningPushWorker(
     }
 
     private fun debugLog(code: String) {
+        timingPush?.let {
+            FloodWarningPushTiming.log("worker_result", it, code = code)
+        }
         if (BuildConfig.DEBUG) {
             Log.i("FloodWarningPush", "result=$code")
         }

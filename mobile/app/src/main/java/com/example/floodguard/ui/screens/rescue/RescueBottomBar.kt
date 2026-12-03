@@ -23,7 +23,6 @@ import com.example.floodguard.R
 
 enum class RescueMainTab { OVERVIEW, MAP, SOS, SAFE_LOCATIONS }
 
-/** Shared navigation for Rescue screens. Null callbacks mark unavailable modules. */
 @Composable
 fun RescueBottomBar(
     selectedTab: RescueMainTab,

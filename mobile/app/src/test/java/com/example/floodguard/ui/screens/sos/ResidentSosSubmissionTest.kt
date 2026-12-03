@@ -327,7 +327,7 @@ class ResidentSosSubmissionTest {
 
             runCurrent()
 
-            // Mẫu GPS hết hạn trong lúc GET vẫn đang chờ.
+
             now = 31_001L
             pending.complete(Result.success(emptyList()))
             runCurrent()

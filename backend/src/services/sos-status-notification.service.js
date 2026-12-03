@@ -45,7 +45,7 @@ function isValidDocumentId(value) {
   );
 }
 
-// Call before any writes in the transaction.
+
 async function prepareSosStatusNotification(
   transaction,
   { requestId, request, historyId, newStatus },
@@ -74,10 +74,10 @@ async function prepareSosStatusNotification(
     throw new Error("Invalid SOS notification transition");
   }
 
-  // Ownership comes from the stored request, never from client input.
+
   const recipientId = request.residentId;
 
-  // Do not prevent rescue work because the owner is unavailable.
+
   if (!isValidDocumentId(recipientId)) {
     return null;
   }
@@ -127,7 +127,7 @@ async function prepareSosStatusNotification(
   };
 }
 
-// Call only after all transaction reads have finished.
+
 function stageSosStatusNotification(transaction, prepared) {
   if (prepared === null) {
     return;

@@ -54,7 +54,7 @@ async function updateRescueStatusWithHistory(requestId, rescueStaffId, input) {
   const requestRef = db
     .collection(RESCUE_REQUESTS_COLLECTION)
     .doc(requestId.trim());
-  // Stable document IDs also survive transaction retries.
+
   const historyRef = db
     .collection(RESCUE_REQUEST_STATUS_HISTORY_COLLECTION)
     .doc();
@@ -121,7 +121,7 @@ async function updateRescueStatusWithHistory(requestId, rescueStaffId, input) {
         changedFields: ["status"],
       },
     });
-    // Completion, history, audit, notification and lock release commit together.
+
     transaction.update(requestRef, {
       status: "assisted",
       completedBy: normalizedStaffId,

@@ -37,8 +37,6 @@ data class RescueRequestDto(
     val completedBy: String? = null,
     val completedAt: String? = null,
 
-    // Giữ tương thích với code/test cũ trong lúc chuyển đổi.
-    // Backend mới không trả trường này; UI không sử dụng.
     val urgency: String? = null,
     val clientRequestId: String? = null
 )

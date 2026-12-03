@@ -1,4 +1,4 @@
-// In-memory Firestore substitute. No service account or network database is loaded.
+
 const assert = require("node:assert/strict");
 const { Timestamp, FieldValue } = require("firebase-admin/firestore");
 const express = require("express");

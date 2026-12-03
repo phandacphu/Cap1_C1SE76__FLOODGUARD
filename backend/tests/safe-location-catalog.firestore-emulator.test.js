@@ -1,4 +1,4 @@
-// Explicit opt-in, demo project only. Never reads .env or a service account.
+
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");

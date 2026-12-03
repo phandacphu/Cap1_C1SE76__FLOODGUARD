@@ -23,7 +23,6 @@ object FloodWarningOpenInbox {
         val request = FloodWarningOpenRequest.parse(source)
             ?: return false
 
-        // Chỉ giữ metadata đã kiểm tra, không sao chép extras tùy ý.
         val saved = Intent(FloodWarningLocalNotifications.OPEN_ACTION)
             .setData(source.data)
             .putExtra(

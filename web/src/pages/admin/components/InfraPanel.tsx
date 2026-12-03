@@ -2,11 +2,11 @@ import { MOCK_INFRA, MOCK_RESOURCES } from "../adminMock";
 import { MockTag } from "./Panel";
 
 interface InfraPanelProps {
-  /** Measured round trip of GET /health, or null when unreachable. */
+
   apiLatencyMs: number | null;
 }
 
-/** Only the API row is measured for real; the other rows are simulated. */
+
 export function InfraPanel({ apiLatencyMs }: InfraPanelProps) {
   const online = apiLatencyMs !== null;
 
@@ -23,7 +23,7 @@ export function InfraPanel({ apiLatencyMs }: InfraPanelProps) {
             {online ? "API BACKEND TRỰC TUYẾN" : "KHÔNG KẾT NỐI ĐƯỢC API"}
           </p>
           <p className="font-mono text-[10px] text-muted">
-            {online ? `Độ trễ ${apiLatencyMs}ms (đo trực tiếp)` : "Kiểm tra mạng hoặc server demo"}
+            {online ? `Độ trễ ${apiLatencyMs}ms` : "Kiểm tra mạng hoặc server demo"}
           </p>
         </div>
       </div>

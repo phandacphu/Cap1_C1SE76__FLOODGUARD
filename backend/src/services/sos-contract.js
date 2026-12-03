@@ -120,8 +120,8 @@ function isoTimestamp(value) {
   return Number.isFinite(millis) ? new Date(millis).toISOString() : null;
 }
 
-// A shared projection keeps Resident, Rescue and Admin on the same contract.
-// Legacy missing facts stay null: no invented initial GPS or completion actor.
+
+
 function toClientSos(request) {
   return {
     id: request.id,

@@ -3,7 +3,7 @@ import type { RescueRequest } from "../../../types/rescue";
 
 interface Props {
   request: RescueRequest;
-  
+
   canProgress: boolean;
   busy: boolean;
   onAccept: () => Promise<boolean>;
@@ -13,7 +13,7 @@ interface Props {
 const BTN =
   "w-full rounded-xl px-4 py-3 text-sm font-bold transition disabled:cursor-wait disabled:opacity-60";
 
-/** CCF-108/109 actions for one request: accept → start rescue → finish, with an optional note. */
+
 export function SosCommandPanel({ request, canProgress, busy, onAccept, onAdvance }: Props) {
   const [note, setNote] = useState("");
   const { status } = request;

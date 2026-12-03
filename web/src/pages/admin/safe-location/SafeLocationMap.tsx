@@ -18,14 +18,14 @@ import {
 } from "./safeLocationTypes";
 import { mapGpsPin } from "../mapGpsPin";
 
-// Chỉ dùng làm tâm bản đồ ban đầu khi chưa nhập tọa độ.
-// Không tự điền tọa độ này vào form hoặc bản ghi.
+
+
 const viewportFallback: LatLngTuple = [16.0544, 108.2022];
 
 const greenGpsPin = mapGpsPin("green");
 const selectedGreenGpsPin = mapGpsPin("green", true);
 
-// Cập nhật vị trí bản đồ khi tọa độ thay đổi.
+
 function PanToPoint({ point }: { point: Coordinates | null }) {
   const map = useMap();
   const latitude = point?.latitude;
@@ -40,8 +40,8 @@ function PanToPoint({ point }: { point: Coordinates | null }) {
   return null;
 }
 
-// Khắc phục lỗi bản đồ Leaflet hiển thị không đầy đủ
-// khi được khởi tạo bên trong popup/dialog.
+
+
 function RefreshModalMapSize() {
   const map = useMap();
 
@@ -53,16 +53,16 @@ function RefreshModalMapSize() {
       });
     };
 
-    // Theo dõi kích thước thực tế của bản đồ.
-    // Khi popup mở và bản đồ được hiển thị, Leaflet
-    // sẽ được cập nhật lại kích thước.
+
+
+
     const observer = new ResizeObserver(refresh);
     observer.observe(map.getContainer());
 
-    // Cập nhật thêm sau khi trình duyệt vẽ giao diện.
+
     const frame = window.requestAnimationFrame(refresh);
 
-    // Dự phòng khi popup mở hoặc thay đổi bố cục chậm.
+
     const timer1 = window.setTimeout(refresh, 150);
     const timer2 = window.setTimeout(refresh, 400);
 
@@ -77,7 +77,7 @@ function RefreshModalMapSize() {
   return null;
 }
 
-// Cho phép chọn tọa độ bằng cách nhấn trên bản đồ.
+
 function PickPoint({
   onPick,
 }: {
@@ -102,7 +102,7 @@ interface FormMapProps {
   onPick?: (point: Coordinates) => void;
 }
 
-// Bản đồ xem trước trong form Thêm/Sửa.
+
 export function SafeLocationMap({
   point,
   name,
@@ -132,16 +132,16 @@ export function SafeLocationMap({
             }}
           />
 
-          {/* Cập nhật kích thước khi popup mở */}
+          {                                                }
           <RefreshModalMapSize />
 
-          {/* Đồng bộ vị trí bản đồ với tọa độ trong form */}
+          {                                                                     }
           <PanToPoint point={point} />
 
-          {/* Chọn vị trí trực tiếp trên bản đồ */}
+          {                                                      }
           <PickPoint onPick={onPick} />
 
-          {/* Chỉ hiển thị ghim khi có tọa độ */}
+          {                                                 }
           {position && (
             <Marker position={position} icon={greenGpsPin}>
               <Tooltip>
@@ -175,8 +175,8 @@ interface OverviewProps {
   demo: boolean;
 }
 
-// Bản đồ danh sách địa điểm trong màn Admin.
-// Dùng chung ID với bảng và khung chi tiết.
+
+
 export function SafeLocationOverviewMap({
   locations,
   selectedId,
@@ -219,10 +219,10 @@ export function SafeLocationOverviewMap({
             }}
           />
 
-          {/* Di chuyển bản đồ theo địa điểm đang xem */}
+          {                                                           }
           <PanToPoint point={selectedPoint} />
 
-          {/* Một ghim tương ứng với một ID địa điểm */}
+          {                                                            }
           {valid.map((location) => (
             <Marker
               key={location.id}

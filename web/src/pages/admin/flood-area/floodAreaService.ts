@@ -80,7 +80,7 @@ function pickInput(input: Partial<FloodAreaInput>): Partial<FloodAreaInput> {
   return result as Partial<FloodAreaInput>;
 }
 
-// Missing/unsupported classifications remain editable as null; never guess a category.
+
 function parseAreaItem(data: unknown): FloodAreaItem {
   const fail = () => { throw new FloodAreaError("Dữ liệu vùng trả về sai cấu trúc.", 500); };
   if (!data || typeof data !== "object") return fail();

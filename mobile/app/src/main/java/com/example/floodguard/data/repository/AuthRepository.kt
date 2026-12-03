@@ -64,7 +64,6 @@ class AuthRepository(
                     )
                 }
 
-                // Lấy thông tin người dùng từ API đăng nhập
                 val user = body.data?.user
 
                 val saved = sessionManager.saveAuthenticatedSession(
@@ -265,7 +264,7 @@ class AuthRepository(
 
             if (
                 snapshot != null &&
-                snapshot.user.role == "resident" &&
+                snapshot.user.role in setOf("resident", "rescue") &&
                 notificationDeviceRuntime != null
             ) {
                 return notificationDeviceRuntime.logout(snapshot)

@@ -265,7 +265,7 @@ async function createFloodAreaForAdmin(actorId, body) {
     .collection("users")
     .doc(normalizedActorId);
 
-  // Allocate the ID once, outside the retryable callback.
+
   const areaRef = db
     .collection(FLOOD_AREAS_COLLECTION)
     .doc();
@@ -322,7 +322,7 @@ async function updateFloodAreaForAdmin(
 
       const existing = areaDoc.data();
 
-      // Validate the complete result of a partial update.
+
       const merged = {};
 
       for (const field of ALLOWED_AREA_FIELDS) {
@@ -347,8 +347,8 @@ async function updateFloodAreaForAdmin(
         }
       }
 
-      // Remove obsolete fields only after the complete record has a valid,
-      // explicitly chosen areaType. Preserve unrelated data and creation time.
+
+
       const legacyFields = ["status", "severity"].filter((field) => Object.hasOwn(existing, field));
       const fields = [...Object.keys(changes), ...legacyFields];
 
@@ -362,8 +362,8 @@ async function updateFloodAreaForAdmin(
         updatedAt: FieldValue.serverTimestamp(),
       };
       for (const field of legacyFields) delete next[field];
-      // A full set inside the transaction removes only the obsolete fields;
-      // concurrent edits retry against the latest record.
+
+
       transaction.set(areaRef, next);
 
       return fields;

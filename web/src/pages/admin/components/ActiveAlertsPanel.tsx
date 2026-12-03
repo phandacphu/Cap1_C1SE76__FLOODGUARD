@@ -1,5 +1,4 @@
 import type { FloodWarning } from "../flood-warning/floodWarningTypes";
-import { warningTime } from "../flood-warning/floodWarningTypes";
 
 interface ActiveAlertsPanelProps {
   alerts: FloodWarning[];
@@ -27,9 +26,8 @@ export function ActiveAlertsPanel({ alerts }: ActiveAlertsPanelProps) {
           </div>
           <p className="mt-1.5 text-sm font-semibold leading-snug">{alert.title}</p>
           <p className="mt-1 line-clamp-2 text-xs text-muted">{alert.content}</p>
-          <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[10px] text-muted">
+          <div className="mt-2 font-mono text-[10px] text-muted">
             <span className="truncate">Tất cả vùng công bố</span>
-            <span className="shrink-0">Bắt đầu: {warningTime(alert.startAt)}</span>
           </div>
         </li>
       ))}

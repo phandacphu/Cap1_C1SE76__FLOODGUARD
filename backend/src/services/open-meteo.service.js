@@ -75,8 +75,8 @@ function validFlood(data) {
 
 function clientFor(options) {
   if (options.client) return options.client;
-  // Preserve the existing injectable fetch/timeout interface without sharing mocks
-  // with the production singleton or with other tests.
+
+
   if (options.fetchImplementation || options.timeoutMs !== undefined) {
     return createOpenMeteoClient({
       fetchImplementation: options.fetchImplementation,
@@ -223,7 +223,7 @@ async function getWeatherAndFloodForecast(
   longitude,
   options = {},
 ) {
-  // Validate once before starting either external request.
+
   validateCoordinates(latitude, longitude);
   const sharedOptions = { ...options, client: clientFor(options) };
   const results = await Promise.allSettled([

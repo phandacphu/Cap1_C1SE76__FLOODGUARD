@@ -19,13 +19,6 @@ enum class FloodWarningPushCheck {
 }
 
 object FloodWarningPushPolicy {
-    /**
-     * alert/evaluation phải đến từ API mới đọc thành công.
-     * Không dùng push.createdAt làm thời điểm đo GPS.
-     *
-     * Caller vẫn phải kiểm tra generation và claim receipt
-     * ngay trước khi tạo local notification.
-     */
     fun check(
         push: FloodWarningV2Push,
         installationId: String,

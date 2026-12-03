@@ -352,7 +352,7 @@ class RescueSafeLocationViewModelTest {
         vm.openDetail("loc-b", ownerKey = "entry-b")
         runCurrent()
 
-        // The old screen finishes its exit animation after B opened.
+
         vm.closeDetail("loc-a", expectedOwner = "entry-a")
         vm.refreshDetail(expectedOwner = "entry-a")
         vm.onDetailGpsChanged("entry-a", RescueCatalogGps(17.0, 108.0))
@@ -474,7 +474,7 @@ class RescueSafeLocationViewModelTest {
         assertEquals("new-entry", vm.detailState.value.ownerKey)
         assertEquals("NEW", vm.detailState.value.location?.description)
 
-        // A's old DisposableEffect and Retry must not touch A's new request.
+
         vm.closeDetail("loc-a", expectedOwner = "old-entry")
         vm.refreshDetail(expectedOwner = "old-entry")
         assertEquals(2, attempt)
@@ -495,8 +495,8 @@ class RescueSafeLocationViewModelTest {
         api.onDetail = { _, _, _ ->
             attempt++
             if (attempt == 1) {
-                // Simulate a callback that does not promptly cooperate
-                // with cancellation after the old entry is removed.
+
+
                 withContext(NonCancellable) { stale.await() }
             } else {
                 detailOk(item("loc-a").copy(description = "NEW"))

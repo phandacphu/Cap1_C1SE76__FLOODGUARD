@@ -4,7 +4,7 @@ interface ConfirmDialogProps {
   title: string;
   children: ReactNode;
   confirmLabel: string;
-  /** "danger" paints the confirm button red (destructive actions). */
+
   tone?: "default" | "danger";
   busy?: boolean;
   error?: string | null;
@@ -12,7 +12,7 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-/** Modal that must be confirmed before a change is sent to the server. */
+
 export function ConfirmDialog({
   title,
   children,

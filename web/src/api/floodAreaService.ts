@@ -33,7 +33,7 @@ async function publicGet(path: string): Promise<Record<string, unknown>> {
   } finally { clearTimeout(timeout); }
 }
 
-// Public data: share and deduplicate concurrent requests, including React StrictMode.
+
 const CACHE_MS = 60_000;
 const fetchedTimes = new WeakMap<object, number>();
 let areaCache: { value: FloodArea[]; expires: number; fetchedAt: number } | null = null;

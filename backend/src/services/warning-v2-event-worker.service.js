@@ -1,3 +1,7 @@
+const { runBounded } = require("./warning-v2-bounded");
+const { createHintDrain } = require("./warning-v2-hints");
+const { pushWork } = require("./warning-v2-work-signal");
+const { traceSafely } = require("./warning-v2-delivery-trace");
 const { FieldPath, FieldValue } = require("firebase-admin/firestore");
 const c = require("./flood-warning-v2-contract");
 const { DEVICE_COLLECTIONS: D } = require("./warning-v2-device.service");
@@ -18,8 +22,9 @@ function bounded(value) {
 }
 function activeAlert(snapshot) {
   try { const alert = c.clientAlert(snapshot); return alert.status === "active" ? alert : null; }
-  catch { return null; } // Never broadcast V1 or a malformed record.
+  catch { return null; }
 }
+const isRecipient = (snapshot) => snapshot.exists && ["resident", "rescue"].includes(snapshot.data().role) && snapshot.data().isActive === true;
 const isResident = (snapshot) => snapshot.exists && snapshot.data().role === "resident" && snapshot.data().isActive === true;
 function usableSample(sample, now) {
   const time = Date.parse(sample?.capturedAt), point = sample?.location;
@@ -35,8 +40,8 @@ function bodyForLocation(kind, matches) {
     groups.has("low_lying") && `Bạn đang ${relation} vùng trũng, có nguy cơ ngập khi mưa lớn.`].filter(Boolean).join("\n");
 }
 
-// Internal preparation/cancellation worker only. There is deliberately no messaging provider here.
-function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchSize = 20 }) {
+
+function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchSize = 20, onTrace = () => {} }) {
   bounded(batchSize);
   const ref = (kind, id) => db.collection(WORKER_COLLECTIONS[kind]).doc(id);
   const deviceRef = (id) => db.collection(D.devices).doc(id);
@@ -75,8 +80,8 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
     const changes = { ...ledger, [kind]: true, updatedAt: FieldValue.serverTimestamp() };
     if (receipt.exists) tx.update(receiptRef, changes); else tx.create(receiptRef, { ...changes, createdAt: FieldValue.serverTimestamp() });
     tx.create(jobRef, { schemaVersion: 2, eventId: jobRef.id, residentId, alertId: alert.id, kind,
-      alertRevision: payloadRevision, payload, context, origin, status: "pending", createdAt: FieldValue.serverTimestamp() });
-    // Recording inside consumes that kind even if delivery later becomes ineligible. Do not recreate it.
+      alertRevision: payloadRevision, alertCreatedAt: alert.createdAt, payload, context, origin, status: "pending", createdAt: FieldValue.serverTimestamp() });
+
     if (near?.exists && near.data().status === "pending") {
       tx.update(nearRef, { status: "canceled", cancellationReason: "inside_recorded", canceledAt: FieldValue.serverTimestamp() });
     }
@@ -85,33 +90,41 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
   async function processGeneralEvent(eventId, limit = batchSize) {
     const eventRef = ref("events", c.documentId(eventId)), initial = await eventRef.get();
     if (!initial.exists || initial.data().kind !== "general" || initial.data().status !== "pending") return { created: 0 };
+    const started = clock();
     const event = initial.data(), state = step(event.fanout);
     const users = await page(db.collection("users"), state, limit);
     let created = 0;
-    for (const user of users.docs) {
+    await runBounded(users.docs, async (user) => {
       const added = await db.runTransaction(async (tx) => {
         const currentEvent = await tx.get(eventRef);
         if (!currentEvent.exists || currentEvent.data().status !== "pending" || !sameStep(step(currentEvent.data().fanout), state)) return false;
         const alert = activeAlert(await tx.get(ref("alerts", event.alertId)));
-        if (!alert || !isResident(await tx.get(userRef(user.id)))) return false;
+        if (!alert || !isRecipient(await tx.get(userRef(user.id)))) return false;
         const original = currentEvent.data().payload;
         if (typeof original?.title !== "string" || typeof original?.content !== "string") throw new Error("Invalid general event payload");
         return record(tx, { residentId: user.id, alert, kind: "general", payloadRevision: currentEvent.data().alertRevision,
           payload: { title: original.title, body: original.content } });
       });
-      if (added) created++;
-    }
+      if (added) {
+        created++;
+
+        pushWork.notify(deliveryId(user.id, event.alertId, "general"));
+      }
+    });
     await db.runTransaction(async (tx) => {
       const saved = await tx.get(eventRef);
       if (!saved.exists || saved.data().status !== "pending" || !sameStep(step(saved.data().fanout), state)) return;
       const active = activeAlert(await tx.get(ref("alerts", event.alertId)));
       if (!active) { tx.update(eventRef, { status: "canceled", canceledAt: FieldValue.serverTimestamp() }); return; }
-      // Repeat bounded passes while active: catch Residents created/activated before an earlier cursor.
+
       tx.update(eventRef, { fanout: nextStep(state, users.docs, limit), lastPreparedAt: FieldValue.serverTimestamp() });
     });
+    if (created) {
+      traceSafely(onTrace, { stage: "general_prepared", alertId: event.alertId, eventId, created, durationMs: clock() - started });
+    }
     return { created };
   }
-  async function processDevice(installationId, { zones, loadZones = () => zonesService.load(), limit = batchSize } = {}) {
+  async function processDevice(installationId, { zones, loadZones = () => zonesService.load(), limit = batchSize, checkpoint = async () => {} } = {}) {
     const initial = await deviceRef(installationId).get(), device = initial.data();
     if (!device?.active) return { created: 0 };
     if (!usableSample(sampleOf(await locationRef(installationId).get(), device), clock())) return { created: 0 };
@@ -131,11 +144,16 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
         if (!alert || !isResident(actor)) return false;
         const evaluation = evaluate(saved, current, alert.id, zones);
         if (!["near", "inside"].includes(evaluation.status)) return false;
-        return record(tx, { residentId: current.ownerId, alert, kind: evaluation.status,
+        const recorded = await record(tx, { residentId: current.ownerId, alert, kind: evaluation.status,
           payload: { title: alert.title, body: bodyForLocation(evaluation.status, evaluation.matches) }, context: contextOf(evaluation),
           origin: { installationId, bindingId: current.bindingId, sequence: evaluation.sequence } });
+        return recorded ? evaluation.status : null;
       });
-      if (added) created++;
+      if (added) {
+        created++;
+        pushWork.notify(deliveryId(device.ownerId, candidate.id, added));
+      }
+      await checkpoint();
     }
     await db.runTransaction(async (tx) => {
       const current = (await tx.get(deviceRef(installationId))).data(), saved = await tx.get(progressRef);
@@ -169,7 +187,8 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
       const saved = await tx.get(jobRef), job = saved.data();
       if (!job || job.status !== "pending") return { canceled: 0 };
       const alert = activeAlert(await tx.get(ref("alerts", job.alertId))), actor = await tx.get(userRef(job.residentId));
-      let reason = !alert ? "alert_inactive_or_invalid" : !isResident(actor) ? "recipient_ineligible" : null;
+      const eligible = job.kind === "general" ? isRecipient(actor) : isResident(actor);
+      let reason = !alert ? "alert_inactive_or_invalid" : !eligible ? "recipient_ineligible" : null;
       if (!reason && job.kind !== "general") {
         const ledger = (await tx.get(ref("ledger", ledgerId(job.residentId, job.alertId)))).data();
         const origin = job.origin, device = origin && (await tx.get(deviceRef(origin.installationId))).data();
@@ -199,38 +218,58 @@ function createWarningV2EventWorker({ db, zonesService, clock = Date.now, batchS
       tx.update(eventRef, { cancellation: nextStep(state, jobs.docs, limit), cancellationComplete: jobs.docs.length < limit,
         ...(jobs.docs.length < limit ? { status: "prepared" } : {}), lastPreparedAt: FieldValue.serverTimestamp() });
     });
-    // The control event remains available for a later FCM sender; cancellation is not delivery.
+
     return { canceled };
   }
-  async function scan(name, collection, handler, limit = batchSize) {
+  async function scan(name, collection, handler, checkpoint) {
     const cursorRef = ref("cursors", `scan_${name}`), previous = await cursorRef.get(), state = step(previous.data());
-    const docs = await page(typeof collection === "string" ? db.collection(collection) : collection, state, limit);
+    const docs = await page(typeof collection === "string" ? db.collection(collection) : collection, state, batchSize);
     const totals = { created: 0, canceled: 0 };
     for (const doc of docs.docs) {
       const result = await handler(doc); totals.created += result?.created ?? 0; totals.canceled += result?.canceled ?? 0;
+      await checkpoint();
     }
     await db.runTransaction(async (tx) => {
       const saved = await tx.get(cursorRef);
       if (!sameStep(step(saved.data()), state)) return;
-      const data = { ...nextStep(state, docs.docs, limit), updatedAt: FieldValue.serverTimestamp() };
+      const data = { ...nextStep(state, docs.docs, batchSize), updatedAt: FieldValue.serverTimestamp() };
       if (saved.exists) tx.update(cursorRef, data); else tx.create(cursorRef, data);
     });
     return totals;
   }
-  async function tick() {
+  async function tick({ eventIds = [], takeHints } = {}) {
     let regions;
     const zones = () => (regions ??= zonesService.load());
     const totals = { created: 0, canceled: 0, failedScans: [] };
+
+
+    const checkpoint = createHintDrain({ eventIds, takeHints, handle: async (eventId) => {
+      try {
+        if (eventId.startsWith("location:")) {
+          const result = await processLocationEvent(eventId.slice(9), { loadZones: zones, checkpoint });
+          totals.created += result.created;
+          return;
+        }
+        const event = (await ref("events", c.documentId(eventId)).get()).data();
+        const result = event?.kind === "general" ? await processGeneralEvent(eventId) :
+          event?.kind === "deactivated" ? await processDeactivatedEvent(eventId) : null;
+        totals.created += result?.created ?? 0;
+        totals.canceled += result?.canceled ?? 0;
+      } catch { totals.failedScans.push("hint"); }
+    } });
+    await checkpoint();
     const scans = [
       ["events", db.collection(WORKER_COLLECTIONS.events).where("status", "==", "pending"), async (doc) => doc.data().kind === "general" ? processGeneralEvent(doc.id) :
         doc.data().kind === "deactivated" ? processDeactivatedEvent(doc.id) : null],
-      ["gps", db.collection(D.events).where("status", "==", "pending"), (doc) => processLocationEvent(doc.id, { loadZones: zones })],
-      ["devices", db.collection(D.devices).where("active", "==", true), (doc) => processDevice(doc.id, { loadZones: zones })],
+      ["gps", db.collection(D.events).where("status", "==", "pending"), (doc) => processLocationEvent(doc.id, { loadZones: zones, checkpoint })],
+      ["devices", db.collection(D.devices).where("active", "==", true), (doc) => processDevice(doc.id, { loadZones: zones, checkpoint })],
       ["deliveries", db.collection(WORKER_COLLECTIONS.deliveries).where("status", "==", "pending"), (doc) => cancelDelivery(doc.id, { loadZones: zones })],
     ];
     for (const [name, collection, handler] of scans) {
-      try { const result = await scan(name, collection, handler); totals.created += result.created; totals.canceled += result.canceled; }
-      catch { totals.failedScans.push(name); } // Retain failed cursor; replay prior successful writes safely.
+      const started = clock();
+      try { await checkpoint(); const result = await scan(name, collection, handler, checkpoint); totals.created += result.created; totals.canceled += result.canceled; }
+      catch { totals.failedScans.push(name); }
+      traceSafely(onTrace, { stage: "worker_scan", scan: name, durationMs: clock() - started });
     }
     return totals;
   }

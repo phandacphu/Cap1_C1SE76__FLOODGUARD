@@ -1,14 +1,11 @@
 package com.example.floodguard.ui.screens.safe_location
 
-import android.location.Location
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -31,7 +28,9 @@ import com.example.floodguard.core.location.rememberResidentMapPosition
 import com.example.floodguard.domain.model.SafeLocation
 import com.example.floodguard.ui.components.FloodGuardBottomBar
 import com.example.floodguard.ui.components.SafeLocationCard
+import com.example.floodguard.ui.components.ResidentTopBar
 import com.example.floodguard.ui.navigation.AppRoutes
+import com.example.floodguard.ui.theme.StatusBarAppearance
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -52,6 +51,8 @@ fun SafeLocationListScreen(
     onBottomNavigate: (String) -> Unit = {},
     viewModel: SafeLocationViewModel = viewModel()
 ) {
+    StatusBarAppearance(darkIcons = false)
+
     val state = viewModel.uiState.collectAsState().value
 
     var visibleCount by rememberSaveable {
@@ -284,40 +285,9 @@ private fun SafeLocationHeader(
     onNotificationClick: () -> Unit,
     onProfileClick: () -> Unit
 ) {
-    TopAppBar(
-        title = {
-            Column {
-                Text(
-                    text = "Điểm Tránh Trú An Toàn",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    maxLines = 1
-                )
-            }
-        },
-        navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Quay lại"
-                )
-            }
-        },
-        actions = {
-
-            IconButton(onClick = onProfileClick) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = "Hồ sơ",
-                    tint = Color.White
-                )
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = PageBackground,
-            titleContentColor = Color.White,
-            navigationIconContentColor = Color.White
-        )
+    ResidentTopBar(
+        title = "Điểm tránh trú an toàn",
+        onBack = onBack
     )
 }
 

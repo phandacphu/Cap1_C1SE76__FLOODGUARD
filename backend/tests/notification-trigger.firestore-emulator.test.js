@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
 
-// Force all Firestore requests to the local Emulator.
+
 process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
 
 const PROJECT_ID = "demo-floodguard-ccf148";
@@ -18,7 +18,7 @@ const app = initializeApp(
 
 const db = getFirestore(app);
 
-// Replace production Firebase config with Emulator Firestore.
+
 const firebasePath = require.resolve("../src/config/firebase");
 
 require.cache[firebasePath] = {
@@ -62,7 +62,7 @@ async function runTests() {
   }
 
   try {
-    // TEST 1: Create a real Emulator document.
+
     trackDocument(sample);
     const first = await triggerNotification(sample);
 
@@ -80,7 +80,7 @@ async function runTests() {
 
     console.log("PASS 1: Create notification in Emulator");
 
-    // TEST 2: Duplicate event must reuse the same document.
+
     const second = await triggerNotification(sample);
 
     assert.equal(second.created, false);
@@ -95,7 +95,7 @@ async function runTests() {
 
     console.log("PASS 2: Duplicate event is idempotent");
 
-    // TEST 3: Different recipient can receive same event.
+
     const otherInput = {
       ...sample,
       recipientId: otherRecipientId,
@@ -116,7 +116,7 @@ async function runTests() {
 
     console.log("PASS 3: Different recipient");
 
-    // TEST 4: Concurrent triggers create only one document.
+
     const concurrentInput = {
       ...sample,
       eventId: `ccf149:concurrent:${runId}`,
@@ -150,7 +150,7 @@ async function runTests() {
 
     console.log("PASS 4: Concurrent duplicate triggers");
 
-    // TEST 5: Conflicting payload must be rejected.
+
     await assert.rejects(
       triggerNotification({
         ...sample,
@@ -162,7 +162,7 @@ async function runTests() {
 
     console.log("PASS 5: Conflicting event payload");
 
-    // TEST 6: Check persisted delivery fields.
+
     const saved = storedDoc.data();
 
     assert.equal(saved.deliveryStatus, "pending");
@@ -173,7 +173,7 @@ async function runTests() {
 
     console.log("PASS 6: Persisted delivery fields");
 
-    // TEST 7: Invalid eventId is rejected.
+
     await assert.rejects(
       triggerNotification({
         ...sample,
@@ -186,7 +186,7 @@ async function runTests() {
 
     console.log("All 7 Firestore Emulator trigger tests passed");
   } finally {
-    // Delete only documents created by this test run.
+
     try {
       for (const id of createdIds) {
         await db.collection("notifications").doc(id).delete();

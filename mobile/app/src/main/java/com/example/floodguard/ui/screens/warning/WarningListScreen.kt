@@ -37,8 +37,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.example.floodguard.domain.model.Warning
-import com.example.floodguard.domain.model.WarningTimeStatus
 import com.example.floodguard.domain.model.filterWarnings
 import com.example.floodguard.ui.components.FloodGuardBottomBar
 import com.example.floodguard.ui.components.WarningAccent
@@ -52,7 +50,6 @@ import com.example.floodguard.ui.components.WarningTopBar
 import com.example.floodguard.ui.navigation.AppRoutes
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import java.time.Instant
 
 @Composable
 fun WarningListScreen(

@@ -1,3 +1,4 @@
+import { useAutoDataRefresh } from "../../../hooks/useAutoDataRefresh";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError } from "../../../api/http";
@@ -82,12 +83,12 @@ export default function FloodWarningManagementScreen({ source }: { source: Warni
     const token = localStorage.getItem("floodguard_token");
     const activeId = selectedId.current;
     const synchronizeDetail = !!activeId && !inFlight.current;
-    // A write for A may finish while a user-initiated GET for B is pending.
-    // In that case this list refresh does not own B's detail request/loading.
+
+
     if (synchronizeDetail) { guard.current.invalidateDetail(); detailSync.current = true; setDetailBusy(true); setEditor(undefined); setConfirmOff(false); }
     setLoading(true); setError("");
     try {
-      // Both promises must settle: a late 401/403 outranks a quick 500 or stale success.
+
       const observe = <T,>(request: Promise<T>): Promise<T> => request.catch((err: unknown) => {
         handleAuthorization(err, token);
         throw err;
@@ -265,6 +266,25 @@ export default function FloodWarningManagementScreen({ source }: { source: Warni
     } finally { inFlight.current = false; setBusy(false); }
   }
   const authError = accessDenied !== null;
+
+  const autoRefresh = useCallback(() => {
+    if (
+      inFlight.current ||
+      detailSync.current ||
+      guard.current.isLocked
+    ) return;
+    void refresh();
+  }, [refresh]);
+
+  useAutoDataRefresh(autoRefresh, {
+    enabled: !authError,
+    busy: loading || busy || detailBusy,
+    blocked:
+      editor !== undefined ||
+      confirmOff ||
+      pending !== null ||
+      pendingEdit !== null,
+  });
   return <AppShell nav={ADMIN_NAV} brandSub="COMMAND C4I" brandTag="ADMIN" roleLabel="QUẢN TRỊ VIÊN C4I" accent="water" header={<AdminHeader title="Quản lý cảnh báo lũ" />}>
     <div className="mx-auto max-w-[96rem] space-y-5">
       <section className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-6">

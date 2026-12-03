@@ -18,7 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Sos
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -81,10 +81,6 @@ fun FloodGuardBottomBar(
             }
         )
 
-        // =========================
-        // SOS CENTER
-        // =========================
-
         Column(
             modifier = Modifier.clickable {
                 onNavigate(AppRoutes.SEND_SOS)
@@ -132,8 +128,8 @@ fun FloodGuardBottomBar(
         )
 
         FloodGuardBottomItem(
-            icon = Icons.Default.Settings,
-            title = "Cài đặt",
+            icon = Icons.Default.Person,
+            title = "Cá nhân",
             selected = currentRoute == AppRoutes.PROFILE,
             onClick = {
                 onNavigate(AppRoutes.PROFILE)

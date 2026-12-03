@@ -1,4 +1,4 @@
-// Explicit safe suites only: use local HTTP + in-memory Firestore, no .env/key.
+
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 const suites = [

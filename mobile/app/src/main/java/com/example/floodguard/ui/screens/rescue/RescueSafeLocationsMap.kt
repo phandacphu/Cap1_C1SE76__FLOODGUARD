@@ -10,6 +10,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MyLocation
 import com.example.floodguard.data.repository.RescueCatalogGps
 import com.example.floodguard.data.repository.RescueCatalogLocation
 import com.google.android.gms.maps.CameraUpdate
@@ -23,6 +29,7 @@ import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
+import com.google.maps.android.compose.MapProperties
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -46,6 +53,20 @@ internal fun RescueSafeLocationsMap(
     val userPosition = userGps
         ?.takeIf { it.isValid() }
         ?.let { LatLng(it.latitude, it.longitude) }
+    val context = LocalContext.current
+
+    val hasLocationPermission =
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+
+    val canShowUserLocation =
+        hasLocationPermission && userPosition != null
 
     val points = remember(locations) {
         locations.map {
@@ -93,7 +114,6 @@ internal fun RescueSafeLocationsMap(
     var mapLoaded by remember { mutableStateOf(false) }
     var timedOut by remember { mutableStateOf(false) }
     var initialBoundsApplied by remember { mutableStateOf(false) }
-    // Await a NEW successful GPS request, not the previously saved location.
     var awaitingGpsResultFromId by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(mapLoaded) {
@@ -105,8 +125,6 @@ internal fun RescueSafeLocationsMap(
         }
     }
 
-    // Fit once when the map first receives locations.
-    // Data refresh must not reset the user's camera position.
     LaunchedEffect(mapLoaded, points.isNotEmpty()) {
         if (
             mapLoaded &&
@@ -121,8 +139,6 @@ internal fun RescueSafeLocationsMap(
         }
     }
 
-    // The Rescue GPS controller changes this ID on a successful new fix.
-    // A cached position A must not consume the request to center on new fix B.
     LaunchedEffect(
         mapLoaded,
         userPosition,
@@ -153,14 +169,11 @@ internal fun RescueSafeLocationsMap(
                 try {
                     awaitPointerEventScope {
                         while (true) {
-                            // Observe before the page handles a drag, without consuming
-                            // events needed by Google Maps, markers or overlay buttons.
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             currentOnMapTouchChanged(event.changes.any { it.pressed })
                         }
                     }
                 } finally {
-                    // Release the page on cancellation or when the map leaves composition.
                     currentOnMapTouchChanged(false)
                 }
             }
@@ -168,28 +181,17 @@ internal fun RescueSafeLocationsMap(
         GoogleMap(
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = camera,
+            properties = MapProperties(
+                isMyLocationEnabled = canShowUserLocation
+            ),
             uiSettings = MapUiSettings(
-                zoomControlsEnabled = false
+                zoomControlsEnabled = false,
+                myLocationButtonEnabled = false
             ),
             onMapLoaded = {
                 mapLoaded = true
             }
         ) {
-            // Blue marker: Rescue's permitted GPS position.
-            userPosition?.let { position ->
-                Marker(
-                    state = rememberUpdatedMarkerState(
-                        position = position
-                    ),
-                    title = "Vị trí của tôi",
-                    icon = BitmapDescriptorFactory.defaultMarker(
-                        BitmapDescriptorFactory.HUE_AZURE
-                    ),
-                    onClick = { true }
-                )
-            }
-
-            // Green markers: Backend v2 safe locations.
             locations.forEach { location ->
                 key(location.id) {
                     Marker(
@@ -213,75 +215,61 @@ internal fun RescueSafeLocationsMap(
             }
         }
 
-        Row(
+        Surface(
             modifier = Modifier
-                .align(Alignment.TopCenter)
+                .align(Alignment.TopEnd)
                 .padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            color = Color(0xFFF1F5F5),
+            shape = RoundedCornerShape(4.dp),
+            shadowElevation = 2.dp
         ) {
-            Button(
+            IconButton(
+                modifier = Modifier.size(48.dp),
                 onClick = {
                     initialBoundsApplied = true
-                    // Remember the last successful request. Only a NEW ID
-                    // can complete this centering request.
+
+                    // Chờ kết quả GPS mới rồi đưa camera về vị trí đó
                     awaitingGpsResultFromId = gpsCenterRequestId
-
-                    // Immediate feedback at cached location A (if available).
-                    // The effect above will subsequently center on fresh B.
-                    if (mapLoaded && userPosition != null) {
-                        scope.launch {
-                            camera.animate(
-                                CameraUpdateFactory.newLatLngZoom(
-                                    userPosition,
-                                    15f
-                                ),
-                                durationMs = 450
-                            )
-                        }
-                    }
-
                     onRequestLocation()
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = ShelterMapSurface,
-                    contentColor = ShelterMapText
-                ),
-                contentPadding = PaddingValues(
-                    horizontal = 12.dp,
-                    vertical = 8.dp
-                )
+                }
             ) {
-                Text("Vị trí của tôi")
+                Icon(
+                    imageVector = Icons.Default.MyLocation,
+                    contentDescription = "Vị trí của tôi",
+                    tint = Color(0xFF546E7A)
+                )
             }
+        }
 
-            Button(
-                onClick = {
-                    if (mapLoaded && allPoints.isNotEmpty()) {
-                        initialBoundsApplied = true
-                        // Show All overrides any pending My Location centering.
-                        awaitingGpsResultFromId = null
-                        // Clear search so all pins and the search field agree.
-                        onShowAll()
-                        scope.launch {
-                            camera.animate(
-                                shelterCameraUpdate(allPoints),
-                                durationMs = 450
-                            )
-                        }
+        Button(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(8.dp),
+            onClick = {
+                if (mapLoaded && allPoints.isNotEmpty()) {
+                    initialBoundsApplied = true
+                    awaitingGpsResultFromId = null
+                    onShowAll()
+
+                    scope.launch {
+                        camera.animate(
+                            shelterCameraUpdate(allPoints),
+                            durationMs = 450
+                        )
                     }
-                },
-                enabled = mapLoaded && allPoints.isNotEmpty(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = ShelterMapSurface,
-                    contentColor = ShelterMapCyan
-                ),
-                contentPadding = PaddingValues(
-                    horizontal = 12.dp,
-                    vertical = 8.dp
-                )
-            ) {
-                Text("Xem toàn bộ")
-            }
+                }
+            },
+            enabled = mapLoaded && allPoints.isNotEmpty(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ShelterMapSurface,
+                contentColor = ShelterMapCyan
+            ),
+            contentPadding = PaddingValues(
+                horizontal = 12.dp,
+                vertical = 8.dp
+            )
+        ) {
+            Text("Xem toàn bộ")
         }
 
         if (!mapLoaded) {

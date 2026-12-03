@@ -1,6 +1,6 @@
 import L from 'leaflet';
 
-// Static SVG only: names/descriptions from API never enter icon HTML.
+
 function locationPin(selected: boolean) {
   return L.divIcon({
     className: 'catalog-location-pin',

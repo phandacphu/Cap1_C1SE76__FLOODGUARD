@@ -5,6 +5,16 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.os.BundleCompat
 import com.example.floodguard.core.notifications.FloodWarningOpenInbox
 import com.example.floodguard.core.notifications.NotificationDeviceRuntime
@@ -36,8 +46,34 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            FloodGuardTheme {
-                FloodGuardApp()
+            val deviceDensity = LocalDensity.current
+
+            CompositionLocalProvider(
+                LocalDensity provides Density(
+                    density = deviceDensity.density,
+                    fontScale = 1f
+                )
+            ) {
+                FloodGuardTheme {
+                    val focusManager = LocalFocusManager.current
+                    val keyboardController =
+                        LocalSoftwareKeyboardController.current
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .pointerInput(focusManager, keyboardController) {
+                                detectTapGestures(
+                                    onTap = {
+                                        focusManager.clearFocus()
+                                        keyboardController?.hide()
+                                    }
+                                )
+                            }
+                    ) {
+                        FloodGuardApp()
+                    }
+                }
             }
         }
     }

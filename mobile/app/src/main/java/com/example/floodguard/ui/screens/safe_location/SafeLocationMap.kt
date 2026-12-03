@@ -45,6 +45,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.milliseconds
 
 @SuppressLint("MissingPermission")
 @Composable
@@ -225,7 +226,7 @@ fun SafeLocationMap(
         val cancellation = CancellationTokenSource()
 
         try {
-            val result = withTimeout(30_000L) {
+            val result = withTimeout(30_000.milliseconds) {
                 locationClient.getCurrentLocation(
                     Priority.PRIORITY_HIGH_ACCURACY,
                     cancellation.token
@@ -302,7 +303,7 @@ fun SafeLocationMap(
     }
 
     val camera = rememberCameraPositionState {
-        // Khung nhìn tổng quan Việt Nam, không phải vị trí giả.
+
         position = CameraPosition.fromLatLngZoom(
             LatLng(16.0, 106.0),
             5f
@@ -529,7 +530,7 @@ fun SafeLocationMap(
                     }
                 }
             }
-        } // Đóng Box chứa bản đồ và nút GPS
+        }
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)

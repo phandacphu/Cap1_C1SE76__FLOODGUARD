@@ -1,7 +1,7 @@
 package com.example.floodguard.ui.screens.rescue
+import com.example.floodguard.core.refresh.AutomaticDataRefresh
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.Icons
-
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -28,7 +28,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.delay
-
 private val WarningBg = Color(0xFF051424)
 private val WarningSurface = Color(0xFF122131)
 private val WarningText = Color(0xFFD4E4FA)
@@ -36,21 +35,17 @@ private val WarningMuted = Color(0xFFBBC9CD)
 private val WarningCyan = Color(0xFF8AEBFF)
 private val WarningGreen = Color(0xFF45F797)
 private val WarningBorder = Color(0xFF2C3A4C)
-
 private val WarningFont = FontFamily(
     Font(R.font.rescue_be_vietnam_regular, FontWeight.Normal),
     Font(R.font.rescue_be_vietnam_bold, FontWeight.Bold)
 )
-
 private val WarningDateFormatter =
     DateTimeFormatter.ofPattern(
         "dd/MM/yyyy · HH:mm",
-        Locale("vi", "VN")
+        Locale.forLanguageTag("vi-VN")
     ).withZone(ZoneId.of("Asia/Ho_Chi_Minh"))
-
 internal fun formatRescueWarningTime(time: Instant): String =
     WarningDateFormatter.format(time)
-
 @Composable
 internal fun RescueFloodWarningsV2ListScreen(
     viewModel: RescueFloodWarningV2ViewModel,
@@ -62,25 +57,31 @@ internal fun RescueFloodWarningsV2ListScreen(
     onSafeLocations: () -> Unit
 ) {
     val state by viewModel.listState.collectAsStateWithLifecycle()
-
     var searchInput by rememberSaveable {
         mutableStateOf(viewModel.listState.value.query)
     }
-
     BackHandler(onBack = onBack)
-
     LaunchedEffect(viewModel) {
         viewModel.onListEntered()
     }
-
-    // Do not call API on every keystroke or recomposition.
+    val automaticAccessFailure by
+        viewModel.accessFailure.collectAsStateWithLifecycle()
+    AutomaticDataRefresh(
+        refreshKey = viewModel,
+        enabled = automaticAccessFailure == null,
+        isBusy = {
+            viewModel.listState.value.isLoading ||
+                viewModel.accessFailure.value != null ||
+                viewModel.listState.value.query != searchInput
+        },
+        onRefresh = viewModel::refreshList
+    )
     LaunchedEffect(viewModel, searchInput) {
         delay(350)
         if (viewModel.listState.value.query != searchInput) {
             viewModel.updateQuery(searchInput)
         }
     }
-
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = WarningCyan,
@@ -114,7 +115,6 @@ internal fun RescueFloodWarningsV2ListScreen(
                             tint = WarningCyan
                         )
                     }
-
                     Text(
                         text = "Cảnh báo lũ",
                         color = WarningText,
@@ -158,7 +158,6 @@ internal fun RescueFloodWarningsV2ListScreen(
                             softWrap = false,
                             modifier = Modifier.weight(1f)
                         )
-
                         TextButton(
                             onClick = viewModel::refreshList,
                             enabled = !state.isLoading,
@@ -179,7 +178,6 @@ internal fun RescueFloodWarningsV2ListScreen(
                         }
                     }
                 }
-
                 item(key = "search") {
                     OutlinedTextField(
                         value = searchInput,
@@ -192,7 +190,6 @@ internal fun RescueFloodWarningsV2ListScreen(
                         shape = RoundedCornerShape(12.dp)
                     )
                 }
-
                 item(key = "filters") {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -224,7 +221,6 @@ internal fun RescueFloodWarningsV2ListScreen(
                         }
                     }
                 }
-
                 if (state.isLoading) {
                     item(key = "loading") {
                         LinearProgressIndicator(
@@ -233,7 +229,6 @@ internal fun RescueFloodWarningsV2ListScreen(
                         )
                     }
                 }
-
                 if (state.hasLoaded) {
                     item(key = "count") {
                         Text(
@@ -244,7 +239,6 @@ internal fun RescueFloodWarningsV2ListScreen(
                         )
                     }
                 }
-
                 state.errorMessage?.let { error ->
                     item(key = "error") {
                         Column(
@@ -258,7 +252,6 @@ internal fun RescueFloodWarningsV2ListScreen(
                                     error
                                 }
                             )
-
                             OutlinedButton(
                                 onClick = viewModel::refreshList
                             ) {
@@ -267,7 +260,6 @@ internal fun RescueFloodWarningsV2ListScreen(
                         }
                     }
                 }
-
                 if (
                     state.isStale &&
                     state.hasLoaded &&
@@ -280,7 +272,6 @@ internal fun RescueFloodWarningsV2ListScreen(
                         )
                     }
                 }
-
                 if (
                     state.hasLoaded &&
                     !state.isLoading &&
@@ -293,7 +284,6 @@ internal fun RescueFloodWarningsV2ListScreen(
                         )
                     }
                 }
-
                 itemsIndexed(
                     items = state.warnings,
                     key = { index, item -> "${index}:${item.id}" }
@@ -305,12 +295,10 @@ internal fun RescueFloodWarningsV2ListScreen(
                         }
                     )
                 }
-
             }
         }
     }
 }
-
 @Composable
 private fun RescueWarningV2Card(
     warning: RescueFloodWarningV2,
@@ -349,7 +337,6 @@ private fun RescueWarningV2Card(
                     fontWeight = FontWeight.Bold,
                     fontFamily = WarningFont
                 )
-
                 Text(
                     text = "ADMIN FLOODGUARD",
                     color = WarningMuted,
@@ -357,7 +344,6 @@ private fun RescueWarningV2Card(
                     fontFamily = WarningFont
                 )
             }
-
             Text(
                 text = warning.title,
                 color = WarningText,
@@ -365,7 +351,6 @@ private fun RescueWarningV2Card(
                 fontWeight = FontWeight.Bold,
                 fontFamily = WarningFont
             )
-
             Text(
                 text = warning.content.trim(),
                 color = WarningMuted,
@@ -374,7 +359,6 @@ private fun RescueWarningV2Card(
                 overflow = TextOverflow.Ellipsis,
                 fontFamily = WarningFont
             )
-
             Text(
                 text = "Bắt đầu: " +
                     formatRescueWarningTime(warning.startAt) +
@@ -383,7 +367,6 @@ private fun RescueWarningV2Card(
                 fontSize = 12.sp,
                 fontFamily = WarningFont
             )
-
             Text(
                 text = if (warning.endAt == null) {
                     "Kết thúc: Đang có hiệu lực"
@@ -396,16 +379,13 @@ private fun RescueWarningV2Card(
                 fontSize = 12.sp,
                 fontFamily = WarningFont
             )
-
             Text(
                 text = "Phạm vi: Toàn bộ vùng trên bản đồ",
                 color = WarningCyan,
                 fontSize = 12.sp,
                 fontFamily = WarningFont
             )
-
             HorizontalDivider(color = WarningBorder)
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -423,7 +403,6 @@ private fun RescueWarningV2Card(
                     fontFamily = WarningFont,
                     modifier = Modifier.weight(1f)
                 )
-
                 TextButton(onClick = onOpenDetail) {
                     Text("Xem chi tiết")
                 }
@@ -431,7 +410,6 @@ private fun RescueWarningV2Card(
         }
     }
 }
-
 @Composable
 private fun WarningV2Notice(message: String) {
     Surface(

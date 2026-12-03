@@ -1,7 +1,7 @@
 package com.example.floodguard.data.model
 
-// Nullable tại biên JSON để repository phát hiện thiếu field,
-// không coi response V1 hoặc sai cấu trúc là danh sách rỗng.
+
+
 data class FloodWarningV2Dto(
     val id: String? = null,
     val schemaVersion: Int? = null,

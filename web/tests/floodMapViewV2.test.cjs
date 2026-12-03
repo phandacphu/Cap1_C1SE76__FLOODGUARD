@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { loader } = require('./helpers/rescue-warning-loader.cjs');
+const { loader, refreshHarness } = require('./helpers/rescue-warning-loader.cjs');
 const fixture = require('../src/pages/rescue/warnings/warningFixtures.json');
 const list = () => structuredClone(fixture.list);
 const response = (body, status = 200) => new Response(JSON.stringify(body), {status});
@@ -9,9 +9,9 @@ const area = {id:'AREA-1',name:'TEST AREA',areaType:'flood',source:null,descript
 const later = () => {let resolve; const promise=new Promise(r=>resolve=r); return {promise,resolve};};
 const tick = () => new Promise(r=>setImmediate(r));
 
-// Mount the actual exported map wrapper and its actual child component/hooks.
-// Only browser/Leaflet surfaces and the existing historical hook are replaced;
-// warning HTTP adapter, parser, resource hook and area service are real modules.
+
+
+
 function mount(fetchActive, embedded = true, role = 'RESCUE_STAFF', areas = [area]) {
  let session={token:'TOKEN-A',user:{id:'RESCUE-A',role}}, slots=[], cursor=0, effects=[], tree, key;
  const calls=[],maps=[],popups=[];
@@ -38,14 +38,16 @@ function mount(fetchActive, embedded = true, role = 'RESCUE_STAFF', areas = [are
   if(url.endsWith('/flood-alerts/active'))return fetchActive(url,init);
   throw new Error('Unexpected network request: '+url);
  };
+ const refresh=refreshHarness(hooks);
  const exports=loader({react:hooks,leaflet,
+  './dataRefreshApi':refresh.settingsApi,
   '../../context/AuthContext':{useAuth:()=>session},
   './useHistoricalLayers':{useHistoricalLayers:()=>({})},
   '../../components/layout/RescueLayout':{RescueLayout:'RescueLayout'},
   '../../components/layout/AppShell':{AppShell:'AppShell'},
   '../../components/layout/AdminHeader':{AdminHeader:'AdminHeader'},
   'react-router-dom':{Link:'a'},
- },{fetch:fetcher,window:{addEventListener(){},removeEventListener(){}},
+ },{...refresh.globals,fetch:fetcher,
   ResizeObserver:class {observe(){}disconnect(){}},
  })('pages/map/FloodMapView.tsx');
  function children(node,fn){if(Array.isArray(node)){node.forEach(n=>children(n,fn));return}if(node?.props){fn(node);children(node.props.children,fn)}}

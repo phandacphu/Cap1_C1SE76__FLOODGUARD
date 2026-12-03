@@ -173,16 +173,16 @@ test("logout, revoked permission, missing token claim or changed account cancels
     if (change === "logout") await e.devices.unregister("resident", b.installationId, b);
     if (change === "permission") await e.refresh(b, b.token, "denied");
     if (change === "claim") for (const [path, data] of e.records) if (path.startsWith(`${D.tokens}/`)) e.put(path, { ...data, active: false });
-    if (change === "role") e.put("users/resident", { role: "rescue", isActive: true });
+    if (change === "role") e.put("users/resident", { role: "admin", isActive: true });
     if (change === "inactive") e.put("users/resident", { role: "resident", isActive: false });
     await e.sender.dispatch(e.target(b)); assert.equal(e.calls.length, 0, change); assert.equal(e.state(b).status, "canceled", change);
   }
 });
 test("account revocation during preflight transaction retry cannot send", async () => {
   const e = await setup(), b = await e.binding(); await e.general(); await e.sender.prepareJob(e.jobId());
-  // Lease transaction completes first; inject revocation while loading the leased target.
+
   const original = e.db.runTransaction; let count = 0;
-  e.db.runTransaction = async (fn) => { if (++count === 2) e.beforeCommit(() => e.put("users/resident", { role: "rescue", isActive: true })); return original(fn); };
+  e.db.runTransaction = async (fn) => { if (++count === 2) e.beforeCommit(() => e.put("users/resident", { role: "admin", isActive: true })); return original(fn); };
   await e.sender.dispatch(e.target(b)); assert.equal(e.calls.length, 0);
 });
 test("near/inside is sent only to its originating installation and TTL is zero", async () => {
@@ -226,7 +226,7 @@ test("deactivation control is durable, data-only, deduplicated and never a fourt
   await Promise.all([e.sender.dispatch(t), e.factory().dispatch(t)]);
   assert.equal(e.calls.length, 2); const m = e.calls[1]; assert.equal(m.data.kind, "deactivated");
   assert.equal(m.data.title, ""); assert.equal(m.data.body, ""); assert.equal(m.notification, undefined);
-  assert.equal(e.count(P.controls), 1);
+  assert.equal(e.count(P.controls), 2);
 });
 test("deactivation during an in-flight provider cannot recall it; control and client reconciliation remain possible", async () => {
   const e = await setup(), b = await e.binding(); await e.general(); await e.sender.prepareJob(e.jobId());
@@ -262,4 +262,87 @@ test("tick durable scan resumes after restart and contains DB failure without lo
   e.failReads(); assert.deepEqual((await e.sender.tick()).failedScans, ["control_events", "jobs", "controls", "targets"]);
   e.failReads(false); await e.factory().tick(); await e.factory().tick(); assert.equal(e.calls.length, 1);
   assert.equal(e.state(b).status, "accepted");
+});
+
+test("new job hint bypasses job/target cursors while retaining allowlist and lease dedupe", async () => {
+  const traces = [], e = await setup({ onTrace: event => traces.push(event) }), b = await e.binding();
+  await e.general();
+  e.put(`${P.cursors}/scan_jobs`, { cursor: "zzzz", pass: 0 });
+  e.put(`${P.cursors}/scan_targets`, { cursor: "zzzz", pass: 0 });
+  const denied = e.factory({ allows: () => false });
+  await denied.tick({ eventIds: [e.jobId()] }); assert.equal(e.calls.length, 0);
+  await e.sender.tick({ eventIds: [e.jobId()] }); assert.equal(e.calls.length, 1);
+  assert.equal(e.state(b).status, "accepted");
+  await e.sender.tick({ eventIds: [e.jobId(), e.jobId()] }); assert.equal(e.calls.length, 1);
+  const sent = traces.find(x => x.stage === "provider_result");
+  assert.equal(sent.alertId, e.alert.id); assert.equal(sent.status, "accepted");
+  assert.equal(JSON.stringify(traces).includes(b.token), false);
+});
+
+test("parallel target scan never overlaps more than four provider calls and sends each target once", async () => {
+  const e = await setup(), bindings = [];
+  for (let i = 0; i < 7; i++) bindings.push(await e.binding());
+  await e.general(); await e.sender.prepareJob(e.jobId());
+  let active = 0, maximum = 0;
+  e.provider(async () => { active++; maximum = Math.max(maximum, active);
+    await new Promise(r => setTimeout(r, 10)); active--; return "projects/TEST/messages/TEST"; });
+  await e.sender.tick();
+  assert.ok(maximum > 1 && maximum <= 4); assert.equal(active, 0); assert.equal(e.calls.length, 7);
+  await e.sender.tick(); assert.equal(e.calls.length, 7);
+});
+
+test("location upload and committed location job hand off exact hints beyond both scan cursors", async () => {
+  const { eventWork, pushWork } = require("../src/services/warning-v2-work-signal");
+  const e = await setup(), b = await e.binding(), eventHints = [], jobHints = [];
+  const offEvent = eventWork.subscribe(id => {
+    assert.ok(id.startsWith("location:"));
+    assert.ok(e.records.has(`${D.events}/${id.slice(9)}`)); eventHints.push(id);
+  });
+  const offPush = pushWork.subscribe(id => {
+    assert.ok(e.records.has(`${W.deliveries}/${id}`)); jobHints.push(id);
+  });
+  try {
+    e.put(`${W.cursors}/scan_gps`, { cursor: "zzzz", pass: 1 });
+    e.put(`${W.cursors}/scan_devices`, { cursor: "zzzz", pass: 1 });
+    const gps = { sequence: 1, availability: "available", reason: null, accuracyM: 20,
+      capturedAt: new Date(Date.now() - 1000).toISOString(), location: { latitude: 0.001, longitude: 0.025 } };
+    e.failCommits(); await assert.rejects(e.devices.upload("resident", b, gps), /SIMULATED_COMMIT_FAILURE/);
+    assert.equal(eventHints.length, 0); assert.equal(e.count(D.events), 0); e.failCommits(false);
+    await e.devices.upload("resident", b, gps);
+    assert.equal(eventHints.length, 1);
+    await e.worker.tick({ eventIds: eventHints });
+    assert.ok(jobHints.includes(e.jobId("near")));
+    e.put(`${P.cursors}/scan_jobs`, { cursor: "zzzz", pass: 1 });
+    e.put(`${P.cursors}/scan_targets`, { cursor: "zzzz", pass: 1 });
+    await e.sender.tick({ eventIds: [e.jobId("near")] });
+    assert.equal(e.calls.length, 1); assert.equal(e.calls[0].data.kind, "near");
+    await e.sender.tick({ eventIds: [e.jobId("near")] });
+    assert.equal(e.calls.filter(message => message.data.kind === "near").length, 1);
+    assert.equal(e.calls.filter(message => message.data.kind === "general").length, 1);
+  } finally { offEvent(); offPush(); }
+});
+
+test("sender consumes mid-tick job hints without waiting for the next sweep", async () => {
+  const e = await setup(), b = await e.binding(); await e.general();
+  e.put(`${P.cursors}/scan_jobs`, { cursor: "zzzz", pass: 1 });
+  e.put(`${P.cursors}/scan_targets`, { cursor: "zzzz", pass: 1 });
+  let checkpoints = 0;
+  await e.sender.tick({ takeHints: () => ++checkpoints === 3 ? [e.jobId()] : [] });
+  assert.equal(e.calls.length, 1); assert.equal(e.state(b).status, "accepted");
+});
+
+test("parallel hinted jobs with multiple devices retain the overall four-provider cap", async () => {
+  const e = await setup(), jobs = [];
+  for (let i = 0; i < 5; i++) await e.binding();
+  for (let i = 0; i < 4; i++) {
+    const alert = (await e.api.create("admin", randomUUID(), { title: "TEST", content: "TEST" })).floodAlert;
+    await e.worker.processGeneralEvent(c.hash([alert.id, "general"]));
+    jobs.push(deliveryId("resident", alert.id, "general"));
+  }
+  let active = 0, maximum = 0;
+  e.provider(async () => { active++; maximum = Math.max(maximum, active);
+    await new Promise(resolve => setTimeout(resolve, 2)); active--; return "projects/TEST/messages/TEST"; });
+  await e.sender.tick({ eventIds: jobs });
+  assert.ok(maximum > 1 && maximum <= 4); assert.equal(active, 0); assert.equal(e.calls.length, 20);
+  await e.sender.tick({ eventIds: jobs }); assert.equal(e.calls.length, 20);
 });

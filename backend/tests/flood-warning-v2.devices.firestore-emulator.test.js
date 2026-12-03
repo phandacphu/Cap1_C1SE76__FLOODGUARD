@@ -57,7 +57,7 @@ test("real Emulator device binding, CAS races, GPS sequencing and logout privacy
     await actorRefs[1].update({ isActive: false });
     await assert.rejects(svc.installation(actors[1], id, secret), { code: "ACCOUNT_INACTIVE" });
   } finally {
-    // Only records with this randomly generated installation/actor are removed.
+
     for (const collection of [C.registrations, C.events]) {
       const saved = await db.collection(collection).where("installationId", "==", id).get();
       for (const doc of saved.docs) await doc.ref.delete();

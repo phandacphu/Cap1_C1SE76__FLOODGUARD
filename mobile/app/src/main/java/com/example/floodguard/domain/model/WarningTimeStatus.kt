@@ -35,7 +35,6 @@ fun resolveWarningTimeStatus(
 
     if (!end.isAfter(start)) return WarningTimeStatus.UNKNOWN
 
-    // Backend /active includes both startAt and endAt.
     return when {
         now.isBefore(start) -> WarningTimeStatus.UPCOMING
         now.isAfter(end) -> WarningTimeStatus.EXPIRED
@@ -68,7 +67,6 @@ fun formatWarningDateTime(isoTime: String?): String {
     }.getOrDefault("Chưa xác định")
 }
 
-/** Refresh at the next time boundary, with a bounded recheck for clock changes. */
 fun nextWarningStatusUpdateDelayMillis(
     startAt: String,
     endAt: String?,

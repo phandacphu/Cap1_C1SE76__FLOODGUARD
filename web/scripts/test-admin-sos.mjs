@@ -80,7 +80,7 @@ test("search and sorting work across all mock rows without mutating their source
   assert.equal(source[0].id, "DEMO-SOS-003");
 });
 
-// Exercise the actual API module and existing HTTP helper with stubbed HTTP; no live credentials.
+
 const compileUrl = source => `data:text/javascript;base64,${Buffer.from(ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText).toString("base64")}`;
@@ -183,7 +183,7 @@ test("explicit development mock keeps event timestamps stable across list, detai
       assert.equal(detail[field], original[field], field);
       assert.equal(refreshed.items.find(row => row.id === original.id)[field], original[field], field);
     }
-    // A caller cannot mutate the shared snapshot used by subsequent screens.
+
     detail.note = "changed by test"; detail.situations.push("changed by test");
     const next = await mockApi.fetchSosDetail("unit-test-token", original.id);
     assert.equal(next.note, original.note);
@@ -234,7 +234,7 @@ test("list 500 waits for possible later authorization failure from summary, with
     ? new Promise(resolve => { releaseSummary = resolve; })
     : Promise.resolve(response(null, 500)), async () => {
     const pending = api.fetchSosList("unit-test-token", defaults);
-    // This test deliberately defers summary to validate priority, not elapsed time.
+
     await Promise.resolve();
     releaseSummary(response(null, 403));
     await assert.rejects(pending, error => error.status === 403);

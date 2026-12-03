@@ -21,7 +21,6 @@ class FloodLocationV2Coordinator(
     private val clockMillis: () -> Long = { System.currentTimeMillis() }
 ) {
     companion object {
-        // Các thao tác vị trí phải tuần tự, kể cả khi vô tình tạo nhiều instance.
         private val requestMutex = Mutex()
     }
 
@@ -34,7 +33,6 @@ class FloodLocationV2Coordinator(
         requestMutex.withLock {
             requireCurrentBinding(session, identity, binding)
 
-            // Kiểm tra sau khi lấy mutex để không gửi mẫu đã hết hạn khi chờ.
             val now = clockMillis()
             require(
                 fix.capturedAtEpochMillis <= now &&
@@ -97,7 +95,6 @@ class FloodLocationV2Coordinator(
             session, identity, binding
         )
 
-        // Lưu sequence trước HTTP. Không hoàn tác khi timeout/cancel.
         val sequence = bindingStore.nextLocationSequence(
             session,
             identity.installationId,
@@ -106,7 +103,6 @@ class FloodLocationV2Coordinator(
 
         val body = createBody(sequence)
 
-        // Phiên/binding có thể thay đổi trong lúc ghi DataStore.
         val allocated = requireCurrentBinding(
             session, identity, binding
         )
@@ -134,7 +130,6 @@ class FloodLocationV2Coordinator(
         identity: NotificationInstallationIdentity,
         expected: SavedNotificationBinding
     ): SavedNotificationBinding {
-        // getConfirmed() đã kiểm tra generation/registration/account/token.
         val current = bindingStore.getConfirmed(session)
             ?: throw ObsoleteFloodLocationContextException()
 

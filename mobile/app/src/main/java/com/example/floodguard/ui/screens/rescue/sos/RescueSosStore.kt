@@ -24,7 +24,6 @@ internal data class RescueSosState(
         detail.data?.id == detailId && detail.data?.state == "active" &&
         !detail.loading && detail.error == null && detailId != uncertainId
 }
-/** Session-owned, no background polling/location. All writes reconcile with server truth. */
 internal class RescueSosStore(private val source: RescueSosSource, private val scope: CoroutineScope,
     private val now: () -> Long = System::currentTimeMillis) {
     private val mutable = MutableStateFlow(RescueSosState())
@@ -40,13 +39,7 @@ internal class RescueSosStore(private val source: RescueSosSource, private val s
     private var historyRequestId: String? = null
     private var closed = false
     private val completedIds = mutableSetOf<String>()
-
-    // Observations made while the current rescued-list read is in flight.
-    // A delayed list response must not erase these confirmed completions.
     private var rescuedReadObservations = mutableMapOf<String, RescueSos>()
-
-    // A missing detail is not a confirmed completion.
-    // Suppress it only in the active-list snapshot already in flight.
     private var activeMissingObservations = mutableSetOf<String>()
 
     private val idCollator = Collator.getInstance(Locale.US)
@@ -206,8 +199,6 @@ internal class RescueSosStore(private val source: RescueSosSource, private val s
             activeMissingObservations.add(id)
         }
 
-        // Preserve loading, error and loadedAt.
-        // An unrelated SOS must still arrive through the pending read.
         changeList(SosFilter.ACTIVE) { resource ->
             resource.copy(data = resource.data?.filterNot { it.id == id })
         }
@@ -231,8 +222,6 @@ internal class RescueSosStore(private val source: RescueSosSource, private val s
         timestamp(item.locationCapturedAt ?: item.createdAt)
             ?: Long.MIN_VALUE
 
-    // The location and its timestamps must come from the same snapshot.
-    // When record and location freshness differ, preserve each independently.
     private fun mergeRescuedItem(
         first: RescueSos,
         second: RescueSos
@@ -273,8 +262,6 @@ internal class RescueSosStore(private val source: RescueSosSource, private val s
             }
         }
 
-        // Backend newest: createdAt descending, invalid/missing = epoch 0,
-        // then descending locale-aware ID comparison.
         return byId.values.sortedWith(Comparator { first, second ->
             val byCreatedAt = (timestamp(second.createdAt) ?: 0L)
                 .compareTo(timestamp(first.createdAt) ?: 0L)
@@ -301,14 +288,12 @@ internal class RescueSosStore(private val source: RescueSosSource, private val s
             }
         }
 
-        // Preserve loading/error state and any pending list request.
         changeList(SosFilter.ACTIVE) { resource ->
             resource.copy(data = resource.data?.filterNot {
                 it.id == item.id
             })
         }
 
-        // A single detail is not a complete list.
         changeList(SosFilter.RESCUED) { resource ->
             resource.copy(data = resource.data?.let { rows ->
                 mergeRescued(rows, listOf(item))
@@ -316,13 +301,11 @@ internal class RescueSosStore(private val source: RescueSosSource, private val s
         }
     }
 
-    // Used for a successful PATCH or confirmed timeout reconciliation.
-    // Callers must refresh both lists after invalidating old requests.
     private fun applyCompleted(item: RescueSos) {
         completedIds.add(item.id); removeActive(item.id)
         listVersions[SosFilter.RESCUED] = (listVersions[SosFilter.RESCUED] ?: 0) + 1
         listJobs.remove(SosFilter.RESCUED)?.cancel()
-        // One result is not a complete history list; only update a previously loaded cache.
+
         changeList(SosFilter.RESCUED) { it.copy(data = it.data?.let { rows ->
             mergeRescued(rows, listOf(item))
         }, loading = false) }

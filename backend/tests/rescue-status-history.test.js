@@ -39,8 +39,8 @@ const early = new Timestamp(1791532800, 100);
 const later = new Timestamp(1791532800, 200);
 const latest = new Timestamp(1791532801, 0);
 
-// Insert deliberately out of chronological order.
-// The early and later timestamps share the same millisecond.
+
+
 historyRecords.set(
   "history-z",
   history("request-1", latest, "received", "in_progress"),
@@ -191,7 +191,7 @@ async function runTests() {
       return result;
     }
 
-    // Authentication and access failures must not read history.
+
     const beforeDeniedReads = historyReads;
 
     await expectRejected("request-1", undefined, 401);
@@ -229,7 +229,7 @@ async function runTests() {
 
     assert.equal(historyReads, beforeDeniedReads);
 
-    // Check the current Firestore role, even with an allowed JWT role.
+
     users.resident.role = "unsupported";
 
     try {
@@ -244,7 +244,7 @@ async function runTests() {
 
     assert.equal(historyReads, beforeDeniedReads);
 
-    // Owner, Rescue and Admin may read the timeline.
+
     for (const [id, role] of [
       ["resident", "resident"],
       ["rescue", "rescue"],
@@ -289,7 +289,7 @@ async function runTests() {
     assert.equal(empty.status, 200);
     assert.deepEqual(empty.body.data.statusHistory, []);
 
-    // Service validates IDs before querying Firestore.
+
     const beforeInvalidReads = historyReads;
 
     for (const id of [
@@ -320,7 +320,7 @@ async function runTests() {
       ["history-a", "history-b", "history-c", "history-z"],
     );
 
-    // Unexpected database failures return 500.
+
     const originalConsoleError = console.error;
     console.error = () => {};
 

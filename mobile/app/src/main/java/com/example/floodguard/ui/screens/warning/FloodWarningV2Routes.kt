@@ -17,6 +17,7 @@ import com.example.floodguard.data.repository.FloodWarningV2Repository
 import com.example.floodguard.ui.components.FloodGuardBottomBar
 import com.example.floodguard.ui.components.WarningBackground
 import com.example.floodguard.ui.navigation.AppRoutes
+import com.example.floodguard.ui.theme.StatusBarAppearance
 
 @Composable
 private fun warningV2Repository(
@@ -35,8 +36,10 @@ fun FloodWarningV2ListRoute(
     sessionManager: SessionManager,
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
-    onBottomNavigate: (String) -> Unit
+    onBottomNavigate: (String) -> Unit,
 ) {
+    StatusBarAppearance(darkIcons = false)
+
     val repository = warningV2Repository(sessionManager)
     val model: FloodWarningV2ViewModel = viewModel(key = "warning-v2-list") {
         FloodWarningV2ViewModel(repository)
@@ -46,6 +49,12 @@ fun FloodWarningV2ListRoute(
     FloodWarningV2Updates(model, sessionManager) {
         model.refreshList()
     }
+
+    ResidentWarningAutomaticRefresh(
+        model = model,
+        sessionManager = sessionManager,
+        onRefresh = model::refreshList
+    )
 
     Scaffold(
         containerColor = WarningBackground,
@@ -75,6 +84,8 @@ fun FloodWarningV2DetailRoute(
     onMap: () -> Unit,
     onBottomNavigate: (String) -> Unit
 ) {
+    StatusBarAppearance(darkIcons = false)
+
     val repository = warningV2Repository(sessionManager)
     val model: FloodWarningV2ViewModel = viewModel(
         key = "warning-v2-detail:$warningId"
@@ -86,6 +97,13 @@ fun FloodWarningV2DetailRoute(
     FloodWarningV2Updates(model, sessionManager) {
         model.openDetail(warningId)
     }
+
+    ResidentWarningAutomaticRefresh(
+        model = model,
+        sessionManager = sessionManager,
+        target = warningId,
+        onRefresh = { model.openDetail(warningId) }
+    )
 
     Scaffold(
         containerColor = WarningBackground,
@@ -112,6 +130,8 @@ fun FloodWarningV2OverviewRoute(
     onOpen: (String) -> Unit,
     onViewAll: () -> Unit
 ) {
+    StatusBarAppearance(darkIcons = false)
+
     val context = LocalContext.current
 
     val runtime = remember(context.applicationContext) {
@@ -132,6 +152,12 @@ fun FloodWarningV2OverviewRoute(
         model.refreshOverview()
         runtime.ensureLocation()
     }
+
+    ResidentWarningAutomaticRefresh(
+        model = model,
+        sessionManager = sessionManager,
+        onRefresh = model::refreshOverview
+    )
 
     val overviewFresh =
         state.loaded &&

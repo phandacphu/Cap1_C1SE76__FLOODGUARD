@@ -32,7 +32,7 @@ function classifyPushError(error) {
     "messaging/authentication-error", "messaging/invalid-recipient", "messaging/invalid-package-name"].includes(code)) {
     return { status: "failed", code: "PROVIDER_REJECTED" };
   }
-  // A generic SDK/network error is not proof that FCM rejected the message.
+
   return { status: "unknown", code: "PROVIDER_OUTCOME_UNKNOWN" };
 }
 
@@ -53,11 +53,11 @@ function pushMessage(job, target, token) {
     title: job.kind === "deactivated" ? "" : shorten(job.payload?.title, 600),
     body: job.kind === "deactivated" ? "" : shorten(job.payload?.body, 2000), createdAt,
     installationId: target.installationId, bindingId: target.bindingId };
-  // Budget includes keys/values, JSON and room for SDK envelope; content remains complete in GET detail.
+
   if (Buffer.byteLength(JSON.stringify(data), "utf8") > 3500 || Object.values(data).some((v) => typeof v !== "string")) {
     throw new Error("Invalid push payload budget");
   }
-  // Data-only: Android must authenticate/reconcile before displaying. No auto-visible notification.
+
   const ttl = ["near", "inside"].includes(job.kind) ? 0 : 3600000;
   return { token, data, android: { priority: "high", ttl } };
 }

@@ -33,8 +33,8 @@ async function receiveSms(input) {
     });
     result = { state: "created", requestId: sos.id, code: null };
   } catch (error) {
-    // DB/availability failures must propagate: Gateway retains and retries.
-    // Business failures remain visible in the private inbox, never silent drops.
+
+
     if (!error.statusCode || error.statusCode >= 500) throw error;
     result = { state: "needs_review", requestId: null, code: error.code };
   }

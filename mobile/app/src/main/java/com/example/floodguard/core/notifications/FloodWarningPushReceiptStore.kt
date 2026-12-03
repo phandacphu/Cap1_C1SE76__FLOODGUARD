@@ -26,7 +26,6 @@ class FloodWarningPushReceiptStore(
     private val bindingStore = NotificationBindingStore(sessionManager)
 
     companion object {
-        // Không đưa các key này vào hàm clear session/binding.
         private val EVENTS =
             stringSetPreferencesKey("warning_v2_display_decisions")
         private val POST_ATTEMPTS =
@@ -62,13 +61,6 @@ class FloodWarningPushReceiptStore(
         }
     }
 
-    /**
-     * Chỉ gọi sau khi đã xác minh detail đang active và,
-     * với near/inside, evaluation hiện tại còn hợp lệ.
-     *
-     * CLAIMED là đã ghi quyết định hiển thị.
-     * Không phải bằng chứng NotificationManager hay điện thoại đã hiện.
-     */
     suspend fun claimForDisplay(
         session: AuthenticatedSessionSnapshot,
         push: FloodWarningV2Push
@@ -111,10 +103,6 @@ class FloodWarningPushReceiptStore(
             FloodWarningPushDecision.CLAIMED
         }
 
-    /**
-     * Control chỉ hủy/đồng bộ, không đi qua claim hiển thị.
-     * Receiver vẫn phải hủy local notification theo alertId.
-     */
     suspend fun recordDeactivation(
         session: AuthenticatedSessionSnapshot,
         push: FloodWarningV2Push
@@ -133,10 +121,6 @@ class FloodWarningPushReceiptStore(
         }
     }
 
-    /**
-     * Dùng khi GET detail/list xác nhận bản tin đã inactive.
-     * Không phụ thuộc quyền GPS hoặc binding thiết bị.
-     */
     suspend fun recordInactiveFromApi(
         session: AuthenticatedSessionSnapshot,
         alertId: String
@@ -145,7 +129,7 @@ class FloodWarningPushReceiptStore(
 
         val accountId = session.user.id
         if (
-            session.user.role != "resident" ||
+            session.user.role !in setOf("resident", "rescue") ||
             accountId.isNullOrBlank()
         ) {
             return false
@@ -161,14 +145,6 @@ class FloodWarningPushReceiptStore(
         } ?: false
     }
 
-    /**
-     * Chỉ gọi sau khi claimForDisplay() trả CLAIMED.
-     *
-     * Kiểm tra phiên/binding, trạng thái inactive và thao tác post
-     * cùng trong giao dịch DataStore để không xen logout/đổi binding.
-     *
-     * Hai callback phải đồng bộ, không gọi lại DataStore.
-     */
     internal suspend fun postClaimedIfCurrent(
         session: AuthenticatedSessionSnapshot,
         push: FloodWarningV2Push,
@@ -178,7 +154,7 @@ class FloodWarningPushReceiptStore(
         val accountId = session.user.id
 
         if (
-            session.user.role != "resident" ||
+            session.user.role !in setOf("resident", "rescue") ||
             accountId.isNullOrBlank() ||
             push.isDeactivation
         ) {
@@ -214,7 +190,6 @@ class FloodWarningPushReceiptStore(
                 return@editForCurrentSession false
             }
 
-            // Worker sẽ kiểm tra lại quyền, GPS, sequence và validUntil ở đây.
             if (!canPost(binding)) {
                 return@editForCurrentSession false
             }
@@ -237,14 +212,12 @@ class FloodWarningPushReceiptStore(
         val accountId = session.user.id
 
         if (
-            session.user.role != "resident" ||
+            session.user.role !in setOf("resident", "rescue") ||
             accountId.isNullOrBlank()
         ) {
             return FloodWarningPushDecision.OBSOLETE_SESSION
         }
 
-        // Kiểm tra phiên, đọc binding và ghi receipt
-        // cùng một giao dịch DataStore.
         return sessionManager.editForCurrentSession(session) { preferences ->
             val binding = bindingStore.readConfirmed(preferences)
 

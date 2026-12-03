@@ -83,7 +83,7 @@ class FloodWarningOpenRequestTest {
         assertEquals("test-alert", request.alertId)
         assertTrue(request.matches(session(), binding()))
 
-        // Cập nhật token/GPS trong cùng binding không đổi phiên mở.
+
         assertTrue(
             request.matches(
                 session(),
@@ -113,9 +113,8 @@ class FloodWarningOpenRequestTest {
                 binding().copy(bindingId = "new-binding")
             )
         )
-        assertFalse(
-            request.matches(session(role = "rescue"), binding())
-        )
+        assertFalse(request.matches(session(role = "admin"), binding()))
+        assertTrue(request.matches(session(role = "rescue"), binding()))
         assertFalse(request.matches(null, binding()))
     }
 

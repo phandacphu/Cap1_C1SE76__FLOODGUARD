@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const { Timestamp, FieldValue } = require("firebase-admin/firestore");
 
-// Optimistic transaction substitute: no credentials, no network, no Firebase app.
+
 function createTestDb() {
   const records = new Map();
   let version = 0, sequence = 0, beforeCommit, afterCommit;

@@ -7,7 +7,7 @@ const env = createTestDb();
 const firebasePath = require.resolve("../src/config/firebase");
 require.cache[firebasePath] = { id: firebasePath, filename: firebasePath, loaded: true, exports: { db: env.db } };
 process.env.JWT_SECRET = "warning-v2-isolated-http-tests-only";
-// Exercise the real production app and route mounts, not a second endpoint implementation.
+
 const app = require("../src/app");
 const admin = "/api/admin/flood-alerts", read = "/api/flood-alerts";
 const body = { title: "TEST ONLY - Mưa lớn", content: "Dữ liệu kiểm thử" };
@@ -31,6 +31,19 @@ async function create(api, key = randomUUID()) {
   const r = await api(admin, { method: "POST", body, headers: { "Idempotency-Key": key } });
   assert.equal(r.status, 201); return r.body.data.floodAlert;
 }
+test("HTTP Rescue can register/read/unregister its notification binding, without GPS or Admin privileges", () => withApi(async (api) => {
+  const id = randomUUID(), secret = randomBytes(32).toString("base64url"), path = `/api/notification-devices/${id}`;
+  const headers = { "X-Installation-Secret": secret };
+  const registration = { platform: "android", fcmToken: "TEST_RESCUE_TOKEN", notificationPermission: "granted",
+    registrationId: randomUUID(), expectedBindingId: null, expectedRevision: 0 };
+  assert.equal((await api(path, { actor: "rescue", headers })).status, 200);
+  const result = await api(path, { actor: "rescue", method: "PUT", headers, body: registration });
+  assert.equal(result.status, 200); assert.equal(result.body.data.device.pushEligible, true);
+  const bound = { ...headers, "X-Installation-Id": id, "X-Device-Binding-Id": result.body.data.device.bindingId };
+  assert.equal((await api(read + "/location-evaluation", { actor: "rescue", headers: bound })).status, 403);
+  assert.equal((await api(admin, { actor: "rescue", method: "POST", body, headers: { "Idempotency-Key": randomUUID() } })).status, 403);
+  assert.equal((await api(path, { actor: "rescue", method: "DELETE", headers: bound })).status, 200);
+}));
 test("HTTP real app: create, read all roles, edit, summary, deactivate, history and replay", () => withApi(async (api) => {
   const key = randomUUID();
   const first = await api(admin, { method: "POST", body, headers: { "Idempotency-Key": key } });
@@ -69,7 +82,7 @@ test("HTTP missing/invalid tokens and current database role enforcement", () => 
   }
   assert.equal((await api(admin, { actor: "inactive" })).body.code, "ACCOUNT_INACTIVE");
   assert.equal((await api(read, { actor: "missing" })).status, 401);
-  // A formerly-Rescue JWT cannot block a current Admin; DB role is authoritative.
+
   assert.equal((await api(admin, { actor: "admin", role: "rescue" })).status, 200);
 }));
 test("HTTP body/query errors, stale revision, disabled edits, and unsupported operations", () => withApi(async (api) => {
@@ -121,7 +134,7 @@ test("HTTP actual mounts bind, upload/read GPS, clear unavailable, logout, block
   const headers = { "X-Installation-Secret": secret };
   const body = { platform: "android", fcmToken: "TEST_ONLY_HTTP_TOKEN", notificationPermission: "denied", registrationId: randomUUID(), expectedBindingId: null, expectedRevision: 0 };
   assert.equal((await api(path, { actor: null, headers })).status, 401);
-  for (const actor of ["admin", "rescue"]) assert.equal((await api(path, { actor, method: "PUT", body, headers })).status, 403);
+  assert.equal((await api(path, { actor: "admin", method: "PUT", body, headers })).status, 403);
   const state = await api(path, { actor: "resident", headers }); assert.equal(state.body.data.installation.revision, 0);
   const registered = await api(path, { actor: "resident", method: "PUT", body, headers }); assert.equal(registered.status, 200);
   assert.ok(!JSON.stringify(registered.body).includes(body.fcmToken));

@@ -180,6 +180,8 @@ function hookHarness(load, merge) {
   const listeners = new Map();
   let timerId = 0;
   let refIndex = 0;
+  let interval = 30_000;
+  let refreshListener;
   const document = {
     hidden: false,
     addEventListener: (name, callback) => listeners.set(name, callback),
@@ -194,9 +196,15 @@ function hookHarness(load, merge) {
   }).outputText;
   vm.runInNewContext(code, {
     exports, document, Date, AbortController, Error,
-    setTimeout: callback => { timers.set(++timerId, callback); return timerId; },
+    setTimeout: (callback, delay) => { timers.set(++timerId, { callback, delay }); return timerId; },
     clearTimeout: id => timers.delete(id),
-    require: name => name === 'react' ? {
+    require: name => name === '../../api/dataRefreshRuntime' ? {
+      getDataRefreshInterval: () => interval,
+      subscribeDataRefresh: listener => {
+        refreshListener = listener;
+        return () => { refreshListener = undefined; };
+      },
+    } : name === 'react' ? {
       useState: initial => {
         if (state === undefined) state = initial;
         return [state, next => { state = typeof next === 'function' ? next(state) : next; }];
@@ -212,7 +220,9 @@ function hookHarness(load, merge) {
     state: () => state,
     hide: () => { document.hidden = true; listeners.get('visibilitychange')(); },
     show: () => { document.hidden = false; listeners.get('visibilitychange')(); },
-    tick: () => { const [id, callback] = timers.entries().next().value; timers.delete(id); callback(); },
+    tick: () => { const [id, { callback }] = timers.entries().next().value; timers.delete(id); callback(); },
+    setRefreshInterval: value => { interval = value; refreshListener?.(); },
+    subscribed: () => Boolean(refreshListener),
     stop: () => cleanup(),
   };
 }
@@ -232,6 +242,7 @@ test('poll serializes refreshes, pauses hidden tab and aborts on leaving screen'
   assert.equal(signals.length, 1);
   pending.shift()([payload()]);
   await flush();
+  assert.deepEqual([...h.timers.values()].map(timer => timer.delay), [0]);
   h.tick();
   assert.equal(signals.length, 2);
   h.hide();
@@ -241,6 +252,7 @@ test('poll serializes refreshes, pauses hidden tab and aborts on leaving screen'
   h.show();
   assert.equal(signals.length, 3);
   h.stop();
+  assert.equal(h.subscribed(), false);
   assert.equal(signals[2].aborted, true);
   assert.equal(maxConcurrent, 1);
 });
@@ -254,6 +266,9 @@ test('poll keeps markers on network failure, then replaces list when SOS complet
   });
   await flush();
   const initial = h.state().data;
+  assert.deepEqual([...h.timers.values()].map(timer => timer.delay), [30_000]);
+  h.setRefreshInterval(5_000);
+  assert.deepEqual([...h.timers.values()].map(timer => timer.delay), [5_000]);
   h.tick(); await flush();
   assert.equal(h.state().data, initial);
   assert.equal(h.state().error, 'TEST offline');

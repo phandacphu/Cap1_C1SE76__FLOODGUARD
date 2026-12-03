@@ -192,7 +192,7 @@ async function getRescueRequestDetail(req, res) {
       });
     }
 
-    // Read related data only after checking SOS access.
+
     const statusHistory =
       await getRescueRequestStatusHistoryByRequestId(
         rescueRequest.id,
@@ -325,7 +325,7 @@ async function acceptRescueRequest(req, res) {
       });
     }
 
-    // The staff ID comes from the verified JWT.
+
     if (
       req.body !== undefined &&
       (
@@ -466,7 +466,7 @@ async function getRescueRequestHistory(req, res) {
       });
     }
 
-    // Read history only after checking access to its SOS.
+
     const statusHistory =
       await getRescueRequestStatusHistoryByRequestId(
         rescueRequest.id,

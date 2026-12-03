@@ -88,11 +88,11 @@ async function runTests() {
 
   assert.deepEqual(normalized, validData());
 
-  // Normalization must not modify the caller's input.
+
   assert.equal(input.actor.id, "  admin-1  ");
   assert.equal(input.metadata.changedFields.length, 3);
 
-  // Metadata is optional, and null becomes an empty object.
+
   for (const metadata of [undefined, null, {}]) {
     const data = validData();
     data.metadata = metadata;
@@ -103,7 +103,7 @@ async function runTests() {
     );
   }
 
-  // Returned metadata must not share mutable arrays.
+
   const original = validData();
   const copied = normalizeAuditLogData(original);
   original.metadata.changedFields.push("status");
@@ -193,7 +193,7 @@ async function runTests() {
     })],
   ];
 
-  // Reject sensitive or unsupported fields at every level.
+
   const sensitiveKeys = [
     "password",
     "passwordHash",
@@ -244,7 +244,7 @@ async function runTests() {
     ]);
   }
 
-  // Clients/callers cannot choose the stored timestamp.
+
   invalidCases.push([
     "caller-controlled timestamp",
     () => ({
@@ -253,7 +253,7 @@ async function runTests() {
     }),
   ]);
 
-  // Do not accept raw request bodies or arbitrary snapshots.
+
   for (const key of ["body", "before", "after", "note"]) {
     invalidCases.push([
       `unsupported metadata ${key}`,
@@ -318,14 +318,14 @@ async function runTests() {
     "timestamp must use the Firestore server timestamp",
   );
 
-  // Every call creates a separate log, preserving older logs.
+
   const second = await createAuditLog(validData());
 
   assert.notEqual(second.id, created.id);
   assert.equal(records.size, 2);
 
-  // The data helper propagates write failures.
-  // CCF-168 will handle them at the shared logging boundary.
+
+
   const existingRecordCount = records.size;
   simulatedWriteError = new Error(
     "Simulated Firestore write failure",

@@ -12,7 +12,7 @@ async function register(req, res) {
   try {
     const { fullName, email, password, phone } = req.body;
 
-    // Validate required fields
+
     if (!fullName || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -20,7 +20,7 @@ async function register(req, res) {
       });
     }
 
-    // Basic email validation
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(email)) {
@@ -30,7 +30,7 @@ async function register(req, res) {
       });
     }
 
-    // Basic password validation
+
     if (password.length < 8) {
       return res.status(400).json({
         success: false,
@@ -38,7 +38,7 @@ async function register(req, res) {
       });
     }
 
-    // Check duplicate email
+
     const normalizedEmail = email.trim().toLowerCase();
     const existingUser = await getUserByEmail(normalizedEmail);
 
@@ -72,10 +72,10 @@ if (phone !== undefined && phone !== null && phone !== "") {
   }
 }
 
-    // Hash password
+
     const passwordHash = await bcrypt.hash(password, 12);
 
-    // Public registration always creates Resident
+
     const user = await createUser({
       fullName: fullName.trim(),
       email: normalizedEmail,
@@ -84,7 +84,7 @@ phone: normalizedPhone,
       role: "resident",
     });
 
-    // Never return passwordHash
+
     const { passwordHash: _, ...safeUser } = user;
 
     return res.status(201).json({
@@ -139,7 +139,7 @@ async function login(req, res) {
       user = await getUserByEmail(normalizedIdentifier);
     }
 
-    // Use one message to avoid revealing registered accounts
+
     if (!user || !user.passwordHash) {
       return res.status(401).json({
         success: false,
@@ -238,10 +238,10 @@ async function getProfile(req, res) {
   }
 }
 
-// Stateless JWT logout:
-// The server does not store or blacklist access tokens.
-// The client must remove its token after logout.
-// Existing tokens become unusable when they expire.
+
+
+
+
 function logout(req, res) {
   return res.status(200).json({
     success: true,

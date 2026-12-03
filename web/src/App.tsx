@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { homePathForRole } from './api/authApi';
 import { Login } from './pages/Login';
+import { MobileDownload } from './pages/MobileDownload';
 import { Unauthorized } from './pages/Unauthorized';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminProfile } from './pages/admin/profile/AdminProfile';
@@ -30,13 +31,13 @@ import { RescueSosList } from './pages/rescue/RescueSosList';
 import { RescueSosDetail } from './pages/rescue/RescueSosDetail';
 import { FloodMapView } from './pages/map/FloodMapView';
 
-// Development-only, opt-in, stable for the lifetime of this loaded module.
-// No API fallback: a demo failure remains a demo failure.
+
+
 const warningSource = import.meta.env.DEV && import.meta.env.VITE_ADMIN_FLOOD_WARNING_MOCK === 'true'
   ? createFloodWarningDemo()
   : floodWarningApi;
 
-/** "/" sends a logged-in user to their dashboard and everybody else to the login page. */
+
 const RootRedirect: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
   return <Navigate to={isAuthenticated && user ? homePathForRole(user.role) : '/login'} replace />;
@@ -50,9 +51,10 @@ export const App: React.FC = () => {
         <Routes>
           <Route path="/" element={<RootRedirect />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/mobile" element={<MobileDownload />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
 
-          {/* Web Map Routes */}
+          {                    }
           <Route
             path="/map"
             element={

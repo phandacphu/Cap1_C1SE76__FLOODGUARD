@@ -1,12 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
-import ts from 'typescript';
-import { jsx, jsxs } from 'react/jsx-runtime';
+import { loader, refreshHarness } from './helpers/rescue-warning-loader.cjs';
 
-// Minimal hook/JSX component harness: invokes the actual screen's handlers and
-// rerenders after each async boundary, without a browser or real HTTP requests.
+
+
 function mount(source, { effects = false } = {}) {
   const slots = [];
   let cursor = 0;
@@ -44,26 +41,26 @@ function mount(source, { effects = false } = {}) {
   };
   class ApiError extends Error { constructor(message, status) { super(message); this.status = status; } }
   class WarningRequestError extends ApiError {}
-  const guardPath = new URL('../src/pages/admin/flood-warning/warningFlowGuard.ts', import.meta.url);
-  const guardCode = ts.transpileModule(readFileSync(guardPath, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const guardExports = {};
-  vm.runInNewContext(guardCode, { exports: guardExports });
-  const path = new URL('../src/pages/admin/flood-warning/FloodWarningManagementScreen.tsx', import.meta.url);
-  const js = ts.transpileModule(readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const exports = {};
+  const refresh = refreshHarness(hooks);
   const modules = {
-    react: hooks, 'react/jsx-runtime': { jsx, jsxs },
+    react: hooks,
     'react-router-dom': { useNavigate: () => () => {} },
     '../../../api/http': { ApiError },
+    '../../../components/layout/AdminHeader': { AdminHeader: 'AdminHeader' },
+    '../../../components/layout/AppShell': { AppShell: 'AppShell' },
     '../../../context/AuthContext': { useAuth: () => ({ logout() {} }) },
     './floodWarningApi': { WarningRequestError },
-    './floodWarningTypes': { warningOrder: () => 0, warningTime: String },
-    './warningFlowGuard': guardExports,
+    './dataRefreshApi': refresh.settingsApi,
   };
-  vm.runInNewContext(js, { exports, require: (name) => modules[name] ?? {}, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null }, crypto: { randomUUID: () => 'test-key' } });
+  const { default: Screen } = loader(modules, {
+    ...refresh.globals,
+    localStorage: { getItem: () => null },
+    sessionStorage: { getItem: () => null },
+    crypto: { randomUUID: () => 'test-key' },
+  })('pages/admin/flood-warning/FloodWarningManagementScreen.tsx');
   const render = () => {
     cursor = 0; pendingEffects = [];
-    tree = exports.default({ source });
+    tree = Screen({ source });
     pendingEffects.forEach((run) => run());
     return tree;
   };
@@ -81,6 +78,7 @@ function mount(source, { effects = false } = {}) {
   };
   return {
     render, button, ApiError,
+    unmount: () => slots.forEach((slot) => slot?.cleanup?.()),
     buttons: (name) => elements(tree).filter((node) => node.type === 'button' && label(node).includes(name)).map((node) => node.props),
     detailText: () => label(elements(tree).find((node) => node.type === 'section' && node.props['aria-label'] === 'Chi tiết cảnh báo')),
     editForm: () => elements(tree).find((node) => typeof node.props.onSave === 'function' && 'warning' in node.props)?.props,
@@ -125,12 +123,12 @@ test('late deactivate A never replaces currently selected B even when list refre
   };
   const view = mount(source); view.render();
   view.button('Làm mới').onClick(); await tick(); view.render();
-  // Both rows have the same action label; choose A first.
+
   view.button('Xem chi tiết').onClick(); await tick(); view.render();
   view.button('Tắt cảnh báo').onClick(); view.render();
   view.button('Xác nhận tắt').onClick(); view.render();
   view.button('Đóng').onClick(); view.render();
-  // Select B directly by invoking the second row's detail button.
+
   const tableButtons = (() => {
     const collect = (node, acc = []) => {
       if (Array.isArray(node)) { node.forEach((n) => collect(n, acc)); return acc; }
@@ -175,7 +173,7 @@ test('deactivate A refresh finishes before pending GET B: B resolves and loading
   assert.equal(view.buttons('Xem chi tiết').every((button) => !button.disabled), true);
 });
 
-test('filter change during pending PATCH preserves uncertain draft if reconciliation fails', async () => {
+test('filter change during pending PATCH preserves uncertain draft if reconciliation fails', async (t) => {
   const pendingPatch = deferred();
   let detailReadFails = false;
   const source = {
@@ -185,7 +183,7 @@ test('filter change during pending PATCH preserves uncertain draft if reconcilia
     async detail() { if (detailReadFails) throw new Error('read failed'); return warning('A'); },
     async update() { return pendingPatch.promise; },
   };
-  const view = mount(source, { effects: true }); view.render();
+  const view = mount(source, { effects: true }); t.after(view.unmount); view.render();
   await tick(); view.render();
   view.button('Xem chi tiết').onClick(); await tick(); view.render();
   view.button('Chỉnh sửa').onClick(); view.render();
@@ -193,7 +191,7 @@ test('filter change during pending PATCH preserves uncertain draft if reconcilia
   assert.ok(form);
   form.onSave({ title: 'Draft to retain', content: 'Uncertain body' });
   view.render();
-  view.button('Đã tắt').onClick(); view.render(); // executes effect cleanup and new refresh
+  view.button('Đã tắt').onClick(); view.render();
   await tick(); view.render();
   detailReadFails = true;
   pendingPatch.reject(new view.ApiError('500', 500));

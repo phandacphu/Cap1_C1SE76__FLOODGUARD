@@ -37,7 +37,6 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import kotlinx.coroutines.CancellationException
 
-/** SOS pins belong on the SOS tab, not the Rescue flood-map tab. */
 @Composable
 internal fun RescueSosMapSection(
     items: List<RescueSos>,

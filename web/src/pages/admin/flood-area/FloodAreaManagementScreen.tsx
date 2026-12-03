@@ -64,8 +64,8 @@ export default function FloodAreaManagementScreen() {
   const [uncertainName, setUncertainName] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Admin catalog drives the HIST rows. Both public map layers are refreshed at the
-  // same time, so an updated/deleted HIST ID disappears from points and polygons.
+
+
   useEffect(() => {
     let mounted = true;
     void Promise.allSettled([listHistoricalAreas(), fetchHistoricalPoints(), fetchHistoricalAreas()])
@@ -238,7 +238,7 @@ export default function FloodAreaManagementScreen() {
     setDialog({ kind: "history-delete", area });
   };
 
-  // A timed-out POST/PATCH may have succeeded. Only GET again; never submit a second mutation.
+
   const verifyAfterTimeout = () => {
     setDialog(null);
     setDialogError(null);
@@ -327,7 +327,7 @@ export default function FloodAreaManagementScreen() {
           </button>
         </div>
 
-        {/* Hiện lỗi cả khi chưa tải được lần nào (areas === null) lẫn khi đã có dữ liệu cũ */}
+        {                                                                                                               }
         {error && (
           <div role="alert" className={BANNER_WARN}>
             <span>

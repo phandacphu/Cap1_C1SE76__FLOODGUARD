@@ -1,8 +1,8 @@
 import type { GeoPoint } from "../floodAreaTypes";
 
-/** Draws the polygon from its real coordinates (scaled to fit). It is a shape preview, not a map. */
+
 export function PolygonPreview({ points }: { points: GeoPoint[] }) {
-  // Reject the preview as a whole: dropping a bad vertex could falsely imply a valid polygon.
+
   const valid = points.length >= 3 && points.every((p) =>
     Number.isFinite(p.latitude) && Math.abs(p.latitude) <= 90 &&
     Number.isFinite(p.longitude) && Math.abs(p.longitude) <= 180,

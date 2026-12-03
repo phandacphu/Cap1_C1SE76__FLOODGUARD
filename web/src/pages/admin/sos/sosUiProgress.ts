@@ -10,7 +10,7 @@ function progressIndex(status: string | null | undefined): number | null {
   return null;
 }
 
-/** A display-only projection; no Backend status or historical event is rewritten. */
+
 export function sosProgressIndex(item: SosItem): number | null {
   if (item.condition === "rescued") return 2;
   const current = progressIndex(item.status);
@@ -22,7 +22,7 @@ export function sosProgressIndex(item: SosItem): number | null {
   return reached.length ? Math.max(...reached) : null;
 }
 
-/** Newest first, with missing or invalid creation times last and stable ID ties. */
+
 export function newestSosFirst(items: SosItem[]): SosItem[] {
   return [...items].sort((a, b) => {
     const aTime = a.createdAt ? Date.parse(a.createdAt) : NaN;

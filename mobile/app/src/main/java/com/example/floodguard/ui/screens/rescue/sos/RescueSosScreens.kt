@@ -1,4 +1,6 @@
 package com.example.floodguard.ui.screens.rescue.sos
+
+import com.example.floodguard.core.refresh.MobileDataRefresh
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.Icons
 
@@ -28,6 +30,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.core.net.toUri
 import com.example.floodguard.R
 import com.example.floodguard.data.remote.dto.rescue.sos.SosPoint
 import com.example.floodguard.ui.screens.rescue.RescueBottomBar
@@ -60,7 +63,7 @@ internal fun RescueSosRefresh(store: RescueSosStore, filter: SosFilter = SosFilt
                 if (detailId != null) store.openDetail(detailId)
                 if (filter != SosFilter.ACTIVE ||
                     (detailId != null && store.state.value.detail.data?.state == "rescued")) break
-                delay(30_000)
+                delay(MobileDataRefresh.intervalMs())
             }
         }
     }
@@ -101,8 +104,14 @@ internal fun RescueSosListScreen(store: RescueSosStore, filter: SosFilter,
                 OutlinedButton(onClick = { store.refresh(filter) }, enabled = !resource.loading) { Text("Làm mới") }
                 if (resource.loading) CircularProgressIndicator(modifier = Modifier.size(24.dp), color = SosAccent)
             }
-            resource.error?.let { SosLabel("Chưa thể cập nhật. $it") }
-            if (resource.error != null && resource.data != null) SosLabel("Đang giữ dữ liệu lần tải trước; vị trí có thể đã cũ.")
+            if (state.accessError == null) {
+                resource.error?.let { error ->
+                    SosLabel(
+                        if (resource.data != null) "Chưa cập nhật được"
+                        else "Chưa thể cập nhật. $error"
+                    )
+                }
+            }
             if (resource.data?.isEmpty() == true && resource.error == null)
                 SosLabel(if (filter == SosFilter.ACTIVE) "Chưa có SOS đang chờ cứu." else "Chưa có SOS đã cứu.")
             LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -188,8 +197,14 @@ internal fun RescueSosDetailScreen(id: String, store: RescueSosStore,
             SosLabel("Mã SOS: $id", bold = true)
             if (resource.loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             state.accessError?.let { SosLabel(it); SosLabel("Quay về Tổng quan để đăng nhập lại.") }
-            resource.error?.let { SosLabel(it) }
-            if (resource.error != null && item != null) SosLabel("Đang giữ dữ liệu lần tải trước; hãy tải lại để xác nhận trạng thái.")
+            if (state.accessError == null) {
+                resource.error?.let { error ->
+                    SosLabel(
+                        if (item != null) "Chưa cập nhật được"
+                        else error
+                    )
+                }
+            }
             if (state.accessError == null && item != null) {
                 SosLabel(when (item.state) { "active" -> "Đang chờ cứu"; "rescued" -> "Đã cứu"; else -> "Bản ghi lịch sử khác" }, bold = true, accent = true)
                 SosLabel("Người gửi (ID): ${item.residentId ?: "Chưa có thông tin"}")
@@ -310,9 +325,7 @@ private fun SosLocationPreview(point: SosPoint, rescued: Boolean) {
 
     OutlinedButton(
         onClick = {
-            val uri = Uri.parse(
-                "https://www.google.com/maps/dir/?api=1&destination=${point.latitude},${point.longitude}"
-            )
+            val uri = "https://www.google.com/maps/dir/?api=1&destination=${point.latitude},${point.longitude}".toUri()
             try {
                 context.startActivity(
                     Intent(Intent.ACTION_VIEW, uri)
@@ -401,9 +414,9 @@ private fun SosFrame(title: String, onOverview: () -> Unit, onMap: () -> Unit, o
 @Composable
 private fun SosLabel(
     text: String,
+    modifier: Modifier = Modifier,
     bold: Boolean = false,
-    accent: Boolean = false,
-    modifier: Modifier = Modifier
+    accent: Boolean = false
 ) {
     Text(
         text = text,

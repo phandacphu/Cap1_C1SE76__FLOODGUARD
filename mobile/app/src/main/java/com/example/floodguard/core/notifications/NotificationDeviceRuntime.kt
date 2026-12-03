@@ -1,13 +1,8 @@
 package com.example.floodguard.core.notifications
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.SystemClock
 import android.util.Log
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import com.example.floodguard.BuildConfig
 import com.example.floodguard.data.local.AuthenticatedSessionSnapshot
 import com.example.floodguard.data.local.NotificationBindingStore
@@ -96,7 +91,6 @@ class NotificationDeviceRuntime private constructor(context: Context) {
     private var started = false
     private var cachedIdentity: NotificationInstallationIdentity? = null
 
-    // Các biến dưới đây chỉ được thao tác trên Main dispatcher.
     private val inProgress = mutableSetOf<Long>()
     private val refreshRequested = mutableSetOf<Long>()
     private val loggingOut = mutableSetOf<Long>()
@@ -112,7 +106,6 @@ class NotificationDeviceRuntime private constructor(context: Context) {
 
         scope.launch {
             try {
-                // Khởi tạo registration một lần cho phiên cũ nếu cần.
                 sessionManager.getSessionSnapshot()
 
                 sessionManager.authenticatedSessionFlow.collect { session ->
@@ -123,7 +116,7 @@ class NotificationDeviceRuntime private constructor(context: Context) {
 
                     if (
                         session == null ||
-                        session.user.role != "resident" ||
+                        session.user.role !in setOf("resident", "rescue") ||
                         session.user.id.isNullOrBlank()
                     ) {
                         publish(NotificationDeviceRuntimeState())
@@ -154,7 +147,7 @@ class NotificationDeviceRuntime private constructor(context: Context) {
                     ?: return@launch
 
                 if (
-                    session.user.role == "resident" &&
+                    session.user.role in setOf("resident", "rescue") &&
                     !session.user.id.isNullOrBlank()
                 ) {
                     enqueue(session)
@@ -231,7 +224,7 @@ class NotificationDeviceRuntime private constructor(context: Context) {
         session: AuthenticatedSessionSnapshot
     ) {
         fun bindingReady(): Boolean =
-            isForeground &&
+            session.user.role == "resident" && isForeground &&
                     session.generation !in loggingOut &&
                     mutableState.value.phase == NotificationDevicePhase.BOUND &&
                     mutableState.value.generation == session.generation

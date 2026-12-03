@@ -14,8 +14,8 @@ const EVENTS_PER_TICK = 5;
 const RECIPIENTS_PER_BATCH = 20;
 const INTERVAL_MS = 60000;
 
-// This cursor only controls scan fairness.
-// Each event's recipient progress is persisted in Firestore.
+
+
 let scanCursor = null;
 
 async function runDueFloodWarningEvents() {
@@ -119,7 +119,7 @@ function startFloodWarningNotificationScheduler() {
         .finally(() => {
           inFlight = null;
 
-          // Schedule after completion to avoid overlapping ticks.
+
           if (!stopped) {
             schedule(INTERVAL_MS);
           }

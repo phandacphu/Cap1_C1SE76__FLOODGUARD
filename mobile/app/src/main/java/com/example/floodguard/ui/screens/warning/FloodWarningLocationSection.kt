@@ -54,7 +54,6 @@ fun FloodWarningLocationSection(
         null
     }
 
-    // Khi danh sách bản tin thay đổi, chờ đánh giá phù hợp bản tin mới.
     val evaluation = candidate?.takeIf {
         activeAlertIds == null ||
                 it.activeAlertIds.toSet() == activeAlertIds
@@ -141,7 +140,6 @@ fun FloodWarningLocationSection(
                                 status == FloodLocationV2Status.NEAR
                         )
             ) {
-                // Backend đã sắp vùng chứa vị trí trước, rồi vùng gần theo khoảng cách.
                 val allMatches = evaluation?.matches.orEmpty()
                 val displayedMatches = allMatches.take(4)
 
@@ -159,7 +157,6 @@ fun FloodWarningLocationSection(
                         ?.trim()
                         ?.takeIf { it.isNotEmpty() }
 
-                    // Không tự đặt tên địa danh khi nguồn chưa cung cấp.
                     val displayName = suppliedName ?: groupLabel
 
                     val relationText =
@@ -247,7 +244,6 @@ fun FloodWarningLocationSection(
                 }
             }
 
-            // Không lặp thêm chú thích khi thông báo chính đã là thiếu dữ liệu.
             if (
                 hasActive &&
                 evaluation?.coverage?.status == "partial" &&

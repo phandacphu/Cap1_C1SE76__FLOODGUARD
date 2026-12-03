@@ -55,8 +55,8 @@ async function fetchJson(url, fetchImplementation = fetch, timeoutMs = REQUEST_T
   }
 }
 
-// Each process shares one client. Keep successes, in-flight work and 429 cooldowns
-// separate so a failing source never discards or refetches the healthy source.
+
+
 function createOpenMeteoClient({
   fetchImplementation = (...args) => globalThis.fetch(...args),
   now = Date.now,
@@ -91,7 +91,7 @@ function createOpenMeteoClient({
     }
 
     const startedAt = now();
-    // Defer the fetch until after registering it, including synchronously failing mocks.
+
     const pending = Promise.resolve().then(async () => {
       try {
         const data = await fetchJson(url, fetchImplementation, timeoutMs);
@@ -115,7 +115,7 @@ function createOpenMeteoClient({
           cooldowns.set(source, until);
           error.retryAfterSeconds = Math.ceil((until - now()) / 1000);
         }
-        // Deliberately exclude URL/GPS, raw response bodies and credentials.
+
         logger.error("Open-Meteo upstream error:", {
           source,
           code: error.code,

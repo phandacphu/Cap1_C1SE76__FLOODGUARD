@@ -195,18 +195,20 @@ internal fun RescueSafeLocationsScreen(
                                 Text("Làm mới")
                             }
 
-                            OutlinedButton(
-                                onClick = {
-                                    rescueLocation?.locate?.invoke()
-                                },
-                                enabled = rescueLocation != null,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(
-                                    text = controllerState?.actionLabel
-                                        ?: "Vị trí của tôi",
-                                    maxLines = 1
-                                )
+                            if (!showMap) {
+                                OutlinedButton(
+                                    onClick = {
+                                        rescueLocation?.locate?.invoke()
+                                    },
+                                    enabled = rescueLocation != null,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(
+                                        text = controllerState?.actionLabel
+                                            ?: "Vị trí của tôi",
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                     }
@@ -344,15 +346,7 @@ internal fun RescueSafeLocationsScreen(
                         }
                     }
 
-                    item {
-                        Text(
-                            text = "Địa điểm và chỉ đường mang tính tham khảo. " +
-                                "Hãy xác minh điều kiện an toàn thực tế trước khi di chuyển.",
-                            color = CatalogMuted,
-                            fontFamily = CatalogFont,
-                            fontSize = 12.sp
-                        )
-                    }
+
                 }
             }
         }

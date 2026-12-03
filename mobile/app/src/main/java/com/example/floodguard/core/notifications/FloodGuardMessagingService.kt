@@ -1,6 +1,7 @@
 package com.example.floodguard.core.notifications
 
 import android.util.Log
+import android.os.SystemClock
 import androidx.work.Operation
 import com.example.floodguard.BuildConfig
 import com.example.floodguard.data.local.AuthenticatedSessionSnapshot
@@ -10,15 +11,15 @@ import com.example.floodguard.data.local.SessionManager
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import java.util.concurrent.TimeUnit
+import java.time.Instant
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 class FloodGuardMessagingService : FirebaseMessagingService() {
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun onNewToken(token: String) {
-        // SDK giữ token. Worker đọc lại token hiện tại khi thực thi.
-        // Không ghi token vào log hoặc dữ liệu WorkManager.
         enqueueForCurrent { session, binding ->
             NotificationDeviceTokenWorker.enqueue(
                 applicationContext,
@@ -29,6 +30,8 @@ class FloodGuardMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        val receivedAt = Instant.now()
+        val receivedElapsed = SystemClock.elapsedRealtime()
         if (message.notification != null) {
             debugLog("NOT_DATA_ONLY")
             return
@@ -42,7 +45,13 @@ class FloodGuardMessagingService : FirebaseMessagingService() {
             return
         }
 
+        FloodWarningPushTiming.log(
+            "fcm_received", push,
+            at = receivedAt, elapsedRealtimeMs = receivedElapsed
+        )
+
         enqueueForCurrent(
+            push = push,
             accepts = { binding ->
                 binding.installationId == push.installationId &&
                         binding.bindingId == push.bindingId
@@ -57,11 +66,8 @@ class FloodGuardMessagingService : FirebaseMessagingService() {
         }
     }
 
-    /**
-     * Chỉ đọc trạng thái local và đưa tác vụ vào WorkManager.
-     * Không gọi Backend trong callback FCM.
-     */
     private fun enqueueForCurrent(
+        push: FloodWarningV2Push? = null,
         accepts: (SavedNotificationBinding) -> Boolean = { true },
         enqueue: (
             AuthenticatedSessionSnapshot,
@@ -70,13 +76,13 @@ class FloodGuardMessagingService : FirebaseMessagingService() {
     ) {
         try {
             val operation = runBlocking {
-                withTimeoutOrNull(2_000L) {
+                withTimeoutOrNull(2_000.milliseconds) {
                     val sessionManager = SessionManager(applicationContext)
                     val session = sessionManager.getSessionSnapshot()
                         ?: return@withTimeoutOrNull null
 
                     if (
-                        session.user.role != "resident" ||
+                        session.user.role !in setOf("resident", "rescue") ||
                         session.user.id.isNullOrBlank()
                     ) {
                         return@withTimeoutOrNull null
@@ -101,6 +107,7 @@ class FloodGuardMessagingService : FirebaseMessagingService() {
 
             operation.result.get(1_500L, TimeUnit.MILLISECONDS)
             debugLog("WORK_ENQUEUED")
+            push?.let { FloodWarningPushTiming.log("work_enqueued", it) }
         } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
             debugLog("ENQUEUE_UNCONFIRMED")

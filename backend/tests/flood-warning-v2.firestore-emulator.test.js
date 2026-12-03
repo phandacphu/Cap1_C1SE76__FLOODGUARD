@@ -38,7 +38,7 @@ test("Warning V2 real Firestore transactions on a guarded demo Emulator", { time
     await db.collection("users").doc(actor).update({ isActive: false });
     await assert.rejects(service.create(actor, key, body), { code: "ACCOUNT_INACTIVE" });
   } finally {
-    // Only this test's users and referenced records; no broad collection deletion.
+
     for (const name of [C.alerts, C.requests, C.events, C.audit]) {
       const snapshot = await db.collection(name).get();
       for (const doc of snapshot.docs) {

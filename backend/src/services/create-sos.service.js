@@ -64,8 +64,8 @@ async function createSosWithHistory(residentId, input, sms = null) {
       );
     }
     resultId = requestRef.id;
-    // Every new writer reads/writes this per-Resident lock. The query also
-    // catches pre-migration active requests which have no lock document.
+
+
     await transaction.get(lockRef);
     const existing = await transaction.get(
       db
@@ -107,7 +107,7 @@ async function createSosWithHistory(residentId, input, sms = null) {
       ...(sms ? { smsSenderPhone: sms.senderPhone, smsReceivedAt: sms.receivedAt } : {}),
       status: "submitted",
       initialLocation: data.location,
-      // The form does not provide a capture timestamp. Do not invent one.
+
       locationCapturedAt: sms?.capturedAt ?? null,
       locationReceivedAt: FieldValue.serverTimestamp(),
       completedBy: null,

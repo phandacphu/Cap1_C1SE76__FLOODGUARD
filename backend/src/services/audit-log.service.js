@@ -126,7 +126,7 @@ function normalizeAuditMetadata(value) {
       throw invalidAuditData("Invalid audit changedFields");
     }
 
-    // Store field names only, never their old/new values.
+
     metadata.changedFields = [...new Set(value.changedFields)];
   }
 
@@ -166,10 +166,10 @@ function normalizeAuditLogData(logData) {
   };
 }
 
-// Internal helper. Callers supply trusted actor/action/target;
-// these values must not come directly from client input.
-// Write failures propagate here. CCF-168 adds the shared
-// wrapper that handles logging failures for business APIs.
+
+
+
+
 async function createAuditLog(logData) {
   const data = normalizeAuditLogData(logData);
 

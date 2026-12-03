@@ -43,7 +43,7 @@ function parseHistory(value: unknown): SosHistoryEvent[] {
   });
 }
 
-/** Read documented fields. Legacy missing facts remain null; never infer urgency/contact/GPS time. */
+
 export function parseApiSos(value: unknown): SosItem {
   const item = asRecord(value);
   if (!item || typeof item.id !== "string" || !item.id.trim()) {

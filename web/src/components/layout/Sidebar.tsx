@@ -7,16 +7,16 @@ import type { NavItem } from "./navConfig";
 
 interface SidebarProps {
   items: NavItem[];
-  /** Small line under the brand, e.g. "COMMAND C4I". */
+
   brandSub: string;
-  /** Optional chip next to the brand, e.g. "ADMIN". */
+
   brandTag?: string;
-  /** Job title under the user's name. */
+
   roleLabel: string;
   accent: "water" | "safe";
-  /** Small count bubbles keyed by route (e.g. open SOS next to "Yêu cầu SOS"). */
+
   badges?: Record<string, number>;
-  /** Called after the user picks an item (used to close the mobile drawer). */
+
   onNavigate?: () => void;
 }
 
@@ -38,7 +38,7 @@ export function Sidebar({
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    // Best effort: the JWT is stateless, so the session is cleared locally either way.
+
     if (token) await logoutRequest(token);
     logout();
     navigate("/login", { replace: true });

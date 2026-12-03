@@ -75,7 +75,7 @@ const db = {
   batch: forbidWrite,
 };
 
-// Replace Firebase before loading the real routes/services.
+
 const firebasePath = require.resolve("../src/config/firebase");
 
 require.cache[firebasePath] = {
@@ -129,7 +129,7 @@ function reset() {
       name: `Private area ${id}`,
       description: "Private area description",
       areaType,
-      severity: "critical", // Ignore legacy fields in statistics.
+      severity: "critical",
       status: "active",
       source: "test",
       geometry: {
@@ -203,7 +203,7 @@ async function runTests() {
 
     reset();
 
-    // 1. Correct overall and grouped statistics.
+
     const all = await request();
 
     assert.equal(all.status, 200);
@@ -214,7 +214,7 @@ async function runTests() {
       expectedSummary(5, { flood: 2, low_lying: 2, unclassified: 1 }),
     );
 
-    // No private details or polygon data in the response.
+
     const responseText = JSON.stringify(all.body);
 
     assert.equal(responseText.includes("Private area"), false);
@@ -223,7 +223,7 @@ async function runTests() {
 
     assert.ok(readCollections.includes("flood_areas"));
 
-    // Type filters include an explicit review bucket for old data.
+
     const floods = await request("?areaType=flood");
     assert.equal(floods.status, 200);
     assert.deepEqual(floods.body.data, expectedSummary(2, { flood: 2 }));
@@ -234,7 +234,7 @@ async function runTests() {
     assert.equal(legacy.status, 200);
     assert.deepEqual(legacy.body.data, expectedSummary(1, { unclassified: 1 }));
 
-    // 5. Inclusive date range.
+
     const inclusive = await request(
       "?from=2026-10-13T06:00:00.000Z&to=2026-10-13T06:00:00.000Z",
     );
@@ -244,12 +244,12 @@ async function runTests() {
       expectedSummary(5, { flood: 2, low_lying: 2, unclassified: 1 }),
     );
 
-    // 6. Date range excluding all records.
+
     const before = await request("?to=2026-10-13T05:59:59.999Z");
     assert.equal(before.status, 200);
     assert.deepEqual(before.body.data, expectedSummary(0));
 
-    // 7. Reject invalid query parameters.
+
     await expectRejected("?unexpected=value", 400);
     await expectRejected("?from=2026-10-13", 400);
     await expectRejected("?status=active", 400);
@@ -261,7 +261,7 @@ async function runTests() {
       400,
     );
 
-    // 3. Authentication and authorization.
+
     await expectRejected("", 401, null);
 
     await expectRejected("", 403, tokenFor("resident", "resident"));
@@ -270,7 +270,7 @@ async function runTests() {
 
     await expectRejected("", 403, tokenFor("demoted", "admin"));
 
-    // 4. Empty collection returns zero counters.
+
     for (const key of [...records.keys()]) {
       if (key.startsWith("flood_areas/")) {
         records.delete(key);
@@ -283,7 +283,7 @@ async function runTests() {
 
     assert.deepEqual(empty.body.data, expectedSummary(0));
 
-    // 5. Firestore read failure returns HTTP 500.
+
     failReadCollection = "flood_areas";
 
     const originalConsoleError = console.error;

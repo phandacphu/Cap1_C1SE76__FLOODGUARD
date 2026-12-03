@@ -11,7 +11,7 @@ import { filterHistory } from './historyData';
 
 export function RescueHistory() {
   const { user } = useAuth();
-  // No new endpoint or extra /history polling: detail already contains its events.
+
   const result = useRescueRequests({ state: 'rescued', sort: 'newest' });
   const [search, setSearch] = useState('');
   const [from, setFrom] = useState('');

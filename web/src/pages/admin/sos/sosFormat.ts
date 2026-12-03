@@ -26,7 +26,7 @@ const waterLevelLabels: Record<string, string> = {
   chest: "Ngang ngực", above_two_meters: "Trên 2 mét",
 };
 
-/** Unknown legacy values are shown verbatim; they are not guessed or reclassified. */
+
 export function formatSosSituations(values: string[] | null): string {
   return values?.length ? values.map(value => situationLabels[value] ?? value).join(" · ") : "Chưa được cung cấp";
 }
