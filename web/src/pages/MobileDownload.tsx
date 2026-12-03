@@ -2,18 +2,20 @@ import { Link } from 'react-router-dom';
 import logo from '../assets/floodguard-logo.webp';
 
 const releaseRoot = 'https://github.com/phandacphu/Cap1_C1SE76__FLOODGUARD/releases';
-const releaseTag = 'v1.0.0';
-const apkUrl = `${releaseRoot}/download/${releaseTag}/FloodGuard-1.0.apk`;
+const appVersion = '1.0.2';
+const releaseTag = `v${appVersion}`;
+const apkName = `FloodGuard-${appVersion}.apk`;
+const apkUrl = `${releaseRoot}/download/${releaseTag}/${apkName}`;
 
 const requirements = [
-  { label: 'Phiên bản', value: '1.0' },
+  { label: 'Phiên bản', value: appVersion },
   { label: 'Hệ điều hành', value: 'Android 8.0+' },
-  { label: 'Dung lượng', value: 'Khoảng 15,46 MiB' },
+  { label: 'Dung lượng', value: 'Khoảng 16,8 MiB' },
 ];
 
 const installSteps = [
   { title: 'Tải tệp APK', detail: 'Mở trang này trên điện thoại Android và chọn Tải ứng dụng Android.' },
-  { title: 'Mở tệp tải về', detail: 'Mở FloodGuard-1.0.apk từ thông báo tải xuống hoặc trong thư mục Tệp đã tải xuống.' },
+  { title: 'Mở tệp tải về', detail: `Mở ${apkName} từ thông báo tải xuống hoặc trong thư mục Tệp đã tải xuống.` },
   { title: 'Cài đặt FLOODGUARD', detail: 'Nếu Android yêu cầu, cho phép cài đặt từ ứng dụng đang mở tệp. Chọn Cài đặt, sau đó tắt lại quyền này.' },
 ];
 
