@@ -13,7 +13,7 @@ export function DirectSosFacts({ item }: { item: DirectSosRequest }) {
     ['Mức nước', item.waterLevel ? WATER_LABEL[item.waterLevel] ?? MISSING : MISSING],
     ['Ghi chú', item.note ?? MISSING],
     ['Tọa độ mới nhất', coordsLabel(item.location)],
-    ['Backend nhận vị trí lúc', timeLabel(item.locationReceivedAt)],
+    ['Hệ thống nhận vị trí lúc', timeLabel(item.locationReceivedAt)],
     ['Thiết bị ghi nhận vị trí lúc', timeLabel(item.locationCapturedAt)],
     ['Tọa độ ban đầu', coordsLabel(item.initialLocation)],
   ];

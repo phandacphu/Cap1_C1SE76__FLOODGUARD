@@ -53,13 +53,14 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
   const { user, token } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
   const isRescue = user?.role === 'RESCUE_STAFF';
-  const [showRegions, setShowRegions] = useState(embedded);
+  const [showRegions, setShowRegions] = useState(isRescue);
   const showHistory = isRescue && showRegions;
   const mapTilerKey = (import.meta.env.VITE_MAPTILER_KEY ?? '').trim();
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
-  const polygonLayerGroupRef = useRef<L.LayerGroup | null>(null);
+  const polygonLayerGroupRef = useRef<L.FeatureGroup | null>(null);
+  const historyLayerGroupRef = useRef<L.FeatureGroup | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const initialAreaFitRef = useRef(false);
 
@@ -75,6 +76,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
   const historyKeys: HistoricalLayerKey[] = isRescue && showHistory
     ? ['points', 'areas', 'buffers', 'radar'] : [];
   const historyLayers = useHistoricalLayers(historyKeys, String(reloadTrigger));
+  const historyLoading = historyKeys.some(key => !historyLayers[key]?.snapshot && !historyLayers[key]?.error);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const isStaleData = lastUpdated !== null && dataError !== null;
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('all');
@@ -144,9 +146,12 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
     const daNangCenter: L.LatLngExpression = [16.0544, 108.2022];
     const map = L.map(mapContainerRef.current, {
       center: daNangCenter,
-      zoom: isRescue ? 13 : 12,
+      zoom: 12,
       zoomControl: true,
     });
+    if (isRescue) {
+      map.on('dragstart zoomstart', () => { initialAreaFitRef.current = true; });
+    }
 
     const tileLayer = mapTilerKey ? L.tileLayer(
       `https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}.png?key=${encodeURIComponent(mapTilerKey)}`,
@@ -192,7 +197,7 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
 
     tileLayer?.addTo(map);
 
-    polygonLayerGroupRef.current = L.layerGroup().addTo(map);
+    polygonLayerGroupRef.current = L.featureGroup().addTo(map);
     mapInstanceRef.current = map;
     initialAreaFitRef.current = false;
 
@@ -213,7 +218,8 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || !isRescue || !showHistory) return;
-    const group = L.layerGroup().addTo(map);
+    const group = L.featureGroup().addTo(map);
+    historyLayerGroupRef.current = group;
     const keys: HistoricalLayerKey[] = ['points', 'areas', 'buffers', 'radar'];
     const pointIndex = historicalPointIndex(historyLayers.points?.snapshot?.data);
     keys.forEach(key => {
@@ -237,7 +243,10 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
         },
       }).addTo(group);
     });
-    return () => { map.removeLayer(group); };
+    return () => {
+      historyLayerGroupRef.current = null;
+      map.removeLayer(group);
+    };
   }, [isRescue, showHistory, historyLayers, mapTilerKey]);
 
   const filteredAreas = useMemo(() => {
@@ -296,13 +305,12 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
       }
     });
 
-    if (!initialAreaFitRef.current && !(isRescue && showHistory) && bounds.length > 0 && mapInstanceRef.current) {
+    if (!initialAreaFitRef.current && !isRescue && bounds.length > 0 && mapInstanceRef.current) {
       initialAreaFitRef.current = true;
-
       const first = filteredAreas[0];
       if (first) mapInstanceRef.current.fitBounds(first.geometry.points.map(p => [p.latitude, p.longitude] as [number, number]), { padding: [24, 24], maxZoom: 14 });
     }
-  }, [filteredAreas, isRescue, showHistory, showRegions]);
+  }, [filteredAreas, isRescue, showRegions]);
 
   useEffect(() => {
     if (mapInstanceRef.current) {
@@ -310,6 +318,24 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
     }
   }, [renderPolygons]);
 
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !isRescue || !showRegions || dataLoading || historyLoading || initialAreaFitRef.current) return;
+
+    const bounds = L.latLngBounds([]);
+    const areas = polygonLayerGroupRef.current?.getBounds();
+    const history = historyLayerGroupRef.current?.getBounds();
+    if (areas?.isValid()) bounds.extend(areas);
+    if (history?.isValid()) bounds.extend(history);
+    if (!bounds.isValid()) return;
+
+    initialAreaFitRef.current = true;
+    map.fitBounds(bounds, { padding: [28, 28], maxZoom: 12, animate: false });
+  }, [isRescue, showRegions, dataLoading, historyLoading, filteredAreas, historyLayers]);
+
+  const missingAreaTypes = (['flood', 'low_lying'] as const)
+    .filter(type => !floodAreas.some(area => area.areaType === type))
+    .map(type => AREA_TYPE_LABEL[type].toLocaleLowerCase('vi'));
 
   const mapLegend = (
           <div className="flex flex-wrap gap-3 text-xs text-slate-300" aria-label="Chú giải">
@@ -341,18 +367,28 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
       )}
 
       {isRescue ? (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-[#1E3A5F] bg-[#081B30] px-4 py-3">
+        <div className={`flex flex-wrap items-center rounded-xl border border-[#1E3A5F] bg-[#081B30] ${embedded ? 'gap-x-3 gap-y-2 px-3 py-2' : 'gap-x-6 gap-y-3 px-4 py-3'}`}>
+          {embedded && (
+            <button type="button" onClick={handleRetry} disabled={dataLoading || alertsLoading}
+              className="rounded-lg border border-slate-600 px-2.5 py-2 text-xs font-semibold text-slate-200 disabled:opacity-50">
+              Làm mới bản đồ
+            </button>
+          )}
           <button type="button" aria-pressed={showRegions}
             onClick={() => { setShowRegions(value => !value); setStatusFilter('all'); }}
-            className={`rounded-lg border px-4 py-2 text-sm font-semibold ${showRegions ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300' : 'border-slate-600 text-slate-200'}`}>
+            className={`rounded-lg border py-2 font-semibold ${embedded ? 'px-2.5 text-xs' : 'px-4 text-sm'} ${showRegions ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300' : 'border-slate-600 text-slate-200'}`}>
             Vùng ngập
           </button>
           {mapLegend}
-          {showRegions && historyKeys.some(key => !historyLayers[key]?.snapshot && !historyLayers[key]?.error) && <span role="status" className="text-xs text-slate-400">Đang tải lớp lịch sử…</span>}
+          {historyLoading && <span role="status" className="text-xs text-slate-400">Đang tải lớp lịch sử…</span>}
           {showRegions && historyKeys.filter(key => historyLayers[key]?.error).map(key => <p key={key} role="status" className="text-xs text-amber-300">{({ points: 'Điểm lịch sử', areas: 'Đa giác HIST', buffers: 'Vùng đệm', radar: 'Radar' })[key]}: {historyLayers[key]?.error}</p>)}
         </div>
       ) : null}
-      {isRescue && !embedded && <RescuerLocationControl mapRef={mapInstanceRef} />}
+      {isRescue && showRegions && !dataLoading && !dataError && lastUpdated && missingAreaTypes.length > 0 && (
+        <p role="status" className="text-xs text-slate-300">
+          Chưa có dữ liệu {missingAreaTypes.join(' và ')} được công bố.
+        </p>
+      )}
       <section aria-label="Bản tin cảnh báo trên bản đồ" className="text-xs text-slate-300 space-y-2">
         <WarningFeedback resource={alerts} noun="bản tin cảnh báo" />
         {alerts.data !== null && (
@@ -426,7 +462,8 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
               <span>Đang tải dữ liệu vùng ngập và khởi tạo bản đồ MapTiler...</span>
             </div>
           )}
-          <div ref={mapContainerRef} className="floodguard-map w-full z-0" style={{ height: embedded ? "clamp(360px, 52vh, 560px)" : isRescue ? "clamp(360px, calc(100dvh - 270px), 900px)" : 560 }} />
+          <div ref={mapContainerRef} className="floodguard-map w-full z-0" style={{ height: embedded ? "clamp(260px, calc(100dvh - 340px), 560px)" : isRescue ? "clamp(360px, calc(100dvh - 270px), 900px)" : 560 }} />
+          {isRescue && !embedded && <RescuerLocationControl mapRef={mapInstanceRef} />}
         </div>
 
         {isAdmin && (
@@ -505,12 +542,6 @@ const FloodMapContent: React.FC<FloodMapViewProps> = ({ embedded = false }) => {
   if (embedded && isRescue) {
     return (
       <div className="rw-embedded-map">
-        <div className="rw-embedded-actions">
-          <button type="button" onClick={handleRetry} disabled={dataLoading || alertsLoading}>
-            Làm mới bản đồ
-          </button>
-          <a href="/map" className="rw-open-full-map">Mở bản đồ lớn ↗</a>
-        </div>
         {mapContent}
       </div>
     );

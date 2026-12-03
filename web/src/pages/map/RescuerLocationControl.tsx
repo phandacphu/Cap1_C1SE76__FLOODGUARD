@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import L from 'leaflet';
 import { watchDeviceLocation, type DeviceLocationState } from './deviceLocation';
 
 export function RescuerLocationControl({ mapRef }: { mapRef: RefObject<L.Map | null> }) {
   const [state, setState] = useState<DeviceLocationState | null>(null);
-  const focusNext = useRef(true);
 
   useEffect(() => {
     let active = true;
@@ -64,11 +63,6 @@ export function RescuerLocationControl({ mapRef }: { mapRef: RefObject<L.Map | n
     popup.textContent = `${state.status === 'stale' ? 'Vị trí lần cuối — chưa xác nhận vị trí hiện tại' : 'Vị trí của bạn'} · Sai số ước tính ±${Math.ceil(fix.accuracy)} m · ${fix.latitude.toFixed(6)}, ${fix.longitude.toFixed(6)} · ${new Date(fix.timestamp).toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}${fix.accuracy > 100 ? ' · Sai số lớn, không dùng như vị trí chính xác.' : ''}`;
     marker.bindPopup(popup);
 
-    if (focusNext.current) {
-      map.setView(point, Math.max(map.getZoom(), 15));
-      focusNext.current = false;
-    }
-
     return () => { group.remove(); };
   }, [mapRef, state]);
 
@@ -93,5 +87,14 @@ export function RescuerLocationControl({ mapRef }: { mapRef: RefObject<L.Map | n
 
   }, [mapRef, state]);
 
-  return null;
+  const fix = state?.fix;
+  if (!fix) return null;
+
+  return <button type="button" className="absolute right-3 top-3 z-10 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-xs font-semibold text-white"
+    onClick={() => {
+      const map = mapRef.current;
+      if (map) map.setView([fix.latitude, fix.longitude], Math.max(map.getZoom(), 15));
+    }}>
+    {state.status === 'stale' ? 'Vị trí gần nhất' : 'Vị trí của tôi'}
+  </button>;
 }

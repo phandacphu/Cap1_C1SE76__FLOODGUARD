@@ -72,8 +72,7 @@ test('validates the captured live response when LIVE_FLOOD_AREAS is provided', {
   const body = JSON.parse(fs.readFileSync(process.env.LIVE_FLOOD_AREAS, 'utf8'));
   const { floodAreaService: service } = loadService(async () => response(body));
   const items = await service.getFloodAreas();
-  assert.equal(items.length, body.data.floodAreas.length);
-  assert(items.length > 0);
+  assert.deepEqual(Array.from(items, item => item.id), body.data.floodAreas.map(item => item.id));
 });
 
 test('cached snapshots preserve actual API time and failed refresh does not advance it', async () => {

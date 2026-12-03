@@ -17,9 +17,6 @@ interface Props {
 }
 
 
-
-
-
 export function SosScatterMap({ requests }: Props) {
   const open = requests.filter((r) => isOpen(r.status));
 
