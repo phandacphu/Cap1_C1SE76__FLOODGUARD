@@ -3,11 +3,14 @@ import { AdminHeader } from "../../../components/layout/AdminHeader";
 import { AppShell } from "../../../components/layout/AppShell";
 import { ADMIN_NAV } from "../../../components/layout/navConfig";
 import { ConfirmDialog } from "../../../components/ui/ConfirmDialog";
+import { useAuth } from "../../../context/AuthContext";
 import { KpiCard } from "../components/KpiCard";
 import { MockTag, Panel } from "../components/Panel";
 import { AreaFormModal } from "./components/AreaFormModal";
 import { DATA_SOURCE } from "./floodAreaService";
-import { fetchHistoricalAreas, fetchHistoricalPoints } from "./historicalMapService";
+import { fetchHistoricalPoints } from "./historicalMapService";
+import { fetchFloodAreaStatistics, type FloodAreaStatistics, type ManagedAreaSummary } from "./floodAreaStatistics";
+import { FloodAreaTotals } from "./components/FloodAreaTotals";
 import { listHistoricalAreas, getHistoricalArea, updateHistoricalArea, deleteHistoricalArea, type HistoricalFloodArea } from "./historicalFloodAreaService";
 import { formatAreaId } from "./areaId";
 import { AREA_TYPES, AREA_TYPE_LABEL, type AreaType, type FloodAreaInput, type FloodAreaItem } from "./floodAreaTypes";
@@ -43,8 +46,11 @@ type Dialog =
   | { kind: "history-delete"; area: HistoricalFloodArea }
   | null;
 
+type StatisticsLoad<T> = { key: string; data: T | null; error: string | null };
+
 export default function FloodAreaManagementScreen() {
-  const { areas, error, loading, refresh, create, update, remove } = useFloodAreas();
+  const { token } = useAuth();
+  const { areas, error, loading, revision, refresh, create, update, remove } = useFloodAreas();
 
   const isMock = DATA_SOURCE === "mock";
 
@@ -54,6 +60,11 @@ export default function FloodAreaManagementScreen() {
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [historyRound, setHistoryRound] = useState(0);
+  const [systemStats, setSystemStats] = useState<StatisticsLoad<FloodAreaStatistics> | null>(null);
+  const [adminStats, setAdminStats] = useState<StatisticsLoad<ManagedAreaSummary> | null>(null);
+  const statisticsKey = JSON.stringify([token, revision, historyRound]);
+  const systemResult = systemStats?.key === statisticsKey ? systemStats : null;
+  const adminResult = adminStats?.key === statisticsKey ? adminStats : null;
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<AreaType | "all" | "unclassified" | "history">("all");
@@ -68,22 +79,40 @@ export default function FloodAreaManagementScreen() {
 
   useEffect(() => {
     let mounted = true;
-    void Promise.allSettled([listHistoricalAreas(), fetchHistoricalPoints(), fetchHistoricalAreas()])
-      .then(([catalog, points, polygons]) => {
+    void Promise.allSettled([listHistoricalAreas(), fetchHistoricalPoints()])
+      .then(([catalog, points]) => {
         if (!mounted) return;
         const messages: string[] = [];
         if (catalog.status === "fulfilled") setHistoricalAreas(catalog.value);
         else messages.push(`Danh sách HIST: ${catalog.reason instanceof Error ? catalog.reason.message : "Không tải được dữ liệu."}`);
         if (points.status === "fulfilled") setHistoricalPoints(points.value.features as unknown as HistoricalPointFeature[]);
         else messages.push(`Lớp điểm: ${points.reason instanceof Error ? points.reason.message : "Không tải được dữ liệu."}`);
-        if (polygons.status === "rejected") {
-          messages.push(`Lớp đa giác: ${polygons.reason instanceof Error ? polygons.reason.message : "Không tải được dữ liệu."}`);
-        }
         setHistoryError(messages.length ? messages.join(" · ") : null);
         setHistoryLoading(false);
       });
     return () => { mounted = false; };
   }, [historyRound]);
+
+  useEffect(() => {
+    if (!token) return;
+    let current = true;
+    const { managed, combined } = fetchFloodAreaStatistics(token);
+    function track<T>(request: Promise<T>, setResult: (result: StatisticsLoad<T>) => void) {
+      void request.then(
+        (data) => { if (current) setResult({ key: statisticsKey, data, error: null }); },
+        (cause: unknown) => {
+          if (current) setResult({
+            key: statisticsKey,
+            data: null,
+            error: cause instanceof Error ? cause.message : "Không tải được số liệu.",
+          });
+        },
+      );
+    }
+    track(managed, setAdminStats);
+    track(combined, setSystemStats);
+    return () => { current = false; };
+  }, [statisticsKey, token]);
 
   const refreshHistory = () => {
     setHistoryError(null);
@@ -123,7 +152,7 @@ export default function FloodAreaManagementScreen() {
   }, [historicalAreas, search, typeFilter]);
 
   const totalRows = filteredAreas.length + filteredHistory.length;
-  const kpi = (n: number) => (areas === null ? "—" : String(n));
+  const kpi = (count: number | undefined) => count?.toLocaleString("vi-VN") ?? "—";
 
   const closeDialog = () => {
     if (busy) return;
@@ -281,17 +310,24 @@ export default function FloodAreaManagementScreen() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <KpiCard
-            label="Tổng vùng Admin"
-            icon="flood"
-            tone="water"
-            value={kpi(list.length)}
-            mock={isMock}
-          />
-          {AREA_TYPES.map((type) => <KpiCard key={type} label={AREA_TYPE_LABEL[type]} icon="flood" tone="water" value={kpi(list.filter((a) => a.areaType === type).length)} mock={isMock} />)}
-          <KpiCard label="Chưa phân loại" icon="alert" tone="warn" value={kpi(list.filter((a) => a.areaType === null).length)} mock={isMock} />
-        </div>
+        <section className="space-y-3" aria-labelledby="system-area-stats">
+          <h2 id="system-area-stats" className="text-lg font-semibold">Thống kê toàn hệ thống</h2>
+          {!systemResult && <p role="status" className="text-sm text-muted">Đang tải thống kê toàn hệ thống…</p>}
+          {systemResult?.error && <p role="alert" className={BANNER_WARN}>Không tải đủ thống kê toàn hệ thống: {systemResult.error}</p>}
+          <FloodAreaTotals data={systemResult?.data ?? null} />
+        </section>
+        <section className="space-y-3" aria-labelledby="admin-area-stats">
+          <h2 id="admin-area-stats" className="text-lg font-semibold">Thống kê vùng Admin</h2>
+          <p className="text-sm text-muted">Phân loại theo dữ liệu vùng Admin, không gồm lớp lịch sử và radar.</p>
+          {!adminResult && <p role="status" className="text-sm text-muted">Đang tải thống kê vùng Admin…</p>}
+          {adminResult?.error && <p role="alert" className={BANNER_WARN}>Không tải được thống kê vùng Admin: {adminResult.error}</p>}
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <KpiCard label="Tổng vùng Admin" icon="flood" tone="water" value={kpi(adminResult?.data?.total)} />
+            <KpiCard label="Vùng ngập Admin" icon="flood" tone="water" value={kpi(adminResult?.data?.flood)} />
+            <KpiCard label="Vùng trũng Admin" icon="flood" tone="water" value={kpi(adminResult?.data?.lowLying)} />
+            <KpiCard label="Chưa phân loại" icon="alert" tone="warn" value={kpi(adminResult?.data?.unclassified)} />
+          </div>
+        </section>
         {list.some((a) => a.areaType === null) && (
           <div role="note" className={BANNER_WARN}>
             Có vùng chưa phân loại. Bấm Sửa để chọn Vùng ngập hoặc Vùng trũng; hệ thống không tự chuyển loại.
@@ -314,7 +350,7 @@ export default function FloodAreaManagementScreen() {
           </select>
           <button type="button" onClick={() => { refresh(); refreshHistory(); }}
             className="rounded-lg border border-border px-4 py-2 text-sm hover:border-water/50">
-            Làm mới danh sách và lớp lịch sử
+            Làm mới danh sách và thống kê
           </button>
           <button
             type="button"
