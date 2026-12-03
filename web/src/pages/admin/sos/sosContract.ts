@@ -23,7 +23,7 @@ export function parseLocation(value: unknown): SosItem["location"] {
 
 function parseState(value: unknown): SosCondition {
   if (value === "active" || value === "rescued" || value === "legacy_other") return value;
-  throw new Error("SOS không có trường state hợp lệ theo hợp đồng API v2.");
+  throw new Error("Dữ liệu SOS không có trạng thái hợp lệ.");
 }
 
 function parseHistory(value: unknown): SosHistoryEvent[] {

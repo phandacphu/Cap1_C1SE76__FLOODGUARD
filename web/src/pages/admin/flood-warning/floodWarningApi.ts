@@ -3,7 +3,7 @@ import { ApiError } from "../../../api/http";
 import type { FloodWarning, WarningFields, WarningSource, WarningStatus, WarningSummary } from "./floodWarningTypes";
 
 const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
-function incompatible(): never { throw new ApiError("Phản hồi không đúng schema cảnh báo V2, không thể xem là dữ liệu trống.", 502); }
+function incompatible(): never { throw new ApiError("Dữ liệu cảnh báo trả về không đúng định dạng, không thể xác nhận danh sách trống.", 502); }
 export function parseWarning(v: unknown): FloodWarning {
   if (!object(v) || v.schemaVersion !== 2 || typeof v.id !== "string" || !v.id ||
     typeof v.title !== "string" || !v.title.trim() || typeof v.content !== "string" || !v.content.trim() ||

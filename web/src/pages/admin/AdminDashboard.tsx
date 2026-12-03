@@ -112,11 +112,11 @@ export function AdminDashboard() {
                 footerValue={formatDashboardSosCount(view.sos?.active)}
               />
               <KpiCard
-                label="Cảnh báo V2 đang bật"
+                label="Cảnh báo đang bật"
                 icon="alert"
                 tone="sos"
                 value={view.alerts === null ? "—" : String(view.alerts.length).padStart(2, "0")}
-                sub={view.alerts === null ? "Chưa xác định — tải API cảnh báo thất bại" : view.alerts.length > 0 ? "Bản tin V2 đang bật" : "Không có cảnh báo đang bật"}
+                sub={view.alerts === null ? "Chưa xác định — tải API cảnh báo thất bại" : view.alerts.length > 0 ? "Bản tin cảnh báo đang bật" : "Không có cảnh báo đang bật"}
                 footerLabel="Phạm vi"
                 footerValue="Tất cả vùng công bố"
               />
@@ -170,7 +170,7 @@ export function AdminDashboard() {
                 errorStatus={overview && !overview.sos.ok ? overview.sos.status : null} />
 
               <Panel
-                title="Phạm vi cảnh báo V2"
+                title="Phạm vi cảnh báo lũ"
                 subtitle="Áp dụng cho toàn bộ vùng hệ thống đang công bố"
                 tag={
                   <span className="rounded bg-sos/15 px-2 py-1 font-mono text-[10px] text-sos">
@@ -178,7 +178,7 @@ export function AdminDashboard() {
                   </span>
                 }
               >
-                <p className="p-4 text-sm text-muted">Bản tin V2 không liên kết một vùng riêng hoặc mức độ. Xem danh sách và lịch sử tại <a className="text-water underline" href="/admin/flood-warnings">Quản lý cảnh báo lũ</a>.</p>
+                <p className="p-4 text-sm text-muted">Bản tin cảnh báo không liên kết một vùng riêng hoặc mức độ. Xem danh sách và lịch sử tại <a className="text-water underline" href="/admin/flood-warnings">Quản lý cảnh báo lũ</a>.</p>
               </Panel>
             </section>
 
@@ -188,7 +188,7 @@ export function AdminDashboard() {
                 title={`Cảnh báo đang bật (${view.alerts === null ? "—" : String(view.alerts.length).padStart(2, "0")})`}
                 icon="alert"
               >
-                {view.alerts === null ? <p role="alert" className="py-6 text-sm text-warn">Chưa thể tải cảnh báo V2. Số lượng chưa xác định, vui lòng làm mới để thử lại.</p> : <ActiveAlertsPanel alerts={view.alerts} />}
+                {view.alerts === null ? <p role="alert" className="py-6 text-sm text-warn">Chưa thể tải cảnh báo lũ. Số lượng chưa xác định, vui lòng làm mới để thử lại.</p> : <ActiveAlertsPanel alerts={view.alerts} />}
               </Panel>
 
               <Panel title="Trạng thái kết nối API" icon="server">
