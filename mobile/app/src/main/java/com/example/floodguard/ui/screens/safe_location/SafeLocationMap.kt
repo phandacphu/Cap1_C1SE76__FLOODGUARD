@@ -25,6 +25,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.Alignment
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -56,7 +58,8 @@ fun SafeLocationMap(
     gps: Location?,
     onGpsChanged: (Location?) -> Unit,
     onViewDetail: (String) -> Unit,
-    onMapTouchChanged: (Boolean) -> Unit
+    onMapTouchChanged: (Boolean) -> Unit,
+    bottomInset: Dp = 0.dp
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -402,38 +405,39 @@ fun SafeLocationMap(
         }
     }
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+    Box(
+        modifier = Modifier.fillMaxSize()
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(320.dp)
+            modifier = Modifier.fillMaxSize()
         ) {
             GoogleMap(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(320.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown(
-                            requireUnconsumed = false,
-                            pass = PointerEventPass.Initial
-                        )
-                        currentTouchCallback(true)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Initial
+                            )
+                            currentTouchCallback(true)
 
-                        try {
-                            do {
-                                val event = awaitPointerEvent(
-                                    pass = PointerEventPass.Initial
-                                )
-                            } while (event.changes.any { it.pressed })
-                        } finally {
-                            currentTouchCallback(false)
+                            try {
+                                do {
+                                    val event = awaitPointerEvent(
+                                        pass = PointerEventPass.Initial
+                                    )
+                                } while (event.changes.any { it.pressed })
+                            } finally {
+                                currentTouchCallback(false)
+                            }
                         }
-                    }
-                },
+                    },
+
+                contentPadding = PaddingValues(
+                    bottom = bottomInset + 84.dp
+                ),
+
                 cameraPositionState = camera,
 
                 properties = MapProperties(
@@ -451,7 +455,7 @@ fun SafeLocationMap(
                 },
 
                 onMapLoaded = { mapLoaded = true }
-        ) {
+            ) {
                 userPosition
                     ?.takeIf {
                         showUserLocation &&
@@ -460,47 +464,47 @@ fun SafeLocationMap(
                     }
                     ?.let { position ->
                         Marker(
-                    state = rememberUpdatedMarkerState(position),
-                    title = if (sharedPosition.isCurrent) {
-                        "Vị trí hiện tại"
-                    } else {
-                        "Vị trí ghi nhận gần nhất"
-                    },
-                    snippet = sharedPosition.fix?.let { fix ->
-                        val time = java.text.SimpleDateFormat(
-                            "HH:mm dd/MM/yyyy",
-                            java.util.Locale.forLanguageTag("vi-VN")
-                        ).format(java.util.Date(fix.timeMillis))
+                            state = rememberUpdatedMarkerState(position),
+                            title = if (sharedPosition.isCurrent) {
+                                "Vị trí hiện tại"
+                            } else {
+                                "Vị trí ghi nhận gần nhất"
+                            },
+                            snippet = sharedPosition.fix?.let { fix ->
+                                val time = java.text.SimpleDateFormat(
+                                    "HH:mm dd/MM/yyyy",
+                                    java.util.Locale.forLanguageTag("vi-VN")
+                                ).format(java.util.Date(fix.timeMillis))
 
-                        "Ghi nhận lúc $time"
-                    },
+                                "Ghi nhận lúc $time"
+                            },
                             icon = BitmapDescriptorFactory.defaultMarker(
                                 BitmapDescriptorFactory.HUE_ORANGE
                             )
-                )
-            }
+                        )
+                    }
 
-            validLocations.forEach { location ->
-                key(location.id) {
-                    Marker(
-                        state = rememberUpdatedMarkerState(
-                            LatLng(
-                                location.latitude,
-                                location.longitude
-                            )
-                        ),
-                        title = location.name,
-                        icon = BitmapDescriptorFactory.defaultMarker(
-                            BitmapDescriptorFactory.HUE_GREEN
-                        ),
-                        onClick = {
-                            onViewDetail(location.id)
-                            true
-                        }
-                    )
+                validLocations.forEach { location ->
+                    key(location.id) {
+                        Marker(
+                            state = rememberUpdatedMarkerState(
+                                LatLng(
+                                    location.latitude,
+                                    location.longitude
+                                )
+                            ),
+                            title = location.name,
+                            icon = BitmapDescriptorFactory.defaultMarker(
+                                BitmapDescriptorFactory.HUE_GREEN
+                            ),
+                            onClick = {
+                                onViewDetail(location.id)
+                                true
+                            }
+                        )
+                    }
                 }
             }
-        }
 
             if (showUserLocation && !canShowUserLocation) {
                 IconButton(
@@ -533,13 +537,40 @@ fun SafeLocationMap(
         }
 
         Row(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = bottomInset + 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            OutlinedButton(
+                onClick = { showAll() },
+                enabled = mapLoaded && shelterPositions.isNotEmpty(),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp),
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = Color(0xE6081827),
+                    contentColor = Color.White
+                )
+            ) {
+                Text("Xem toàn bộ")
+            }
+
             OutlinedButton(
                 onClick = {
                     showUserLocation = !showUserLocation
                 },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp),
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = Color(0xE6081827),
+                    contentColor = Color.White
+                )
             ) {
                 Text(
                     text = "Vị trí của tôi",
@@ -550,40 +581,32 @@ fun SafeLocationMap(
                     }
                 )
             }
-
-            OutlinedButton(
-                onClick = { showAll() },
-                enabled = mapLoaded && shelterPositions.isNotEmpty(),
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    "Xem toàn bộ",
-                    color = Color(0xFF39D9E8)
-                )
-            }
         }
 
-        when {
-            isLoadingLocations -> {
-                Text(
-                    text = "Đang tải điểm tránh trú…",
-                    color = Color(0xFF9CAFC0)
-                )
-            }
+        val mapMessage = when {
+            isLoadingLocations -> "Đang tải điểm tránh trú…"
+            locationError != null -> locationError
+            validLocations.isEmpty() -> "Chưa có điểm tránh trú."
+            else -> null
+        }
 
-            locationError != null -> {
-                Text(
-                    text = locationError,
-                    color = Color(0xFF9CAFC0)
-                )
-            }
-
-            validLocations.isEmpty() -> {
-                Text(
-                    text = "Chưa có điểm tránh trú.",
-                    color = Color(0xFF9CAFC0)
-                )
-            }
+        mapMessage?.let { message ->
+            Text(
+                text = message,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(
+                        start = 12.dp,
+                        end = 72.dp,
+                        top = 12.dp
+                    )
+                    .background(
+                        color = Color(0xE6081827),
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                    .padding(10.dp)
+            )
         }
     }
 }
