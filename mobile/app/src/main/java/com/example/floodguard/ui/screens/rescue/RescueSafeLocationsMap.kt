@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import android.Manifest
 import android.content.pm.PackageManager
@@ -47,7 +48,9 @@ internal fun RescueSafeLocationsMap(
     onShowAll: () -> Unit,
     onRequestLocation: () -> Unit,
     modifier: Modifier = Modifier,
-    onMapTouchChanged: (Boolean) -> Unit = {}
+    onMapTouchChanged: (Boolean) -> Unit = {},
+    bottomInset: Dp = 0.dp,
+    canRequestLocation: Boolean = true
 ) {
     val currentOnMapTouchChanged by rememberUpdatedState(onMapTouchChanged)
     val userPosition = userGps
@@ -75,25 +78,6 @@ internal fun RescueSafeLocationsMap(
     }
     val allPoints = remember(allLocations) {
         allLocations.map { LatLng(it.latitude, it.longitude) }
-    }
-
-    if (points.isEmpty() && allPoints.isEmpty() && userPosition == null) {
-        Surface(
-            modifier = modifier
-                .fillMaxWidth()
-                .height(320.dp),
-            color = ShelterMapSurface,
-            shape = RoundedCornerShape(14.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = "Chưa có địa điểm hoặc vị trí để hiển thị trên bản đồ.",
-                    color = ShelterMapText,
-                    modifier = Modifier.padding(20.dp)
-                )
-            }
-        }
-        return
     }
 
     val initialPosition =
@@ -163,8 +147,7 @@ internal fun RescueSafeLocationsMap(
 
     Box(
         modifier = modifier
-            .fillMaxWidth()
-            .height(350.dp)
+            .fillMaxSize()
             .pointerInput(Unit) {
                 try {
                     awaitPointerEventScope {
@@ -180,6 +163,10 @@ internal fun RescueSafeLocationsMap(
     ) {
         GoogleMap(
             modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                top = 80.dp,
+                bottom = bottomInset + 84.dp
+            ),
             cameraPositionState = camera,
             properties = MapProperties(
                 isMyLocationEnabled = canShowUserLocation
@@ -215,68 +202,71 @@ internal fun RescueSafeLocationsMap(
             }
         }
 
-        Surface(
+        Row(
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(8.dp),
-            color = Color(0xFFF1F5F5),
-            shape = RoundedCornerShape(4.dp),
-            shadowElevation = 2.dp
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = bottomInset + 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            IconButton(
-                modifier = Modifier.size(48.dp),
+            OutlinedButton(
+                onClick = {
+                    if (mapLoaded && allPoints.isNotEmpty()) {
+                        initialBoundsApplied = true
+                        awaitingGpsResultFromId = null
+                        onShowAll()
+
+                        scope.launch {
+                            camera.animate(
+                                shelterCameraUpdate(allPoints),
+                                durationMs = 450
+                            )
+                        }
+                    }
+                },
+                enabled = mapLoaded && allPoints.isNotEmpty(),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp),
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = ShelterMapSurface.copy(alpha = 0.95f),
+                    contentColor = ShelterMapCyan
+                )
+            ) {
+                Text("Xem toàn bộ")
+            }
+
+            OutlinedButton(
                 onClick = {
                     initialBoundsApplied = true
-
-                    // Chờ kết quả GPS mới rồi đưa camera về vị trí đó
                     awaitingGpsResultFromId = gpsCenterRequestId
                     onRequestLocation()
-                }
-            ) {
-                Icon(
-                    imageVector = Icons.Default.MyLocation,
-                    contentDescription = "Vị trí của tôi",
-                    tint = Color(0xFF546E7A)
+                },
+                enabled = mapLoaded && canRequestLocation,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp),
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = ShelterMapSurface.copy(alpha = 0.95f),
+                    contentColor = ShelterMapCyan
                 )
+            ) {
+                Text("Vị trí của tôi")
             }
-        }
-
-        Button(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(8.dp),
-            onClick = {
-                if (mapLoaded && allPoints.isNotEmpty()) {
-                    initialBoundsApplied = true
-                    awaitingGpsResultFromId = null
-                    onShowAll()
-
-                    scope.launch {
-                        camera.animate(
-                            shelterCameraUpdate(allPoints),
-                            durationMs = 450
-                        )
-                    }
-                }
-            },
-            enabled = mapLoaded && allPoints.isNotEmpty(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = ShelterMapSurface,
-                contentColor = ShelterMapCyan
-            ),
-            contentPadding = PaddingValues(
-                horizontal = 12.dp,
-                vertical = 8.dp
-            )
-        ) {
-            Text("Xem toàn bộ")
         }
 
         if (!mapLoaded) {
             Surface(
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(12.dp),
+                    .align(Alignment.TopCenter)
+                    .padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 84.dp
+                    ),
                 color = ShelterMapSurface,
                 shape = RoundedCornerShape(10.dp)
             ) {
