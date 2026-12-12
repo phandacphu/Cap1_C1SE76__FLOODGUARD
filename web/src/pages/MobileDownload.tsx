@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import logo from '../assets/floodguard-logo.webp';
 
 const releaseRoot = 'https://github.com/phandacphu/Cap1_C1SE76__FLOODGUARD/releases';
-const appVersion = '1.0.3';
+const appVersion = '1.0.4';
 const releaseTag = `v${appVersion}`;
 const apkName = `FloodGuard-${appVersion}.apk`;
 const apkUrl = `${releaseRoot}/download/${releaseTag}/${apkName}`;
