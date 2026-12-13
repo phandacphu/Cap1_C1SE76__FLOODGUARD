@@ -6,6 +6,8 @@ import { floodWarningApi } from "./flood-warning/floodWarningApi";
 import type { FloodWarning } from "./flood-warning/floodWarningTypes";
 import { fetchAdminSafeLocations } from "./safe-location/safeLocationApi";
 import type { SafeLocation } from "./safe-location/safeLocationTypes";
+import { fetchFloodAreaStatistics, type FloodAreaStatistics,} from "./flood-area/floodAreaStatistics";
+
 
 
 export type Section<T> = { ok: true; data: T } | { ok: false; status: number };
@@ -13,6 +15,7 @@ export type Section<T> = { ok: true; data: T } | { ok: false; status: number };
 export interface AdminOverview {
   alerts: Section<FloodWarning[]>;
   areas: Section<FloodArea[]>;
+  areaStats: Section<FloodAreaStatistics>;
   safeLocations: Section<SafeLocation[]>;
 
   sos: Section<SosSummary>;
@@ -43,31 +46,63 @@ async function measureHealth(): Promise<number | null> {
   }
 }
 
-export async function fetchAdminOverview(token: string): Promise<AdminOverview> {
-  const [alerts, areas, safeLocations, sos, users, apiLatencyMs] = await Promise.all([
-    settle(floodWarningApi.list("active")),
-    settle(
-      apiGet<{ floodAreas: FloodArea[] }>("/flood-areas", token).then(
-        (data) => data.floodAreas ?? [],
-      ),
-    ),
-    settle(fetchAdminSafeLocations(token)),
-    settle(fetchSosSummary(token)),
-    settle(
-      apiGet<{ users: AdminUser[] }>("/admin/users", token).then((data) => data.users ?? []),
-    ),
-    measureHealth(),
-  ]);
-
-  const sections = [alerts, areas, safeLocations, sos, users];
-  return {
+export async function fetchAdminOverview(
+  token: string
+): Promise<AdminOverview> {
+  const [
     alerts,
     areas,
+    areaStats,
     safeLocations,
     sos,
     users,
     apiLatencyMs,
-    unauthorized: sections.some((s) => !s.ok && s.status === 401),
+  ] = await Promise.all([
+    settle(floodWarningApi.list("active")),
+
+    settle(
+      apiGet<{ floodAreas: FloodArea[] }>(
+        "/flood-areas",
+        token
+      ).then((data) => data.floodAreas ?? [])
+    ),
+
+    settle(fetchFloodAreaStatistics(token)),
+
+    settle(fetchAdminSafeLocations(token)),
+
+    settle(fetchSosSummary(token)),
+
+    settle(
+      apiGet<{ users: AdminUser[] }>(
+        "/admin/users",
+        token
+      ).then((data) => data.users ?? [])
+    ),
+
+    measureHealth(),
+  ]);
+
+  const sections = [
+    alerts,
+    areas,
+    areaStats,
+    safeLocations,
+    sos,
+    users,
+  ];
+
+  return {
+    alerts,
+    areas,
+    areaStats,
+    safeLocations,
+    sos,
+    users,
+    apiLatencyMs,
+    unauthorized: sections.some(
+      (s) => !s.ok && s.status === 401
+    ),
     updatedAt: new Date(),
   };
 }
