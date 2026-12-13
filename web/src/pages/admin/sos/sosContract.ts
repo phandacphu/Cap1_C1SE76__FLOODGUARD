@@ -56,7 +56,7 @@ export function parseApiSos(value: unknown): SosItem {
     id: item.id,
     residentId: optionalText(item.residentId),
     senderName: null,
-    contact: null,
+    contact: optionalText(item.contact),
     createdAt: optionalDate(item.createdAt),
     updatedAt: optionalDate(item.updatedAt),
     situations,

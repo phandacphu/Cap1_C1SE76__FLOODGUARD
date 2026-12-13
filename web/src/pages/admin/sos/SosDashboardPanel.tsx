@@ -8,7 +8,15 @@ export function SosDashboardPanel({ summary, errorStatus, loading, retry }: {
   summary: SosSummary | null; errorStatus: number | null; loading: boolean; retry: () => void;
 }) {
   return (
-    <Panel title="Theo dõi và thống kê SOS" subtitle={summary?.source === "mock" ? "Toàn bộ dữ liệu mẫu · Chỉ phát triển" : "Toàn bộ SOS · Số liệu từ API tổng hợp"} icon="sos">
+    <Panel
+  title="Theo dõi và thống kê SOS"
+  subtitle={
+    summary?.source === "mock"
+      ? "Toàn bộ dữ liệu mẫu · Chỉ phát triển"
+      : "Thống kê toàn hệ thống"
+  }
+  icon="sos"
+>
       <div className="space-y-4">
         {errorStatus !== null && <SosErrorPanel error={{ status: errorStatus, message: "Không tải được thống kê SOS. Vui lòng thử lại." }} retry={retry} />}
         {summary && <SosModeNotice mock={summary.source === "mock"} />}

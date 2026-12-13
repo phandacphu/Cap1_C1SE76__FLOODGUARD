@@ -24,7 +24,9 @@ export function AdminDashboard() {
     if (!overview) return null;
     const now = overview.updatedAt;
     const alerts = overview.alerts.ok ? overview.alerts.data : null;
-    const areas = overview.areas.ok ? overview.areas.data : [];
+    const areaStats = overview.areaStats.ok
+  ? overview.areaStats.data
+  : null;
     const safeLocationCount = overview.safeLocations.ok ? overview.safeLocations.data.length : null;
     const sos = overview.sos.ok ? overview.sos.data : null;
     const users = overview.users.ok ? overview.users.data : null;
@@ -36,10 +38,7 @@ export function AdminDashboard() {
     return {
       now,
       alerts,
-      areaNames: new Map(areas.map((a) => [a.id, a.name])),
-      floodAreas: areas.filter((a) => a.areaType === "flood"),
-      lowLyingAreas: areas.filter((a) => a.areaType === "low_lying"),
-      unclassifiedAreas: areas.filter((a) => a.areaType !== "flood" && a.areaType !== "low_lying"),
+      areaStats,
       safeLocationCount,
       sos,
       users,
@@ -64,31 +63,35 @@ export function AdminDashboard() {
     >
       <div className="mx-auto max-w-[1500px] space-y-5">
         {               }
-        <section className="relative flex flex-col items-center gap-4 rounded-2xl border border-border bg-card/80 p-5">
-          <div className="w-full min-w-0 text-center">
-            <h1 className="text-2xl font-bold uppercase leading-tight tracking-wide">
-              Tổng quan hệ thống điều hành &amp; giám sát
-            </h1>
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-              {sosMock && (
-                <span className="rounded bg-warn/15 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-warn">
-                  DỮ LIỆU SOS MÔ PHỎNG
-                </span>
-              )}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={refresh}
-              disabled={loading}
-              className="flex items-center gap-2 rounded-lg border border-border bg-bg/60 px-3 py-2 text-sm transition hover:border-water/50 disabled:opacity-60"
-            >
-              <Icon name="refresh" className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-              {loading ? "Đang tải..." : "Làm mới"}
-            </button>
-          </div>
-        </section>
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/80 px-5 py-3">
+
+  <div className="min-w-0 flex-1">
+    <h1 className="text-lg font-bold uppercase leading-tight tracking-wide lg:text-xl">
+      Tổng quan hệ thống điều hành &amp; giám sát
+    </h1>
+
+    {sosMock && (
+      <span className="mt-2 inline-block rounded bg-warn/15 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-warn">
+        DỮ LIỆU SOS MÔ PHỎNG
+      </span>
+    )}
+  </div>
+
+  <button
+    type="button"
+    onClick={refresh}
+    disabled={loading}
+    className="flex shrink-0 items-center gap-2 rounded-lg border border-border bg-bg/60 px-4 py-2 text-sm transition hover:border-water/50 disabled:opacity-60"
+  >
+    <Icon
+      name="refresh"
+      className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+    />
+
+    {loading ? "Đang tải..." : "Làm mới"}
+  </button>
+
+</section>
 
         {!overview && (
           <p role="status" className="rounded-xl border border-border bg-card/60 p-4 text-center text-sm text-muted">
@@ -120,14 +123,30 @@ export function AdminDashboard() {
                 footerValue="Tất cả vùng công bố"
               />
               <KpiCard
-                label="Vùng ngập trong danh sách hệ thống"
-                icon="flood"
-                tone="water"
-                value={String(view.floodAreas.length).padStart(2, "0")}
-                sub={`${view.lowLyingAreas.length} vùng trũng · ${view.unclassifiedAreas.length} chưa phân loại`}
-                footerLabel="Tổng số vùng"
-                footerValue={`${view.areaNames.size} vùng`}
-              />
+  label="Thống kê vùng ngập"
+  icon="flood"
+  tone="water"
+
+  value={
+    view.areaStats !== null
+      ? String(view.areaStats.flood).padStart(2, "0")
+      : "—"
+  }
+
+  sub={
+    view.areaStats !== null
+      ? `${view.areaStats.lowLying} vùng trũng`
+      : "Chưa tải được dữ liệu thống kê"
+  }
+
+  footerLabel="Tổng số vùng"
+
+  footerValue={
+    view.areaStats !== null
+      ? `${view.areaStats.total} vùng`
+      : "—"
+  }
+/>
               <KpiCard
                 label="Điểm an toàn trong danh sách quản lý"
                 icon="shield"

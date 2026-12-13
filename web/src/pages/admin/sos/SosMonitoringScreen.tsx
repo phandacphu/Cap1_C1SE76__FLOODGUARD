@@ -115,7 +115,7 @@ export function SosMonitoringScreen() {
         {data && visible.length > 0 && <div className="overflow-x-auto">
           <table className="w-full min-w-[1100px] text-left text-sm">
             <thead className="bg-bg/60 text-xs text-muted"><tr>
-              {["Mã SOS", "Nguồn", "Mã Resident", "Thời gian gửi", "Tình huống", "Số người", "Mức nước", "Tình trạng", "Backend nhận GPS", "Thao tác"]
+              {["Mã SOS", "Nguồn", "Mã Resident", "Thời gian gửi", "Tình huống", "Số người", "Mức nước", "Tình trạng", "Thời gian nhận vị trí", "Thao tác"]
                 .map(label => <th key={label} scope="col" className="px-4 py-3 font-medium">{label}</th>)}
             </tr></thead>
             <tbody className="divide-y divide-border">{visible.map(item => <tr key={item.id} className="align-top even:bg-bg/25">

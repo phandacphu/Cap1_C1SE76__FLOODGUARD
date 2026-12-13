@@ -193,16 +193,21 @@ async function getSosRequestDetailForAdmin(actorId, requestId, query = {}) {
 
 
 
-  const [assignment, statusHistory] = await Promise.all([
-    getRescueAssignmentByRequestId(normalizedRequestId),
-    getRescueRequestStatusHistoryByRequestId(normalizedRequestId),
-  ]);
+  const [assignment, statusHistory, resident] = await Promise.all([
+  getRescueAssignmentByRequestId(normalizedRequestId),
+  getRescueRequestStatusHistoryByRequestId(normalizedRequestId),
+  rescueRequest.source === "api" &&
+  isValidDocumentId(rescueRequest.residentId)
+    ? getUserById(rescueRequest.residentId)
+    : Promise.resolve(null),
+]);
 
-  return {
-    ...toClientRequest(rescueRequest),
-    assignment: toClientAssignment(assignment),
-    statusHistory: statusHistory.map(toClientHistory),
-  };
+return {
+  ...toClientRequest(rescueRequest),
+  contact: resident?.phone ?? null,
+  assignment: toClientAssignment(assignment),
+  statusHistory: statusHistory.map(toClientHistory),
+};
 }
 
 module.exports = {

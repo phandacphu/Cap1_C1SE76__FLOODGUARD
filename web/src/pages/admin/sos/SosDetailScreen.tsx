@@ -52,9 +52,15 @@ export function SosDetailScreen() {
                 {[
                   ["Mã SOS", item.id],
                   ["Nguồn yêu cầu", formatSosSubmissionSource(item.submissionSource)],
-                  ["Mã Resident", item.residentId],
-                  ["Số điện thoại gửi SMS (chưa xác minh tài khoản)", item.smsSenderPhone],
-                  ["Thời điểm nhận SMS", formatSosTime(item.smsReceivedAt)],
+                  ...(item.submissionSource === "sms"
+  ? [
+      ["Số điện thoại gửi SMS (chưa xác minh tài khoản)", item.smsSenderPhone],
+      ["Thời điểm nhận SMS", formatSosTime(item.smsReceivedAt)],
+    ]
+  : [
+      ["Mã người dân", item.residentId],
+      ["Số điện thoại liên hệ", item.contact],
+    ]),
                   ["Trạng thái gốc Backend", item.status],
                   ["Thời gian gửi", formatSosTime(item.createdAt)],
                   ["Tình huống", formatSosSituations(item.situations)],
@@ -85,7 +91,7 @@ export function SosDetailScreen() {
                   <dd className="mt-1 font-mono">{coordinates(item.location)}</dd></div>
                 <div><dt className="text-xs text-muted">Thiết bị ghi nhận GPS</dt>
                   <dd className="mt-1">{formatSosTime(item.locationCapturedAt)}</dd></div>
-                <div><dt className="text-xs text-muted">Backend nhận GPS</dt>
+                <div><dt className="text-xs text-muted">Thời gian nhận vị trí</dt>
                   <dd className="mt-1">{formatSosTime(item.locationReceivedAt)}</dd></div>
               </dl>
             </section>
