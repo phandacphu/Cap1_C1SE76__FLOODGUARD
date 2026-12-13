@@ -1,5 +1,5 @@
-export type SosState = 'active' | 'rescued' | 'legacy_other';
-export type SosSort = 'newest' | 'oldest';
+export type SosState = "active" | "rescued" | "legacy_other";
+export type SosSort = "newest" | "oldest";
 
 export interface SosLocation {
   latitude: number;
@@ -9,7 +9,8 @@ export interface SosLocation {
 export interface DirectSosRequest {
   id: string;
   residentId: string | null;
-  source?: 'sms' | 'api' | null;
+  contact?: string | null;
+  source?: "sms" | "api" | null;
   smsSenderPhone?: string | null;
   smsReceivedAt?: string | null;
   status: string | null;
