@@ -37,7 +37,8 @@ internal data class SosWire(
     val source: String? = null,
     val clientRequestId: String? = null,
     val smsSenderPhone: String? = null,
-    val smsReceivedAt: String? = null
+    val smsReceivedAt: String? = null,
+    val contact: String? = null
 )
 internal data class SosHistoryWire(
     val id: String? = null, val oldStatus: String? = null, val newStatus: String? = null,

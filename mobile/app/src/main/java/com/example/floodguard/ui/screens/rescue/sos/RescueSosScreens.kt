@@ -825,6 +825,15 @@ private fun SosSourceSection(item: RescueSos) {
                 bold = true,
                 accent = item.source == "sms"
             )
+            if (item.source == "api") {
+                SosLabel(
+                    "Số điện thoại liên hệ: " +
+                            (item.contact?.takeIf { it.isNotBlank() }
+                                ?: "Chưa có thông tin"),
+                    bold = true,
+                    accent = true
+                )
+            }
 
             if (item.source == "sms") {
                 SosLabel(
@@ -837,32 +846,35 @@ private fun SosSourceSection(item: RescueSos) {
                     "Nhận SMS lúc: " +
                             sosTime(item.smsReceivedAt, "Không rõ")
                 )
+            }
 
+            val phone = when (item.source) {
+                "api" -> sosDialablePhone(item.contact)
+                "sms" -> sosDialablePhone(item.smsSenderPhone)
+                else -> null
+            }
 
-                val phone = sosDialablePhone(item.smsSenderPhone)
-
-                if (phone != null) {
-                    OutlinedButton(
-                        onClick = {
-                            try {
-                                context.startActivity(
-                                    Intent(
-                                        Intent.ACTION_DIAL,
-                                        Uri.fromParts("tel", phone, null)
-                                    )
+            if (phone != null) {
+                OutlinedButton(
+                    onClick = {
+                        try {
+                            context.startActivity(
+                                Intent(
+                                    Intent.ACTION_DIAL,
+                                    Uri.fromParts("tel", phone, null)
                                 )
-                            } catch (_: Exception) {
-                                Toast.makeText(
-                                    context,
-                                    "Không mở được trình quay số.",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Gọi người gửi")
-                    }
+                            )
+                        } catch (_: Exception) {
+                            Toast.makeText(
+                                context,
+                                "Không mở được trình quay số.",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Gọi người gửi")
                 }
             }
         }
