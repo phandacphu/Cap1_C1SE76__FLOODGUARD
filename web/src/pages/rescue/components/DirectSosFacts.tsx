@@ -58,7 +58,7 @@ export function DirectSosFacts({ item }: { item: DirectSosRequest }) {
       ))}
       {item.source === "sms" && item.smsSenderPhone && (
         <p className="text-xs text-muted">
-          Số điện thoại gửi SMS chưa được xác minh với tài khoản người dân.
+          Số gửi SMS là số tiếp nhận từ tin nhắn, không phải số liên hệ trong hồ sơ hoặc số tài khoản đã được xác minh.
         </p>
       )}
     </dl>
