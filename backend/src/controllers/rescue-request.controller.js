@@ -1,6 +1,4 @@
-const {
-  createSosWithHistory,
-} = require("../services/create-sos.service");
+const { createSosWithHistory } = require("../services/create-sos.service");
 
 const {
   getRescueRequestById,
@@ -11,9 +9,7 @@ const {
   getRescueRequestStatusHistoryByRequestId,
 } = require("../services/rescue-request-status-history.service");
 
-const {
-  getUserById,
-} = require("../services/user.service");
+const { getUserById } = require("../services/user.service");
 
 const {
   acceptRescueRequestWithHistory,
@@ -27,7 +23,11 @@ const {
   getRescueAssignmentByRequestId,
 } = require("../services/rescue-assignment.service");
 
-const { toClientSos, isoTimestamp, validDocumentId } = require("../services/sos-contract");
+const {
+  toClientSos,
+  isoTimestamp,
+  validDocumentId,
+} = require("../services/sos-contract");
 const { updateSosLocation } = require("../services/sos-location.service");
 const toClientRescueRequest = toClientSos;
 
@@ -60,11 +60,7 @@ function toClientRescueAssignment(assignment) {
 
 async function listRescueRequests(req, res) {
   try {
-    if (
-      !req.user ||
-      typeof req.user.id !== "string" ||
-      !req.user.id.trim()
-    ) {
+    if (!req.user || typeof req.user.id !== "string" || !req.user.id.trim()) {
       return res.status(401).json({
         success: false,
         message: "Authentication is required",
@@ -88,7 +84,9 @@ async function listRescueRequests(req, res) {
     }
 
     if (!["resident", "rescue", "admin"].includes(user.role)) {
-      return res.status(403).json({ success: false, message: "Invalid account role" });
+      return res
+        .status(403)
+        .json({ success: false, message: "Invalid account role" });
     }
 
     const rescueRequests = await getRescueRequestsForUser(
@@ -103,9 +101,7 @@ async function listRescueRequests(req, res) {
       success: true,
       message: "Rescue requests retrieved successfully",
       data: {
-        rescueRequests: rescueRequests.map(
-          toClientRescueRequest,
-        ),
+        rescueRequests: rescueRequests.map(toClientRescueRequest),
       },
     });
   } catch (error) {
@@ -128,11 +124,7 @@ async function listRescueRequests(req, res) {
 
 async function getRescueRequestDetail(req, res) {
   try {
-    if (
-      !req.user ||
-      typeof req.user.id !== "string" ||
-      !req.user.id.trim()
-    ) {
+    if (!req.user || typeof req.user.id !== "string" || !req.user.id.trim()) {
       return res.status(401).json({
         success: false,
         message: "Authentication is required",
@@ -156,23 +148,21 @@ async function getRescueRequestDetail(req, res) {
     }
 
     if (!["resident", "rescue", "admin"].includes(user.role)) {
-      return res.status(403).json({ success: false, message: "Invalid account role" });
+      return res
+        .status(403)
+        .json({ success: false, message: "Invalid account role" });
     }
 
     const requestId = req.params.requestId;
 
-    if (
-      !validDocumentId(requestId)
-    ) {
+    if (!validDocumentId(requestId)) {
       return res.status(400).json({
         success: false,
         message: "Rescue request ID is required",
       });
     }
 
-    const rescueRequest = await getRescueRequestById(
-      requestId.trim(),
-    );
+    const rescueRequest = await getRescueRequestById(requestId.trim());
 
     if (!rescueRequest) {
       return res.status(404).json({
@@ -181,27 +171,25 @@ async function getRescueRequestDetail(req, res) {
       });
     }
 
-    if (
-      user.role === "resident" &&
-      rescueRequest.residentId !== req.user.id
-    ) {
+    if (user.role === "resident" && rescueRequest.residentId !== req.user.id) {
       return res.status(403).json({
         success: false,
-        message:
-          "You do not have permission to access this rescue request",
+        message: "You do not have permission to access this rescue request",
       });
     }
 
+    const statusHistory = await getRescueRequestStatusHistoryByRequestId(
+      rescueRequest.id,
+    );
 
-    const statusHistory =
-      await getRescueRequestStatusHistoryByRequestId(
-        rescueRequest.id,
-      );
+    const assignment = await getRescueAssignmentByRequestId(rescueRequest.id);
 
-    const assignment =
-      await getRescueAssignmentByRequestId(
-        rescueRequest.id,
-      );
+    const resident =
+      user.role === "rescue" &&
+      rescueRequest.source === "api" &&
+      validDocumentId(rescueRequest.residentId)
+        ? await getUserById(rescueRequest.residentId)
+        : null;
 
     return res.status(200).json({
       success: true,
@@ -209,12 +197,11 @@ async function getRescueRequestDetail(req, res) {
       data: {
         rescueRequest: {
           ...toClientRescueRequest(rescueRequest),
-          assignment: toClientRescueAssignment(
-            assignment,
-          ),
-          statusHistory: statusHistory.map(
-            toClientStatusHistory,
-          ),
+          ...(user.role === "rescue"
+            ? { contact: resident?.phone ?? null }
+            : {}),
+          assignment: toClientRescueAssignment(assignment),
+          statusHistory: statusHistory.map(toClientStatusHistory),
         },
       },
     });
@@ -230,11 +217,7 @@ async function getRescueRequestDetail(req, res) {
 
 async function createSos(req, res) {
   try {
-    if (
-      !req.user ||
-      typeof req.user.id !== "string" ||
-      !req.user.id.trim()
-    ) {
+    if (!req.user || typeof req.user.id !== "string" || !req.user.id.trim()) {
       return res.status(401).json({
         success: false,
         message: "Authentication is required",
@@ -264,23 +247,20 @@ async function createSos(req, res) {
       });
     }
 
-    const rescueRequest = await createSosWithHistory(
-      req.user.id,
-      req.body,
-    );
+    const rescueRequest = await createSosWithHistory(req.user.id, req.body);
 
     return res.status(201).json({
       success: true,
       message: "SOS request created successfully",
       data: {
-        rescueRequest: toClientRescueRequest(
-          rescueRequest,
-        ),
+        rescueRequest: toClientRescueRequest(rescueRequest),
       },
     });
   } catch (error) {
     if (error.code === "SOS_SUBMISSION_CONFLICT") {
-      return res.status(409).json({ success: false, message: error.message, code: error.code });
+      return res
+        .status(409)
+        .json({ success: false, message: error.message, code: error.code });
     }
     if (error.code === "DUPLICATE_SOS_REQUEST") {
       return res.status(409).json({
@@ -292,7 +272,9 @@ async function createSos(req, res) {
     }
 
     if (["SOS_USER_NOT_FOUND", "SOS_ROLE_FORBIDDEN"].includes(error.code)) {
-      return res.status(error.statusCode).json({ success: false, message: error.message, code: error.code });
+      return res
+        .status(error.statusCode)
+        .json({ success: false, message: error.message, code: error.code });
     }
 
     if (error.code === "INVALID_SOS_INPUT") {
@@ -314,31 +296,23 @@ async function createSos(req, res) {
 
 async function acceptRescueRequest(req, res) {
   try {
-    if (
-      !req.user ||
-      typeof req.user.id !== "string" ||
-      !req.user.id.trim()
-    ) {
+    if (!req.user || typeof req.user.id !== "string" || !req.user.id.trim()) {
       return res.status(401).json({
         success: false,
         message: "Authentication is required",
       });
     }
 
-
     if (
       req.body !== undefined &&
-      (
-        req.body === null ||
+      (req.body === null ||
         typeof req.body !== "object" ||
         Array.isArray(req.body) ||
-        Object.keys(req.body).length > 0
-      )
+        Object.keys(req.body).length > 0)
     ) {
       return res.status(400).json({
         success: false,
-        message:
-          "Accept rescue request body must be empty or an empty object",
+        message: "Accept rescue request body must be empty or an empty object",
       });
     }
 
@@ -351,12 +325,8 @@ async function acceptRescueRequest(req, res) {
       success: true,
       message: "Rescue request accepted successfully",
       data: {
-        rescueRequest: toClientRescueRequest(
-          result.rescueRequest,
-        ),
-        assignment: toClientRescueAssignment(
-          result.assignment,
-        ),
+        rescueRequest: toClientRescueRequest(result.rescueRequest),
+        assignment: toClientRescueAssignment(result.assignment),
       },
     });
   } catch (error) {
@@ -391,11 +361,7 @@ async function acceptRescueRequest(req, res) {
 
 async function getRescueRequestHistory(req, res) {
   try {
-    if (
-      !req.user ||
-      typeof req.user.id !== "string" ||
-      !req.user.id.trim()
-    ) {
+    if (!req.user || typeof req.user.id !== "string" || !req.user.id.trim()) {
       return res.status(401).json({
         success: false,
         message: "Authentication is required",
@@ -418,13 +384,10 @@ async function getRescueRequestHistory(req, res) {
       });
     }
 
-    if (
-      !["resident", "rescue", "admin"].includes(user.role)
-    ) {
+    if (!["resident", "rescue", "admin"].includes(user.role)) {
       return res.status(403).json({
         success: false,
-        message:
-          "You do not have permission to access rescue request history",
+        message: "You do not have permission to access rescue request history",
       });
     }
 
@@ -444,9 +407,7 @@ async function getRescueRequestHistory(req, res) {
       });
     }
 
-    const rescueRequest = await getRescueRequestById(
-      requestId.trim(),
-    );
+    const rescueRequest = await getRescueRequestById(requestId.trim());
 
     if (!rescueRequest) {
       return res.status(404).json({
@@ -455,31 +416,23 @@ async function getRescueRequestHistory(req, res) {
       });
     }
 
-    if (
-      user.role === "resident" &&
-      rescueRequest.residentId !== req.user.id
-    ) {
+    if (user.role === "resident" && rescueRequest.residentId !== req.user.id) {
       return res.status(403).json({
         success: false,
-        message:
-          "You do not have permission to access this rescue request",
+        message: "You do not have permission to access this rescue request",
       });
     }
 
-
-    const statusHistory =
-      await getRescueRequestStatusHistoryByRequestId(
-        rescueRequest.id,
-      );
+    const statusHistory = await getRescueRequestStatusHistoryByRequestId(
+      rescueRequest.id,
+    );
 
     return res.status(200).json({
       success: true,
       message: "Rescue request history retrieved successfully",
       data: {
         requestId: rescueRequest.id,
-        statusHistory: statusHistory.map(
-          toClientStatusHistory,
-        ),
+        statusHistory: statusHistory.map(toClientStatusHistory),
       },
     });
   } catch (error) {
@@ -494,11 +447,7 @@ async function getRescueRequestHistory(req, res) {
 
 async function updateRescueRequestStatus(req, res) {
   try {
-    if (
-      !req.user ||
-      typeof req.user.id !== "string" ||
-      !req.user.id.trim()
-    ) {
+    if (!req.user || typeof req.user.id !== "string" || !req.user.id.trim()) {
       return res.status(401).json({
         success: false,
         message: "Authentication is required",
@@ -515,12 +464,8 @@ async function updateRescueRequestStatus(req, res) {
       success: true,
       message: "Rescue request status updated successfully",
       data: {
-        rescueRequest: toClientRescueRequest(
-          result.rescueRequest,
-        ),
-        assignment: toClientRescueAssignment(
-          result.assignment,
-        ),
+        rescueRequest: toClientRescueRequest(result.rescueRequest),
+        assignment: toClientRescueAssignment(result.assignment),
       },
     });
   } catch (error) {
@@ -559,24 +504,42 @@ async function updateRescueRequestStatus(req, res) {
 async function updateRescueRequestLocation(req, res) {
   try {
     if (!req.user || !validDocumentId(req.user.id)) {
-      return res.status(401).json({ success: false, message: "Authentication is required" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Authentication is required" });
     }
-    const request = await updateSosLocation(req.params.requestId, req.user.id, req.body);
+    const request = await updateSosLocation(
+      req.params.requestId,
+      req.user.id,
+      req.body,
+    );
     return res.status(200).json({
-      success: true, message: "SOS location updated successfully",
+      success: true,
+      message: "SOS location updated successfully",
       data: { rescueRequest: toClientSos(request) },
     });
   } catch (error) {
     const codes = [
-      "SOS_AUTH_REQUIRED", "INVALID_SOS_REQUEST_ID", "INVALID_SOS_LOCATION",
-      "SOS_USER_NOT_FOUND", "SOS_ROLE_FORBIDDEN", "SOS_REQUEST_NOT_FOUND",
-      "SOS_OWNER_FORBIDDEN", "SOS_NOT_ACTIVE", "STALE_SOS_LOCATION", "SOS_LOCATION_TIME_UNAVAILABLE",
+      "SOS_AUTH_REQUIRED",
+      "INVALID_SOS_REQUEST_ID",
+      "INVALID_SOS_LOCATION",
+      "SOS_USER_NOT_FOUND",
+      "SOS_ROLE_FORBIDDEN",
+      "SOS_REQUEST_NOT_FOUND",
+      "SOS_OWNER_FORBIDDEN",
+      "SOS_NOT_ACTIVE",
+      "STALE_SOS_LOCATION",
+      "SOS_LOCATION_TIME_UNAVAILABLE",
     ];
     if (codes.includes(error.code)) {
-      return res.status(error.statusCode).json({ success: false, message: error.message, code: error.code });
+      return res
+        .status(error.statusCode)
+        .json({ success: false, message: error.message, code: error.code });
     }
     console.error("Update SOS location failed");
-    return res.status(500).json({ success: false, message: "Internal server error" });
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
   }
 }
 
