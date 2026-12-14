@@ -1,0 +1,76 @@
+.fg-login {
+  background: #061222;
+  color: #f5faff;
+}
+.fg-map { background: #021b28; }
+.fg-map header { text-shadow: 0 2px 9px #001222, 0 0 5px #001222; }
+.fg-map > [aria-hidden] { container-type: size; }
+.fg-terrain { position:absolute; inset:0; }
+.fg-terrain img { width:100%; height:100%; object-fit:cover; }
+.fg-map li {background:#111827;border:1px solid #263346;border-radius:16px}
+.fg-map li h2 {font-size:clamp(.875rem,1vw,1.125rem)}
+.fg-map li p {color:#b4c3d6;font-size:clamp(.8rem,.84vw,1rem);line-height:1.55}
+.fg-auth {
+  background:
+    radial-gradient(ellipse at 14% 10%,#00babe44,transparent 30%),
+    radial-gradient(ellipse at 87% 91%,#00c1bf40,transparent 32%),
+    linear-gradient(90deg,#41e5ff0e 1px,transparent 1px) center/64px 64px,
+    linear-gradient(#41e5ff0e 1px,transparent 1px) center/64px 64px,
+    #051427;
+}
+.fg-auth form {
+  border: 1px solid #2dd7da99;
+  background:linear-gradient(135deg,#083140d9,#08182de8 38%,#061628f2 70%,#08313eeb);
+  box-shadow:0 24px 64px #0009,inset 0 1px 1px #55fffa22;
+  backdrop-filter:blur(12px);
+}
+.fg-auth input:not([type=checkbox]) {
+  background:#041120cd;
+  border:1px solid #4d6988;
+  box-shadow:none;
+}
+.fg-auth input:not([type=checkbox]):focus {
+  border-color:#22e7ff;
+  box-shadow:0 0 0 1px #22e7ff,0 0 15px #00cbff40;
+}
+.fg-auth button[type=submit] {
+  color:#031927;
+  background:linear-gradient(105deg,#08d7cc,#52f69a);
+  box-shadow:0 6px 22px #05d9aa20;
+}
+.fg-auth button:focus-visible {outline:2px solid #5efaff;outline-offset:4px}
+@media(max-width:1023px) {
+  .fg-login {align-content:stretch;grid-template-rows:auto 1fr}
+  .fg-shade {background:linear-gradient(#02152668,#041422aa 48%,#051427)}
+  .fg-map {padding-block:clamp(1.25rem,6vh,4rem) 1.25rem}
+  .fg-auth {align-items:flex-start;padding-top:1rem}
+}
+@media (min-width:1024px) {
+  .fg-terrain {
+    inset:auto; left:50%; top:50%;
+    width:138%; height:138%;
+    width:138cqmax; height:138cqmax;
+    transform:translate(-55%,-56%);
+  }
+  .fg-terrain img {
+    filter:brightness(1.17) contrast(1.08) saturate(1.12);
+    filter:url("#fg-detail") brightness(1.17) contrast(1.08) saturate(1.12);
+  }
+  .fg-shade {
+    background:radial-gradient(ellipse 75% 30% at 43% 40%,#041525db,transparent 94%),
+               linear-gradient(180deg,#03142715,transparent 78%,#03142730);
+  }
+  .fg-map > .relative {
+    display:flex;
+    flex-direction:column;
+    align-self:center;
+    gap:clamp(28px,2.1vw,40px);
+  }
+  .fg-map ul {gap:clamp(10px,.86vw,16px)}
+  .fg-map li {padding:clamp(12px,1.05vw,20px)}
+  .fg-map header {gap:clamp(14px,1.05vw,20px)}
+}
+@media(min-width:1600px) {
+  .fg-map li {min-height:190px}
+  .fg-map li h2 {margin-top:12px}
+}
